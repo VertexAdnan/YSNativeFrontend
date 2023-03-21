@@ -37,8 +37,8 @@ const Navigation = () => {
             elevation: 11,
             height: 100,
             padding: 10,
-            borderTopWidth:3,
-            borderTopColor:"#ff3d4e"
+            borderTopWidth: 3,
+            borderTopColor: '#ff3d4e',
           },
         }}>
         <Tab.Screen
@@ -57,7 +57,7 @@ const Navigation = () => {
                 />
                 <Text
                   style={{
-                    //  color: focused ? '#2e8b57' : '#696969',
+                    color: focused ? '#ff6000' : '#000',
                     fontSize: 12,
                     fontWeight: '500',
                   }}>
@@ -77,14 +77,14 @@ const Navigation = () => {
                   source={require('../assets/icons/navigation/category.png')}
                   resizeMode="contain"
                   style={{
-                    width: 35,
-                    height: 35,
-                   
+                    width: 38,
+                    height: 38,
+                    tintColor: focused ? '#ff6000' : '#000',
                   }}
                 />
                 <Text
                   style={{
-                    // color: focused ? '#2e8b57' : '#696969',
+                    color: focused ? '#ff6000' : '#000',
                     fontSize: 12,
 
                     fontWeight: '500',
@@ -109,12 +109,13 @@ const Navigation = () => {
                     style={{
                       width: 35,
                       height: 35,
-                      tintColor: '#000',
+                   
+                      tintColor: focused ? '#ff6000' : '#000',
                     }}
                   />
                   <Text
                     style={{
-                      color: '#000',
+                      color: focused ? '#ff6000' : '#000',
                       fontSize: 12,
                       fontWeight: '500',
                     }}>
@@ -136,12 +137,13 @@ const Navigation = () => {
                   resizeMode="contain"
                   style={{
                     width: 35,
-                    height: 35,                  
+                    height: 35,
+                    tintColor: focused ? '#ff6000' : '#000',
                   }}
                 />
                 <Text
                   style={{
-                    color: '#000',
+                    color: focused ? '#ff6000' : '#000',
                     fontSize: 12,
                     fontWeight: '500',
                   }}>
@@ -167,7 +169,7 @@ const Navigation = () => {
                 />
                 <Text
                   style={{
-                    color: '#000',
+                    color: focused ? '#ff6000' : '#000',
                     fontSize: 12,
                     fontWeight: '500',
                   }}>
