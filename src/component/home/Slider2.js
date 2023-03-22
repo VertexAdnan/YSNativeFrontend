@@ -1,6 +1,6 @@
 import React from 'react';
 import {Image, StyleSheet, View, Text, ScrollView} from 'react-native';
-import Swiper from 'react-native-swiper';
+// import Swiper from 'react-native-swiper';
 
 const Slider2 = () => {
   return (
@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
     marginLeft: 5,
     height: 250,
     justifyContent: 'center',
-    marginBottom: 100,
+    marginBottom: 20,
   },
   slide: {
     width: 170,
