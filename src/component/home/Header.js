@@ -113,6 +113,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
     height: '100%',
   },
+
 });
 
 export default Header;
