@@ -25,7 +25,7 @@ const Home = () => {
   };
   return (
     <SafeAreaView style={styles.container}>
-      {stickyTop > 4 && (
+      {stickyTop > 5 && (
         <View style={[styles.stickyElement, {top: 40}]}>
           <View style={styles.boxtwo}>
             <Image
@@ -47,7 +47,7 @@ const Home = () => {
         </View>
       )}
       <ScrollView style={styles.scroll} onScroll={handleScroll}>
-        <Header />
+        {stickyTop < 5 && <Header />}
         <Category />
         <Slider />
         <Slider2 />
