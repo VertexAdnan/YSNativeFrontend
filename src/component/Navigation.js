@@ -1,3 +1,5 @@
+/* eslint-disable react/no-unstable-nested-components */
+/* eslint-disable react-native/no-inline-styles */
 import * as React from 'react';
 import {useContext, useState} from 'react';
 
@@ -109,7 +111,7 @@ const Navigation = () => {
                     style={{
                       width: 35,
                       height: 35,
-                   
+
                       tintColor: focused ? '#ff6000' : '#000',
                     }}
                   />
