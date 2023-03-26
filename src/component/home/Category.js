@@ -90,7 +90,7 @@ const Category = () => {
         <View style={styles.cardContainer}>
           <View style={[styles.card1, {backgroundColor: '#e23f78'}]}>
             <Image
-              source={require('../../assets/icons/home/bahce_petshop.png')}
+              source={require('../../assets/icons/home/spor_outdoor.png')}
               resizeMode="contain"
               style={{
                 width: 40,

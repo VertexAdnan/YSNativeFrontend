@@ -493,7 +493,7 @@ const styles = StyleSheet.create({
     marginLeft: 10,
   },
   firstDiscountext: {
-    tintColor: 'darkgrey',
+  color:"darkgrey",
     marginRight: 10,
     color: 'darkgrey',
     textDecorationLine: 'line-through',
