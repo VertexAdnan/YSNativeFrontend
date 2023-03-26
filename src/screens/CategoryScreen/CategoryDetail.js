@@ -9,6 +9,7 @@ import {
   TouchableOpacity,
   ScrollView,
 } from 'react-native';
+import Footyer from '../../component/home/Footyer';
 
 const categories = [
   'Kategori 1',
@@ -18,7 +19,7 @@ const categories = [
   'Kategori 5',
 ];
 
-const CategoryDetail = () => {
+const CategoryDetail = ({navigation}) => {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const scrollViewRef = useRef(null);
 
@@ -140,7 +141,16 @@ const CategoryDetail = () => {
           </TouchableOpacity>
         </View>
         <View style={styles.productBody}>
-          <View style={styles.productcard}>
+          <TouchableOpacity
+            onPress={() =>
+              navigation.navigate('Category', {
+                screen: 'Urun Detayı',
+                params: {
+                  id: 1,
+                },
+              })
+            }
+            style={styles.productcard}>
             <Image
               source={require('../../assets/image/home/superfiyat2.jpeg')}
               resizeMode="stretch"
@@ -180,8 +190,27 @@ const CategoryDetail = () => {
             <TouchableOpacity style={styles.addBasket}>
               <Text>SEPETE EKLE</Text>
             </TouchableOpacity>
-          </View>
-          <View style={styles.productcard}>
+            <TouchableOpacity style={styles.favoritebuton}>
+              <Image
+                source={require('../../assets/icons/favorite.png')}
+                resizeMode="contain"
+                style={{
+                  width: 30,
+                  height: 30,
+                }}
+              />
+            </TouchableOpacity>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() =>
+              navigation.navigate('Category', {
+                screen: 'Urun Detayı',
+                params: {
+                  id: 1,
+                },
+              })
+            }
+            style={styles.productcard}>
             <Image
               source={require('../../assets/image/home/superfiyat4.jpeg')}
               resizeMode="stretch"
@@ -221,8 +250,28 @@ const CategoryDetail = () => {
             <TouchableOpacity style={styles.addBasket}>
               <Text>SEPETE EKLE</Text>
             </TouchableOpacity>
-          </View>
-          <View style={styles.productcard}>
+            <TouchableOpacity style={styles.favoritebuton}>
+              <Image
+                source={require('../../assets/icons/favorite.png')}
+                resizeMode="contain"
+                style={{
+                  width: 30,
+                  height: 30,
+                  borderRadius: 100,
+                }}
+              />
+            </TouchableOpacity>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() =>
+              navigation.navigate('Category', {
+                screen: 'Urun Detayı',
+                params: {
+                  id: 1,
+                },
+              })
+            }
+            style={styles.productcard}>
             <Image
               source={require('../../assets/image/home/superfiyat1.jpeg')}
               resizeMode="stretch"
@@ -262,8 +311,28 @@ const CategoryDetail = () => {
             <TouchableOpacity style={styles.addBasket}>
               <Text>SEPETE EKLE</Text>
             </TouchableOpacity>
-          </View>
-          <View style={styles.productcard}>
+            <TouchableOpacity style={styles.favoritebuton}>
+              <Image
+                source={require('../../assets/icons/favorite.png')}
+                resizeMode="contain"
+                style={{
+                  width: 30,
+                  height: 30,
+                  borderRadius: 100,
+                }}
+              />
+            </TouchableOpacity>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() =>
+              navigation.navigate('Category', {
+                screen: 'Urun Detayı',
+                params: {
+                  id: 1,
+                },
+              })
+            }
+            style={styles.productcard}>
             <Image
               source={require('../../assets/image/home/superfiyat2.jpeg')}
               resizeMode="stretch"
@@ -303,8 +372,28 @@ const CategoryDetail = () => {
             <TouchableOpacity style={styles.addBasket}>
               <Text>SEPETE EKLE</Text>
             </TouchableOpacity>
-          </View>
-          <View style={styles.productcard}>
+            <TouchableOpacity style={styles.favoritebuton}>
+              <Image
+                source={require('../../assets/icons/favorite.png')}
+                resizeMode="contain"
+                style={{
+                  width: 30,
+                  height: 30,
+                  borderRadius: 100,
+                }}
+              />
+            </TouchableOpacity>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() =>
+              navigation.navigate('Category', {
+                screen: 'Urun Detayı',
+                params: {
+                  id: 1,
+                },
+              })
+            }
+            style={styles.productcard}>
             <Image
               source={require('../../assets/image/home/superfiyat2.jpeg')}
               resizeMode="stretch"
@@ -344,8 +433,28 @@ const CategoryDetail = () => {
             <TouchableOpacity style={styles.addBasket}>
               <Text>SEPETE EKLE</Text>
             </TouchableOpacity>
-          </View>
-          <View style={styles.productcard}>
+            <TouchableOpacity style={styles.favoritebuton}>
+              <Image
+                source={require('../../assets/icons/favorite.png')}
+                resizeMode="contain"
+                style={{
+                  width: 30,
+                  height: 30,
+                  borderRadius: 100,
+                }}
+              />
+            </TouchableOpacity>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() =>
+              navigation.navigate('Category', {
+                screen: 'Urun Detayı',
+                params: {
+                  id: 1,
+                },
+              })
+            }
+            style={styles.productcard}>
             <Image
               source={require('../../assets/image/home/superfiyat2.jpeg')}
               resizeMode="stretch"
@@ -385,7 +494,19 @@ const CategoryDetail = () => {
             <TouchableOpacity style={styles.addBasket}>
               <Text>SEPETE EKLE</Text>
             </TouchableOpacity>
-          </View>
+            <TouchableOpacity style={styles.favoritebuton}>
+              <Image
+                source={require('../../assets/icons/favorite.png')}
+                resizeMode="contain"
+                style={{
+                  width: 30,
+                  height: 30,
+                  borderRadius: 100,
+                }}
+              />
+            </TouchableOpacity>
+          </TouchableOpacity>
+          <Footyer />
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -500,14 +621,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 10,
     marginBottom: 100,
-    
   },
   productcard: {
-    width: "44%",
-    height:320,
+    width: '44%',
+    height: 320,
     alignItems: 'flex-start',
     justifyContent: 'flex-start',
     margin: 10,
+    position: 'relative',
   },
   productImage: {
     height: 150,
@@ -544,6 +665,23 @@ const styles = StyleSheet.create({
     width: 15,
     height: 15,
     marginRight: 5,
+  },
+  favoritebuton: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    backgroundColor: '#fff',
+    padding: 5,
+    borderRadius: 100,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+
+    elevation: 5,
   },
 });
 
