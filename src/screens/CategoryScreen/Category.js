@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useState, useEffect} from 'react';
 import {
   SafeAreaView,
   StyleSheet,
@@ -10,15 +10,63 @@ import {
 } from 'react-native';
 
 const Category = ({navigation}) => {
-  const [number, setNumber] = useState(1);
+  const [number, setNumber] = useState(1073);
+  const [categoryList, setCategorylist] = useState([]);
+  const [category, setCategory] = useState();
+
+  const getCategoryList = async () => {
+    try {
+      const response = await fetch(
+        'https://enigma.yapisepeti.com.tr/api/Mainmenu',
+        {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        },
+      );
+
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
+
+      if (result) {
+        setCategorylist(result.categories);
+      }
+    } catch (error) {
+      console.log('CATEGORY  ' + error);
+    }
+  };
+
+  useEffect(() => {
+    getCategoryList();
+  }, []);
+
+  useEffect(() => {
+    const firstCategories = categoryList.find(
+      category => category.category_id === '1073',
+    );
+    setCategory(firstCategories);
+  }, [categoryList]);
+
+  const filterCategory = async number => {
+    const categorys = categoryList.find(item => {
+      return item.category_id == number;
+    });
+    setCategory(categorys);
+    setNumber(number);
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView style={styles.boxLeft}>
         <TouchableOpacity
-          onPress={() => setNumber(1)}
+          onPress={() => filterCategory(1073)}
           style={[
             styles.card,
-            {borderWidth: 1, borderColor: number === 1 ? '#ff6000' : '#fff'},
+            {borderWidth: 1, borderColor: number === 1073 ? '#ff6000' : '#fff'},
           ]}>
           <Image
             source={require('../../assets/icons/home/yapi_malzemeleri.png')}
@@ -26,22 +74,22 @@ const Category = ({navigation}) => {
             style={{
               width: 35,
               height: 35,
-              tintColor: number === 1 ? '#ff6000' : '#252525',
+              tintColor: number === 1073 ? '#ff6000' : '#252525',
             }}
           />
           <Text
             style={[
               styles.categoryname,
-              {color: number === 1 ? '#ff6000' : '#252525'},
+              {color: number === 1073 ? '#ff6000' : '#252525'},
             ]}>
             Yapı Malzemeleri
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
-          onPress={() => setNumber(2)}
+          onPress={() => filterCategory(1069)}
           style={[
             styles.card,
-            {borderWidth: 1, borderColor: number === 2 ? '#ff6000' : '#fff'},
+            {borderWidth: 1, borderColor: number === 1069 ? '#ff6000' : '#fff'},
           ]}>
           <Image
             source={require('../../assets/icons/home/ev_yasam.png')}
@@ -49,22 +97,22 @@ const Category = ({navigation}) => {
             style={{
               width: 35,
               height: 35,
-              tintColor: number === 2 ? '#ff6000' : '#252525',
+              tintColor: number === 1069 ? '#ff6000' : '#252525',
             }}
           />
           <Text
             style={[
               styles.categoryname,
-              {color: number === 2 ? '#ff6000' : '#252525'},
+              {color: number === 1069 ? '#ff6000' : '#252525'},
             ]}>
             Ev Yaşam
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
-          onPress={() => setNumber(3)}
+          onPress={() => filterCategory(1071)}
           style={[
             styles.card,
-            {borderWidth: 1, borderColor: number === 3 ? '#ff6000' : '#fff'},
+            {borderWidth: 1, borderColor: number === 1071 ? '#ff6000' : '#fff'},
           ]}>
           <Image
             source={require('../../assets/icons/home/elektronik_beyaz_esya.png')}
@@ -72,22 +120,22 @@ const Category = ({navigation}) => {
             style={{
               width: 35,
               height: 35,
-              tintColor: number === 3 ? '#ff6000' : '#252525',
+              tintColor: number === 1071 ? '#ff6000' : '#252525',
             }}
           />
           <Text
             style={[
               styles.categoryname,
-              {color: number === 3 ? '#ff6000' : '#252525'},
+              {color: number === 1071 ? '#ff6000' : '#252525'},
             ]}>
             Elektronik Beyaz Eşya
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
-          onPress={() => setNumber(4)}
+          onPress={() => filterCategory(1072)}
           style={[
             styles.card,
-            {borderWidth: 1, borderColor: number === 4 ? '#ff6000' : '#fff'},
+            {borderWidth: 1, borderColor: number === 1072 ? '#ff6000' : '#fff'},
           ]}>
           <Image
             source={require('../../assets/icons/home/aydinlatma_elektrik.png')}
@@ -95,22 +143,22 @@ const Category = ({navigation}) => {
             style={{
               width: 35,
               height: 35,
-              tintColor: number === 4 ? '#ff6000' : '#252525',
+              tintColor: number === 1072 ? '#ff6000' : '#252525',
             }}
           />
           <Text
             style={[
               styles.categoryname,
-              {color: number === 4 ? '#ff6000' : '#252525'},
+              {color: number === 1072 ? '#ff6000' : '#252525'},
             ]}>
             Aydınlatma Elektirik
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
-          onPress={() => setNumber(5)}
+          onPress={() => filterCategory(1074)}
           style={[
             styles.card,
-            {borderWidth: 1, borderColor: number === 5 ? '#ff6000' : '#fff'},
+            {borderWidth: 1, borderColor: number === 1074 ? '#ff6000' : '#fff'},
           ]}>
           <Image
             source={require('../../assets/icons/home/hirdavat_oto.png')}
@@ -118,22 +166,22 @@ const Category = ({navigation}) => {
             style={{
               width: 35,
               height: 35,
-              tintColor: number === 5 ? '#ff6000' : '#252525',
+              tintColor: number === 1074 ? '#ff6000' : '#252525',
             }}
           />
           <Text
             style={[
               styles.categoryname,
-              {color: number === 5 ? '#ff6000' : '#252525'},
+              {color: number === 1074 ? '#ff6000' : '#252525'},
             ]}>
             Hırdavat Otomotiv
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
-          onPress={() => setNumber(6)}
+          onPress={() => filterCategory(1067)}
           style={[
             styles.card,
-            {borderWidth: 1, borderColor: number === 6 ? '#ff6000' : '#fff'},
+            {borderWidth: 1, borderColor: number === 1067 ? '#ff6000' : '#fff'},
           ]}>
           <Image
             source={require('../../assets/icons/home/bahce_petshop.png')}
@@ -141,22 +189,22 @@ const Category = ({navigation}) => {
             style={{
               width: 35,
               height: 35,
-              tintColor: number === 6 ? '#ff6000' : '#252525',
+              tintColor: number === 1067 ? '#ff6000' : '#252525',
             }}
           />
           <Text
             style={[
               styles.categoryname,
-              {color: number === 6 ? '#ff6000' : '#252525'},
+              {color: number === 1067 ? '#ff6000' : '#252525'},
             ]}>
             Bahçe Pet Shop
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
-          onPress={() => setNumber(7)}
+          onPress={() => filterCategory(3508)}
           style={[
             styles.card,
-            {borderWidth: 1, borderColor: number === 7 ? '#ff6000' : '#fff'},
+            {borderWidth: 1, borderColor: number === 3508 ? '#ff6000' : '#fff'},
           ]}>
           <Image
             source={require('../../assets/icons/home/spor_outdoor.png')}
@@ -164,13 +212,13 @@ const Category = ({navigation}) => {
             style={{
               width: 35,
               height: 35,
-              tintColor: number === 7 ? '#ff6000' : '#252525',
+              tintColor: number === 3508 ? '#ff6000' : '#252525',
             }}
           />
           <Text
             style={[
               styles.categoryname,
-              {color: number === 7 ? '#ff6000' : '#252525'},
+              {color: number === 3508 ? '#ff6000' : '#252525'},
             ]}>
             Spor Outdoor
           </Text>
@@ -181,215 +229,29 @@ const Category = ({navigation}) => {
         <ScrollView style={{flex: 1}}>
           <View
             style={{flexDirection: 'row', flexWrap: 'wrap', marginBottom: 20}}>
-            <TouchableOpacity
-              onPress={() =>
-                navigation.navigate('Category', {
-                  screen: 'Kategori Detayı',
-                  params: {
-                    id: 1,
-                  },
-                })
-              }
-              style={styles.cardContainer}>
-              <View style={styles.card1}>
-                <Image
-                  source={require('../../assets/image/category/eviyeler.webp')}
-                  resizeMode="stretch"
-                  style={styles.image}
-                />
-              </View>
-              <Text style={styles.categoryname}>Eviyeler</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() =>
-                navigation.navigate('Category', {
-                  screen: 'Kategori Detayı',
-                  params: {
-                    id: 1,
-                  },
-                })
-              }
-              style={styles.cardContainer}>
-              <View style={styles.card1}>
-                <Image
-                  source={require('../../assets/image/category/bataryavemusluk.webp')}
-                  resizeMode="stretch"
-                  style={styles.image}
-                />
-              </View>
-              <Text style={styles.categoryname}>Batarya Musluk</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() =>
-                navigation.navigate('Category', {
-                  screen: 'Kategori Detayı',
-                  params: {
-                    id: 1,
-                  },
-                })
-              }
-              style={styles.cardContainer}>
-              <View style={styles.card1}>
-                <Image
-                  source={require('../../assets/image/category/vitrifiyeurunleri.webp')}
-                  resizeMode="stretch"
-                  style={styles.image}
-                />
-              </View>
-              <Text style={styles.categoryname}>Vitrifiye Ürünler</Text>
-            </TouchableOpacity>
-            <View style={styles.cardContainer}>
-              <View style={styles.card1}>
-                <Image
-                  source={require('../../assets/image/category/dussetleri.webp')}
-                  resizeMode="stretch"
-                  style={styles.image}
-                />
-              </View>
-              <Text style={styles.categoryname}>Duş Setleri</Text>
-            </View>
-            <View style={styles.cardContainer}>
-              <View style={styles.card1}>
-                <Image
-                  source={require('../../assets/image/category/banyovemutfakaksesuarları.webp')}
-                  resizeMode="stretch"
-                  style={styles.image}
-                />
-              </View>
-              <Text style={styles.categoryname}>
-                Banyo & Mutfak Aksesuarları
-              </Text>
-            </View>
-            <View style={styles.cardContainer}>
-              <View style={styles.card1}>
-                <Image
-                  source={require('../../assets/image/category/boya.webp')}
-                  resizeMode="stretch"
-                  style={styles.image}
-                />
-              </View>
-              <Text style={styles.categoryname}>Boya</Text>
-            </View>
-            <View style={styles.cardContainer}>
-              <View style={styles.card1}>
-                <Image
-                  source={require('../../assets/image/category/boyaincelticileri.webp')}
-                  resizeMode="stretch"
-                  style={styles.image}
-                />
-              </View>
-              <Text style={styles.categoryname}>Boya İncelticiler</Text>
-            </View>
-            <View style={styles.cardContainer}>
-              <View style={styles.card1}>
-                <Image
-                  source={require('../../assets/image/category/vernikvecila.webp')}
-                  resizeMode="stretch"
-                  style={styles.image}
-                />
-              </View>
-              <Text style={styles.categoryname}>Vernik & Cila</Text>
-            </View>
-            <View style={styles.cardContainer}>
-              <View style={styles.card1}>
-                <Image
-                  source={require('../../assets/image/category/astarlar.webp')}
-                  resizeMode="stretch"
-                  style={styles.image}
-                />
-              </View>
-              <Text style={styles.categoryname}>Astarlar</Text>
-            </View>
-            <View style={styles.cardContainer}>
-              <View style={styles.card1}>
-                <Image
-                  source={require('../../assets/image/category/macunlar.webp')}
-                  resizeMode="stretch"
-                  style={styles.image}
-                />
-              </View>
-              <Text style={styles.categoryname}>Macunlar</Text>
-            </View>
-            <View style={styles.cardContainer}>
-              <View style={styles.card1}>
-                <Image
-                  source={require('../../assets/image/category/uygulamamalzemeleri.webp')}
-                  resizeMode="stretch"
-                  style={styles.image}
-                />
-              </View>
-              <Text style={styles.categoryname}>Uygulama Malzemeleri</Text>
-            </View>
-            <View style={styles.cardContainer}>
-              <View style={styles.card1}>
-                <Image
-                  source={require('../../assets/image/category/kapıvepencere.webp')}
-                  resizeMode="stretch"
-                  style={styles.image}
-                />
-              </View>
-              <Text style={styles.categoryname}>Kapı & Pencere</Text>
-            </View>
-            <View style={styles.cardContainer}>
-              <View style={styles.card1}>
-                <Image
-                  source={require('../../assets/image/category/sıhhitesisat.webp')}
-                  resizeMode="stretch"
-                  style={styles.image}
-                />
-              </View>
-              <Text style={styles.categoryname}>Sıhhi Tesisat</Text>
-            </View>
-            <View style={styles.cardContainer}>
-              <View style={styles.card1}>
-                <Image
-                  source={require('../../assets/image/category/radyo.webp')}
-                  resizeMode="stretch"
-                  style={styles.image}
-                />
-              </View>
-              <Text style={styles.categoryname}>Radyatör & Havlupan</Text>
-            </View>
-            <View style={styles.cardContainer}>
-              <View style={styles.card1}>
-                <Image
-                  source={require('../../assets/image/category/elektriktesisat.webp')}
-                  resizeMode="stretch"
-                  style={styles.image}
-                />
-              </View>
-              <Text style={styles.categoryname}>Elektirik Tesisat</Text>
-            </View>
-            <View style={styles.cardContainer}>
-              <View style={styles.card1}>
-                <Image
-                  source={require('../../assets/image/category/dogalgaztesisat.webp')}
-                  resizeMode="stretch"
-                  style={styles.image}
-                />
-              </View>
-              <Text style={styles.categoryname}>Doğalgaz Tesisat</Text>
-            </View>
-            <View style={styles.cardContainer}>
-              <View style={styles.card1}>
-                <Image
-                  source={require('../../assets/image/category/zeminveduvarkaplama.webp')}
-                  resizeMode="stretch"
-                  style={styles.image}
-                />
-              </View>
-              <Text style={styles.categoryname}>Zemin & Duvar Kaplamaları</Text>
-            </View>
-            <View style={styles.cardContainer}>
-              <View style={styles.card1}>
-                <Image
-                  source={require('../../assets/image/category/yapikimyasallari.webp')}
-                  resizeMode="stretch"
-                  style={styles.image}
-                />
-              </View>
-              <Text style={styles.categoryname}>Yapı Kimyasalları</Text>
-            </View>
+            {category &&
+              category.parents.map((item, index) => (
+                <TouchableOpacity
+                  key={index}
+                  onPress={() =>
+                    navigation.navigate('Category', {
+                      screen: 'Kategori Detayı',
+                      params: {
+                        id: item.sort,
+                      },
+                    })
+                  }
+                  style={styles.cardContainer}>
+                  <View style={styles.card1}>
+                    <Image
+                      source={{uri: item.image}}
+                      resizeMode="stretch"
+                      style={styles.image}
+                    />
+                  </View>
+                  <Text style={styles.categoryname}>{item.name}</Text>
+                </TouchableOpacity>
+              ))}
           </View>
           <TouchableOpacity
             onPress={() =>
