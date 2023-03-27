@@ -237,7 +237,8 @@ const Category = ({navigation}) => {
                     navigation.navigate('Category', {
                       screen: 'Kategori Detayı',
                       params: {
-                        id: item.sort,
+                        id: item.category_id,
+                        name:item.name
                       },
                     })
                   }
