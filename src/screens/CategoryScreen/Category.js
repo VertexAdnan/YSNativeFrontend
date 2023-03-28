@@ -296,7 +296,13 @@ const styles = StyleSheet.create({
   boxLeft: {
     flex: 1,
     padding: 10,
-    marginBottom: 10,
+    marginBottom: 0,
+    backgroundColor:"#c0c0c0"
+  },
+  boxRight: {
+    flex: 3,
+    backgroundColor: '#fff',
+    backgroundColor:"#e6e6e6"
   },
   card: {
     width: 90,
@@ -323,11 +329,7 @@ const styles = StyleSheet.create({
     color: '#252525',
     fontWeight: 'bold',
   },
-  boxRight: {
-    flex: 3,
-    backgroundColor: '#fff',
-    marginTop: 10,
-  },
+ 
   cardContainer: {
     width: 70,
     height: 70,
