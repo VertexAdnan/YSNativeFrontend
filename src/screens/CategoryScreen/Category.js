@@ -7,6 +7,7 @@ import {
   Image,
   ScrollView,
   TouchableOpacity,
+  ActivityIndicator,
 } from 'react-native';
 
 const Category = ({navigation}) => {
@@ -226,11 +227,15 @@ const Category = ({navigation}) => {
       </ScrollView>
 
       <View style={styles.boxRight}>
-        <ScrollView style={{flex: 1}}>
-          <View
-            style={{flexDirection: 'row', flexWrap: 'wrap', marginBottom: 20}}>
-            {category &&
-              category.parents.map((item, index) => (
+        {category ? (
+          <ScrollView style={{flex: 1}}>
+            <View
+              style={{
+                flexDirection: 'row',
+                flexWrap: 'wrap',
+                marginBottom: 20,
+              }}>
+              {category.parents.map((item, index) => (
                 <TouchableOpacity
                   key={index}
                   onPress={() =>
@@ -238,7 +243,7 @@ const Category = ({navigation}) => {
                       screen: 'Kategori Detayı',
                       params: {
                         id: item.category_id,
-                        name:item.name
+                        name: item.name,
                       },
                     })
                   }
@@ -253,19 +258,30 @@ const Category = ({navigation}) => {
                   <Text style={styles.categoryname}>{item.name}</Text>
                 </TouchableOpacity>
               ))}
+            </View>
+            <TouchableOpacity
+              onPress={() =>
+                navigation.navigate('Category', {
+                  screen: 'Kategori Detayı',
+                  params: {
+                    id: 1,
+                  },
+                })
+              }>
+              <Text style={styles.alttext}>Tümünü Gör</Text>
+            </TouchableOpacity>
+          </ScrollView>
+        ) : (
+          <View
+            style={{
+              width: '100%',
+              height: '100%',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}>
+            <ActivityIndicator size="large" color="#ff6000" />
           </View>
-          <TouchableOpacity
-            onPress={() =>
-              navigation.navigate('Category', {
-                screen: 'Kategori Detayı',
-                params: {
-                  id: 1,
-                },
-              })
-            }>
-            <Text style={styles.alttext}>Tümünü Gör</Text>
-          </TouchableOpacity>
-        </ScrollView>
+        )}
       </View>
     </SafeAreaView>
   );

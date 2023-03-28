@@ -8,9 +8,13 @@ import {
   Image,
   TouchableOpacity,
   ScrollView,
+  Modal,
+  ActivityIndicator,
 } from 'react-native';
 import Footyer from '../../component/home/Footyer';
 import LinearGradient from 'react-native-linear-gradient';
+import RadioButtonRN from 'radio-buttons-react-native';
+import SelectMultiple from 'react-native-select-multiple';
 
 const API_BASE_URL = 'https://enigma.yapisepeti.com.tr/api/category';
 
@@ -26,6 +30,13 @@ const CategoryDetail = ({route, navigation}) => {
   const scrollViewRef = useRef(null);
   const {id, name} = route.params || {};
   const [categories, setCategories] = useState([]);
+  const [modalKampanya, setModalKampanya] = useState(false);
+  const [modalFiltre, setModalFiltre] = useState(false);
+  const [modalaltcategory, stModalaltcategory] = useState(false);
+  const [modalmarka, setModalmarka] = useState(false);
+  const [modalfiyataraligi, setModalfiyataraligi] = useState(false);
+  const [modalsatici, setModalfSatici] = useState(false);
+  const [modaldaegerlendirme, setModaldegerlendirme] = useState(false);
   // const [productList, setProductlist] = useState([]);
 
   const [products, setProducts] = useState([]);
@@ -101,6 +112,124 @@ const CategoryDetail = ({route, navigation}) => {
     }
   };
 
+  const altkategoridata = [
+    {
+      label: 'Yedek Akü ve Şarj Cihazları',
+    },
+    {
+      label: 'Akülü Matkaplar',
+    },
+    {
+      label: 'Akülü Dekupaj',
+    },
+    {
+      label: 'Akülü Kırıcı ve Deliciler',
+    },
+    {
+      label: 'Akülü Daire Testere',
+    },
+    {
+      label: 'El Aletleri',
+    },
+  ];
+  const marka = [
+    {
+      label: 'Dewalt',
+      value: '1',
+    },
+    {
+      label: 'Bosh',
+      value: '2',
+    },
+    {
+      label: 'EinhSelpl',
+      value: '3',
+    },
+    {
+      label: 'Makita',
+      value: '4',
+    },
+    {
+      label: 'Stanley',
+      value: '5',
+    },
+    {
+      label: 'AEG',
+      value: '6',
+    },
+  ];
+  const fiyataraligi = [
+    {
+      label: '200TL-500TL',
+      value: '1',
+    },
+    {
+      label: '500TL-1000TL',
+      value: '2',
+    },
+    {
+      label: '1000TL-1500TL',
+      value: '3',
+    },
+    {
+      label: '500TL-2000TL',
+      value: '4',
+    },
+    {
+      label: '2000TL-2500TL',
+      value: '5',
+    },
+    {
+      label: '2500TL - ve üzeri',
+      value: '6',
+    },
+  ];
+
+  const satici = [
+    {
+      label: 'Çağ Ticaret',
+      value: 'Çağ Ticaret',
+    },
+    {
+      label: 'Alansanlı',
+      value: 'Alansanlı',
+    },
+    {
+      label: 'Tophan Makina',
+      value: 'Tophan Makina',
+    },
+    {
+      label: 'Çetin Ticaret',
+      value: 'Çetin Ticaret',
+    },
+    {
+      label: 'AEG Yapı',
+      value: 'AEG Yapı',
+    },
+    {
+      label: 'Şenel Yapı',
+      value: 'Şenel Yapı',
+    },
+  ];
+  const yildiz = [
+    {
+      label: `1 Yıldız ve Üzeri`,
+      value: '1',
+    },
+    {
+      label: '2 Yıldız ve Üzeri',
+      value: '2',
+    },
+    {
+      label: '3 Yıldız ve Üzeri',
+      value: '3',
+    },
+    {
+      label: '4 Yıldız ve Üzeri',
+      value: '4',
+    },
+  ];
+
   return (
     <SafeAreaView style={styles.container}>
       <LinearGradient
@@ -146,7 +275,9 @@ const CategoryDetail = ({route, navigation}) => {
           </View>
         </View>
         <View style={styles.headerbody2}>
-          <View style={styles.icongroup}>
+          <TouchableOpacity
+            onPress={() => setModalFiltre(true)}
+            style={styles.icongroup}>
             <Image
               source={require('../../assets/icons/filter.png')}
               resizeMode="contain"
@@ -157,7 +288,7 @@ const CategoryDetail = ({route, navigation}) => {
               }}
             />
             <Text style={styles.icontext}>Hızlı Filitre</Text>
-          </View>
+          </TouchableOpacity>
           <View
             style={{
               borderWidth: 1,
@@ -166,7 +297,9 @@ const CategoryDetail = ({route, navigation}) => {
               borderColor: 'lightgrey',
             }}
           />
-          <View style={styles.icongroup}>
+          <TouchableOpacity
+            onPress={() => setModalKampanya(true)}
+            style={styles.icongroup}>
             <Image
               source={require('../../assets/icons/sirala.png')}
               resizeMode="contain"
@@ -177,51 +310,409 @@ const CategoryDetail = ({route, navigation}) => {
               }}
             />
             <Text style={styles.icontext}>Kampanyalılar</Text>
-          </View>
+          </TouchableOpacity>
         </View>
       </View>
-      <ScrollView style={styles.body}>
-        <View style={styles.ickategori}>
-          <TouchableOpacity onPress={handlePrevButton}>
-            <Image
-              source={require('../../assets/icons/back.png')}
-              resizeMode="contain"
-              style={{
-                width: 25,
-                height: 25,
-                marginRight: 5,
-              }}
-            />
-          </TouchableOpacity>
-          <ScrollView
-            pagingEnabled={false}
-            horizontal
-            ref={scrollViewRef}
-            showsHorizontalScrollIndicator={false}>
-            {categories.map((category, index) => (
-              <TouchableOpacity
-                onPress={() => filtered(category.category_id, 1)}
-                key={index}
-                style={styles.ickategoricard}>
-                <Text>{category.name}</Text>
+      {/* kampayalar modal */}
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={modalKampanya}
+        onRequestClose={() => {
+          setModalKampanya(!modalKampanya);
+        }}>
+        <SafeAreaView style={styles.centeredView}>
+          <View style={styles.modalView}>
+            <TouchableOpacity onPress={() => setModalKampanya(!modalKampanya)}>
+              <Text
+                style={{
+                  fontWeight: 'bold',
+                  fontSize: 16,
+                  color: '#ff6000',
+                  alignSelf: 'flex-end',
+                }}>
+                Kapat
+              </Text>
+            </TouchableOpacity>
+            <Text style={styles.modalbodyheadertext}>
+              Kampanyalı Ürünleri Sırala
+            </Text>
+            <View style={styles.modalbody}>
+              <Text style={styles.modalbodytext}>En Düşük Fiyat</Text>
+              <Text style={styles.modalbodytext}>En Yüksek Fiyat</Text>
+              <Text style={styles.modalbodytext}>Yeni Eklenenler</Text>
+              <Text style={styles.modalbodytext}>Ücretsiz Kargo</Text>
+              <View style={styles.cizgi} />
+              <Image
+                source={require('../../assets/image/category/avantajliodeme.png')}
+                resizeMode="stretch"
+                style={styles.modalimage}
+              />
+              <Image
+                source={require('../../assets/image/category/hizlikargo.png')}
+                resizeMode="stretch"
+                style={styles.modalimage}
+              />
+              <Image
+                source={require('../../assets/image/category/superindirim.png')}
+                resizeMode="stretch"
+                style={styles.modalimage}
+              />
+              <Image
+                source={require('../../assets/image/category/6aytaksit.png')}
+                resizeMode="stretch"
+                style={styles.modalimage}
+              />
+            </View>
+          </View>
+        </SafeAreaView>
+      </Modal>
+
+      {/* filtre modal */}
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={modalFiltre}
+        onRequestClose={() => {
+          setModalFiltre(!modalFiltre);
+        }}>
+        <SafeAreaView style={styles.centeredView}>
+          <View style={styles.modalView}>
+            <ScrollView>
+              <TouchableOpacity onPress={() => setModalFiltre(!modalFiltre)}>
+                <Text
+                  style={{
+                    fontWeight: 'bold',
+                    fontSize: 16,
+                    color: '#ff6000',
+                    alignSelf: 'flex-end',
+                  }}>
+                  Kapat
+                </Text>
               </TouchableOpacity>
-            ))}
-          </ScrollView>
-          <TouchableOpacity onPress={handleNextButton}>
-            <Image
-              source={require('../../assets/icons/next.png')}
-              resizeMode="contain"
-              style={{
-                width: 25,
-                height: 25,
-                marginLeft: 5,
-              }}
-            />
-          </TouchableOpacity>
-        </View>
-        <View style={styles.productBody}>
-          {products &&
-            products.map((item, index) => (
+              <View style={styles.modalinputCard}>
+                <Image
+                  source={require('../../assets/icons/home/search.png')}
+                  resizeMode="contain"
+                  style={{
+                    width: 30,
+                    height: 30,
+                  }}
+                />
+                <TextInput
+                  style={styles.modalinput}
+                  placeholder="Sonuclarda Ara"
+                  autoCapitalize="characters"
+                  placeholderTextColor={'grey'}
+                  numberOfLines={1}
+                />
+              </View>
+              <View style={styles.cizgi} />
+              <View style={styles.modalbody}>
+                <TouchableOpacity
+                  onPress={() => stModalaltcategory(!modalaltcategory)}
+                  style={styles.modalbuttongroup}>
+                  <Text style={styles.modalkategoritext}>Alt Kategoriler</Text>
+                  <Image
+                    source={require('../../assets/icons/bottomarrow.png')}
+                    resizeMode="contain"
+                    style={{
+                      width: 15,
+                      height: 15,
+                      marginLeft: 5,
+                    }}
+                  />
+                </TouchableOpacity>
+                {modalaltcategory && (
+                  <View>
+                    <View style={styles.modalinputCard}>
+                      <Image
+                        source={require('../../assets/icons/home/search.png')}
+                        resizeMode="contain"
+                        style={{
+                          width: 30,
+                          height: 30,
+                        }}
+                      />
+                      <TextInput
+                        style={styles.modalinput}
+                        placeholder="Kategori Ara"
+                        autoCapitalize="characters"
+                        placeholderTextColor={'grey'}
+                        numberOfLines={1}
+                      />
+                    </View>
+                    <ScrollView style={{marginTop: 5}}>
+                      <RadioButtonRN
+                        data={altkategoridata}
+                        box={false}
+                        initial={0}
+                        circleSize={14}
+                        activeColor={'#ff6000'}
+                        textColor={'#252525'}
+                      />
+                    </ScrollView>
+                  </View>
+                )}
+                <View style={styles.cizgi} />
+                <TouchableOpacity
+                  onPress={() => setModalmarka(!modalmarka)}
+                  style={styles.modalbuttongroup}>
+                  <Text style={styles.modalkategoritext}>Marka</Text>
+                  <Image
+                    source={require('../../assets/icons/bottomarrow.png')}
+                    resizeMode="contain"
+                    style={{
+                      width: 15,
+                      height: 15,
+                      marginLeft: 5,
+                    }}
+                  />
+                </TouchableOpacity>
+                {modalmarka && (
+                  <View>
+                    <View style={styles.modalinputCard}>
+                      <Image
+                        source={require('../../assets/icons/home/search.png')}
+                        resizeMode="contain"
+                        style={{
+                          width: 30,
+                          height: 30,
+                        }}
+                      />
+                      <TextInput
+                        style={styles.modalinput}
+                        placeholder="Markalarda Ara"
+                        autoCapitalize="characters"
+                        placeholderTextColor={'grey'}
+                        numberOfLines={1}
+                      />
+                    </View>
+
+                    <SelectMultiple
+                      rowStyle={{padding: 5, borderBottomWidth: 0}}
+                      items={marka}
+                    />
+                  </View>
+                )}
+                <View style={styles.cizgi} />
+
+                <TouchableOpacity
+                  onPress={() => setModalfiyataraligi(!modalfiyataraligi)}
+                  style={styles.modalbuttongroup}>
+                  <Text style={styles.modalkategoritext}>Fiyat Aralığı</Text>
+                  <Image
+                    source={require('../../assets/icons/bottomarrow.png')}
+                    resizeMode="contain"
+                    style={{
+                      width: 15,
+                      height: 15,
+                      marginLeft: 5,
+                    }}
+                  />
+                </TouchableOpacity>
+                {modalfiyataraligi && (
+                  <View>
+                    <View
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                      }}>
+                      <View
+                        style={[
+                          styles.modalinputCard,
+                          {
+                            height: 40,
+                            borderWidth: 1,
+                            borderColor: 'lightgrey',
+                          },
+                        ]}>
+                        <TextInput
+                          style={[styles.modalinput, {width: 70}]}
+                          placeholder="En az"
+                          autoCapitalize="characters"
+                          placeholderTextColor={'grey'}
+                          numberOfLines={1}
+                        />
+                      </View>
+                      <View
+                        style={[
+                          styles.modalinputCard,
+                          {
+                            height: 40,
+                            borderWidth: 1,
+                            borderColor: 'lightgrey',
+                          },
+                        ]}>
+                        <TextInput
+                          style={[styles.modalinput, {width: 70}]}
+                          placeholder="En Fazla"
+                          autoCapitalize="characters"
+                          placeholderTextColor={'grey'}
+                          numberOfLines={1}
+                        />
+                      </View>
+                      <View
+                        style={{
+                          backgroundColor: '#fff',
+                          shadowColor: '#000',
+                          shadowOffset: {
+                            width: 0,
+                            height: 2,
+                          },
+                          shadowOpacity: 0.25,
+                          shadowRadius: 3.84,
+                          elevation: 5,
+                          height: 40,
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          width: 40,
+                        }}>
+                        <Image
+                          source={require('../../assets/icons/home/search.png')}
+                          resizeMode="contain"
+                          style={{
+                            width: 30,
+                            height: 30,
+                          }}
+                        />
+                      </View>
+                    </View>
+
+                    <SelectMultiple
+                      rowStyle={{padding: 5, borderBottomWidth: 0}}
+                      items={fiyataraligi}
+                    />
+                  </View>
+                )}
+                <View style={styles.cizgi} />
+
+                <TouchableOpacity
+                  onPress={() => setModalfSatici(!modalsatici)}
+                  style={styles.modalbuttongroup}>
+                  <Text style={styles.modalkategoritext}>Satıcı</Text>
+                  <Image
+                    source={require('../../assets/icons/bottomarrow.png')}
+                    resizeMode="contain"
+                    style={{
+                      width: 15,
+                      height: 15,
+                      marginLeft: 5,
+                    }}
+                  />
+                </TouchableOpacity>
+                {modalsatici && (
+                  <View>
+                    <View style={styles.modalinputCard}>
+                      <Image
+                        source={require('../../assets/icons/home/search.png')}
+                        resizeMode="contain"
+                        style={{
+                          width: 30,
+                          height: 30,
+                        }}
+                      />
+                      <TextInput
+                        style={styles.modalinput}
+                        placeholder="Satıcı Ara"
+                        autoCapitalize="characters"
+                        placeholderTextColor={'grey'}
+                        numberOfLines={1}
+                      />
+                    </View>
+                    <SelectMultiple
+                      rowStyle={{padding: 5, borderBottomWidth: 0}}
+                      items={satici}
+                    />
+                  </View>
+                )}
+                <View style={styles.cizgi} />
+                <TouchableOpacity
+                  onPress={() => setModaldegerlendirme(!modaldaegerlendirme)}
+                  style={styles.modalbuttongroup}>
+                  <Text style={styles.modalkategoritext}>
+                    Değerlendirme Puanı
+                  </Text>
+                  <Image
+                    source={require('../../assets/icons/bottomarrow.png')}
+                    resizeMode="contain"
+                    style={{
+                      width: 15,
+                      height: 15,
+                      marginLeft: 5,
+                    }}
+                  />
+                </TouchableOpacity>
+                {modaldaegerlendirme && (
+                  <View style={{marginTop: 10}}>
+                    <SelectMultiple
+                      rowStyle={{padding: 5, borderBottomWidth: 0}}
+                      items={yildiz}
+                      renderLabel={item => (
+                        <View style={{flexDirection: 'row'}}>
+                          <Image
+                            source={require('../../assets/icons/star.png')}
+                            resizeMode="contain"
+                            style={{
+                              width: 18,
+                              height: 18,
+                              tintColor: '#ffd700',
+                              marginRight: 5,
+                            }}
+                          />
+                          <Text>{item}</Text>
+                        </View>
+                      )}></SelectMultiple>
+                  </View>
+                )}
+              </View>
+            </ScrollView>
+          </View>
+        </SafeAreaView>
+      </Modal>
+      {products ? (
+        <ScrollView style={styles.body}>
+          <View style={styles.ickategori}>
+            <TouchableOpacity onPress={handlePrevButton}>
+              <Image
+                source={require('../../assets/icons/back.png')}
+                resizeMode="contain"
+                style={{
+                  width: 25,
+                  height: 25,
+                  marginRight: 5,
+                }}
+              />
+            </TouchableOpacity>
+            <ScrollView
+              pagingEnabled={false}
+              horizontal
+              ref={scrollViewRef}
+              showsHorizontalScrollIndicator={false}>
+              {categories.map((category, index) => (
+                <TouchableOpacity
+                  onPress={() => filtered(category.category_id, 1)}
+                  key={index}
+                  style={styles.ickategoricard}>
+                  <Text>{category.name}</Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+            <TouchableOpacity onPress={handleNextButton}>
+              <Image
+                source={require('../../assets/icons/next.png')}
+                resizeMode="contain"
+                style={{
+                  width: 25,
+                  height: 25,
+                  marginLeft: 5,
+                }}
+              />
+            </TouchableOpacity>
+          </View>
+          <View style={styles.productBody}>
+            {products.map((item, index) => (
               <TouchableOpacity
                 key={index}
                 onPress={() =>
@@ -311,9 +802,20 @@ const CategoryDetail = ({route, navigation}) => {
               </TouchableOpacity>
             ))}
 
-          <Footyer />
+            <Footyer />
+          </View>
+        </ScrollView>
+      ) : (
+        <View
+          style={{
+            width: '100%',
+            height: '50%',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}>
+          <ActivityIndicator size="large" color="#ff6000" />
         </View>
-      </ScrollView>
+      )}
     </SafeAreaView>
   );
 };
@@ -538,6 +1040,87 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: '#008000',
     fontWeight: '600',
+  },
+  centeredView: {
+    flex: 1,
+    justifyContent: 'flex-start',
+    alignItems: 'flex-start',
+    marginTop: 22,
+    height: '80%',
+  },
+  modalView: {
+    // margin: 20,
+    backgroundColor: 'white',
+    padding: 20,
+    // alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+    height: '91%',
+  },
+  modalbody: {
+    height: '100%',
+    width: 230,
+    padding: 10,
+    marginTop: 5,
+  },
+  modalbodyheadertext: {
+    marginTop: 20,
+    fontSize: 14,
+    color: '#252525',
+    fontWeight: '700',
+  },
+  modalbodytext: {
+    marginBottom: 5,
+    color: '#252525',
+  },
+  cizgi: {
+    borderWidth: 1,
+    borderColor: 'lightgrey',
+    marginTop: 10,
+    marginBottom: 20,
+  },
+  modalimage: {
+    width: '100%',
+    height: 100,
+    marginBottom: 10,
+  },
+  modalbuttongroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-start',
+  },
+  modalinputCard: {
+    backgroundColor: '#fff',
+    padding: 5,
+    marginBottom: 10,
+    borderRadius: 5,
+    flexDirection: 'row',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 1,
+    },
+    shadowOpacity: 0.22,
+    shadowRadius: 2.22,
+    elevation: 3,
+    alignItems: 'center',
+    marginTop: 10,
+  },
+  modalinput: {
+    // width: '90%',
+    fontSize: 16,
+    height: '100%',
+  },
+  modalkategoritext: {
+    fontSize: 14,
+    color: '#252525',
+    fontWeight: '700',
   },
 });
 
