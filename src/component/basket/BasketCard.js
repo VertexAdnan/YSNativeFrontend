@@ -1,7 +1,9 @@
-import { Image, StyleSheet, Text, View } from 'react-native'
+import { Image, StyleSheet, Text, TouchableHighlight, TouchableOpacity, View } from 'react-native'
 import React from 'react'
 
 const BasketCard = () => {
+    const [count, setCount] = React.useState(10)
+
     return (
         <View style={styles.container}>
             <View style={styles.companyInfo}>
@@ -15,8 +17,9 @@ const BasketCard = () => {
             <View style={styles.productInfo}>
                 <Image
                     source={require('../../assets/image/category/boya.webp')}
-                    resizeMode='cover'
+                    resizeMode='contain'
                     style={styles.productImage}
+                
                 />
                 <View style={styles.productAll}>
                     <Text style={styles.productName}>Hikoki WH18DD 18V/5Ah. 140Nm Kömürsüz Şarjlı
@@ -35,36 +38,27 @@ const BasketCard = () => {
                         <View style={styles.cargoIcon}>
                             <Image
                                 source={require('../../assets/icons/sepet/hizlicargo.png')}
-                                resizeMode='contain'
-                                
+                                style={{textColor:'white'}}                                                           
                             />
                         </View>
                     </View>
                 </View>
             </View>
-            <View style={styles.count_cargo}>
-                <Text><Text>Kargo Bedava</Text>olması için sepetinize 50,00TL daha ürün ekleyin.</Text>
-                <View>
-                    <Image source={require('../../assets/icons/back.png')} style={{
-                        width: 25,
-                        height: 25,
-                        marginRight: 10,
-                        tintColor: '#ff3d4e',
-                    }} />
-                    <Text>10</Text>
-                    <Image source={require('../../assets/icons/back.png')} style={{
-                        width: 25,
-                        height: 25,
-                        marginRight: 10,
-                        tintColor: '#ff3d4e',
-                    }} />
-                    <Image source={require('../../assets/icons/back.png')} style={{
-                        width: 25,
-                        height: 25,
-                        marginRight: 10,
-                        tintColor: '#ff3d4e',
-                    }} />
+            <View style={styles.countProductContainer}>
+                <Text style={styles.count_text}>
+                    <Text style={styles.kargo_bedava}>Kargo Bedava</Text> olması için sepetinize <Text style={{ fontWeight: 'bold' }}>50,00TL</Text> daha ürün ekleyin.
+                </Text>
+                <View style={styles.countProductIcons}>
+                    <TouchableOpacity onPress={()=>setCount(count - 1 )}>
+                        <Text style={styles.count_icon} >{'<'}</Text>
+                    </TouchableOpacity>
+                    <Text style={styles.count}>{count}</Text>
+                    <TouchableOpacity onPress={()=>setCount(count + 1 )}>
+                        <Text style={styles.count_icon}>{'>'}</Text>
+                    </TouchableOpacity>
                 </View>
+                <Image source={require('../../assets/icons/sepet/delete-basket.png')} style={[styles.count_icon, styles.delete]} />
+
             </View>
         </View>
     )
@@ -107,16 +101,16 @@ const styles = StyleSheet.create({
     productInfo: {
         flexDirection: 'row',
         padding: 10,
-        borderWidth: 1,
-        borderColor: '#fda13d',
-        alignItems: 'center',       
+        // borderWidth: 1,
+        // borderColor: '#fda13d',
+        alignItems: 'center',
     },
-    productImage:{        
-        borderWidth:1,
-        borderColor: '#fda13d',        
-        marginRight:10,
-        height:100,
-        width:100,        
+    productImage: {
+        // borderWidth: 1,
+        // borderColor: '#fda13d',
+        marginRight: 10,
+        height: 100,
+        width: 100,
     },
     productAll: {
         flex: 1,
@@ -156,13 +150,57 @@ const styles = StyleSheet.create({
         fontSize: 18,
         color: 'black',
     },
-    cargoIcon:{
-        marginLeft: 10,        
+    cargoIcon: {
+        marginLeft: 10,
     },
-    count_cargo: {
+    countProductContainer: {
         flexDirection: 'row',
-        justifyContent: 'space-between',
+        justifyContent: 'center',
+        alignItems: 'center',
         padding: 10,
         marginBottom: 5,
+    },
+    count_text: {
+        flex: 0.65,
+        flexWrap: 'wrap'
+
+    },
+    kargo_bedava: {
+        color: '#4abef7',
+        fontWeight: 'bold',
+    },
+    countProductIcons: {
+        flex: 0.35,
+        flexDirection: 'row',
+        justifyContent: 'center',
+        alignItems: 'center',
+        borderWidth: 2,
+        borderColor:'#e6e6e6',        
+        borderTopRightRadius: 5,
+        borderTopLeftRadius: 5,
+        borderBottomRightRadius: 5,
+        borderBottomLeftRadius: 5,        
+        marginRight: 10,
+    },
+    count_icon: {
+        fontSize:20,
+        fontWeight: 'bold',
+        // tintColor: 'white',
+        paddingVertical: 5,
+        paddingHorizontal: 10,        
+    },
+    count: {
+        borderLeftWidth: 2,
+        borderRightWidth: 2,
+        borderColor:'#e6e6e6', 
+        paddingVertical: 5,
+        paddingHorizontal: 10,
+        fontSize:18,        
+        // marginHorizontal: 5,
+    },
+    delete: {
+        tintColor: '#ff3d4e',
+        width: 20,
+        height: 20,
     },
 })

@@ -1,10 +1,10 @@
 import React from 'react';
-import { SafeAreaView, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
+import { SafeAreaView, Text, StyleSheet, TouchableOpacity, Image, ScrollView } from 'react-native';
 import BasketCard from '../../component/basket/BasketCard';
 
 const Basket = () => {
   return (
-    <SafeAreaView style={styles.container}>     
+    <ScrollView style={styles.container}>     
       <TouchableOpacity style={styles.kuponBtn}>
         <Image
           source={require('../../assets/icons/sepet/kupon.png')}
@@ -19,7 +19,8 @@ const Basket = () => {
         <Text style={styles.kupontext}>Kupon Kullan</Text>
       </TouchableOpacity>
       <BasketCard />
-    </SafeAreaView>
+      <BasketCard />
+    </ScrollView>
   );
 };
 
