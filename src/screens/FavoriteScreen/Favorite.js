@@ -7,19 +7,18 @@ import {
   Image,
   TextInput,
   ScrollView,
-  TouchableOpacity
+  TouchableOpacity,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 
-
 const Favorite = ({navigation}) => {
   return (
-    <SafeAreaView style={{backgroundColor:"white"}}>
+    <SafeAreaView style={{backgroundColor: 'white'}}>
       <LinearGradient
         colors={['#fda13d', '#ff3d4e']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 0 }}
-        style={{width: '100%',minHeight:"7%"}}>
+        start={{x: 0, y: 0}}
+        end={{x: 1, y: 0}}
+        style={{width: '100%', minHeight: '7%'}}>
         <View style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
           <Text style={{fontSize: 16, color: 'white'}}>Favorilerim (5)</Text>
         </View>
@@ -70,82 +69,7 @@ const Favorite = ({navigation}) => {
         </TouchableOpacity>
       </View>
       <ScrollView>
-      {/* <View style={styles.filterMenu}>
-        <View style={{width:"50%"}}>
         <View style={styles.productBody}>
-
-        <TouchableOpacity
-            onPress={() =>
-              navigation.navigate('Category', {
-                screen: 'Urun Detayı',
-                params: {
-                  id: 1,
-                },
-              })
-            }
-            style={styles.productcard}>
-            <Image
-              source={require('../../assets/image/home/superfiyat2.jpeg')}
-              resizeMode="stretch"
-              style={styles.productImage}
-            />
-            <Text style={styles.productname}>Ürün İsmi</Text>
-            <View style={styles.star}>
-              <Image
-                source={require('../../assets/icons/star.png')}
-                resizeMode="stretch"
-                style={styles.starIcon}
-              />
-              <Image
-                source={require('../../assets/icons/star.png')}
-                resizeMode="stretch"
-                style={styles.starIcon}
-              />
-              <Image
-                source={require('../../assets/icons/star.png')}
-                resizeMode="stretch"
-                style={styles.starIcon}
-              />
-              <Image
-                source={require('../../assets/icons/star.png')}
-                resizeMode="stretch"
-                style={styles.starIcon}
-              />
-              <Image
-                source={require('../../assets/icons/star.png')}
-                resizeMode="stretch"
-                style={styles.starIcon}
-              />
-              <Text>(0)</Text>
-            </View>
-
-            <Text style={styles.price}>425.40 TL</Text>
-            <TouchableOpacity style={styles.addBasket}>
-              <Text>SEPETE EKLE</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.favoritebuton}>
-              <Image
-                source={require('../../assets/icons/favorite.png')}
-                resizeMode="contain"
-                style={{
-                  width: 30,
-                  height: 30,
-                }}
-              />
-            </TouchableOpacity>
-          </TouchableOpacity>
-
-        </View>
-        </View>
-             
-      </View> */}
-
-
-
-
-
-
-<View style={styles.productBody}>
           <TouchableOpacity
             // onPress={() =>
             //   navigation.navigate('Category', {
@@ -511,11 +435,8 @@ const Favorite = ({navigation}) => {
               />
             </TouchableOpacity>
           </TouchableOpacity>
-          
         </View>
       </ScrollView>
-      
-
     </SafeAreaView>
   );
 };
@@ -523,9 +444,8 @@ const Favorite = ({navigation}) => {
 const styles = StyleSheet.create({
   favorite: {
     // height: '19%',
-  
   },
-  boxtwo: {    
+  boxtwo: {
     backgroundColor: '#fff',
     paddingHorizontal: 5,
     margin: 10,
@@ -548,21 +468,20 @@ const styles = StyleSheet.create({
     width: '85%',
     fontSize: 16,
     height: '100%',
-    
   },
   headerbody2: {
     backgroundColor: '#fff',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-around',
-    borderRadius:10,
+    borderRadius: 10,
     // height: '20%',
-    paddingHorizontal:10,
-    paddingVertical:5,    
+    paddingHorizontal: 10,
+    paddingVertical: 5,
     // borderWidth: 1,
     borderColor: 'lightgrey',
-    marginHorizontal:10,
-    marginVertical:5,
+    marginHorizontal: 10,
+    marginVertical: 5,
     // borderColor: '#95a99b',
     shadowColor: '#000',
     shadowOffset: {
@@ -574,33 +493,31 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   icongroup: {
-    paddingVertical:5,
+    paddingVertical: 5,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    borderRightWidth:1,
-    flex:1,
-    borderRightColor:'lightgrey',
+    borderRightWidth: 1,
+    flex: 1,
+    borderRightColor: 'lightgrey',
   },
   icongroup2: {
-    paddingVertical:5,
+    paddingVertical: 5,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    flex:1
+    flex: 1,
   },
   icontext: {
     color: '#5b5b5b',
     fontSize: 16,
     fontWeight: '600',
-      
   },
-  filterMenu:{
-    flexDirection:"row",
-    flexWrap:"wrap",
-    justifyContent:"center",
-    alignItems:"center",
-
+  filterMenu: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   productBody: {
     width: '100%',
@@ -615,11 +532,9 @@ const styles = StyleSheet.create({
   slide: {
     width: 150,
     height: '100%',
-     alignItems: 'flex-start',
-     justifyContent: 'flex-start',
+    alignItems: 'flex-start',
+    justifyContent: 'flex-start',
     margin: 10,
-   
-    
   },
   sliderImage: {
     height: 100,
@@ -653,7 +568,7 @@ const styles = StyleSheet.create({
     marginLeft: 10,
   },
   firstDiscountext: {
-  color:"darkgrey",
+    color: 'darkgrey',
     marginRight: 10,
     color: 'darkgrey',
     textDecorationLine: 'line-through',
@@ -684,8 +599,6 @@ const styles = StyleSheet.create({
     width: '100%',
     alignItems: 'center',
   },
-
-
 
   productcard: {
     width: '44%',

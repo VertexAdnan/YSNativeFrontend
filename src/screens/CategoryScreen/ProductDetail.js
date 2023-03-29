@@ -8,6 +8,9 @@ import {
   ScrollView,
   TouchableOpacity,
 } from 'react-native';
+import Recommended from '../../component/category/Recommended';
+import CategoryOffer from '../../component/home/CategoryOffer';
+import Offer from '../../component/home/Offer';
 
 const ProductDetail = () => {
   const [activeTab, setActiveTab] = useState('');
@@ -41,7 +44,7 @@ const ProductDetail = () => {
     <SafeAreaView style={{backgroundColor: 'white'}}>
       <ScrollView style={{height: '100%'}}>
         <Image
-          source={require('../../assets/image/home/superfiyat1.jpeg')}
+          source={require('../../assets/image/home/superfiyat2.jpeg')}
           style={styles.productImage}
         />
 
@@ -107,30 +110,6 @@ const ProductDetail = () => {
               <Text style={styles.question}>Soru Sor?</Text>
             </View>
           </View>
-          {/* <View style={{flexDirection: 'row'}}>
-                {sizeData.map((item, index) => {
-                  return (
-                     <ScrollView horizontal style={{backgroundColor:"red"}}>
-                    <TouchableOpacity
-                      key={index}
-                      onPress={() => handlePressSize(index)}
-                      style={{
-                        justifyContent: 'center',
-                        alignItems: 'center',
-                        flex:1,
-                        height: 40,
-                        borderWidth: 1,
-                        borderColor: "grey",
-                        marginTop: 4,
-                        marginHorizontal: 6,
-                      }}>
-                      <Text>{item}</Text>
-                    </TouchableOpacity>
-                     </ScrollView>
-                  );
-                })}
-              </View> */}
-
           <View style={styles.size_container}>
             <View style={styles.size_text_container}>
               <Text style={styles.size_text}>Beden</Text>
@@ -252,7 +231,9 @@ const ProductDetail = () => {
           </View>
 
           <View style={styles.modal_container}>
-            <TouchableOpacity style={styles.modal_row} onPress={() => toggleTab('description')}>
+            <TouchableOpacity
+              style={styles.modal_row}
+              onPress={() => toggleTab('description')}>
               <Text style={styles.modal_text}>Ürün Açıklaması</Text>
               <Image
                 source={require('../../assets/icons/next.png')}
@@ -261,12 +242,61 @@ const ProductDetail = () => {
               />
             </TouchableOpacity>
             {activeTab === 'description' && (
-              <View style={{ flex: 1}}>
-                <Text style={styles.product_text}>Overguard Gl 110 s2 iş botu için ürün özellikleri</Text>
+              <View style={{flex: 1}}>
+                <Text style={styles.product_text}>
+                  Overguard Gl 110 s2 iş botu için ürün özellikleri
+                </Text>
+                <View style={{flexDirection:"row"}}>
+                    <Text style={{flex:1,borderWidth:1,paddingHorizontal:5,borderColor:"#e6e6e6",fontWeight:"600",color:"black",fontSize:16}}>marka</Text>
+                    <Text style={{flex:3,borderWidth:1,paddingHorizontal:5,borderColor:"#e6e6e6",color:"black"}}>Visam</Text>
+                </View>
+                <View style={{flexDirection:"row"}}>
+                    <Text style={{flex:1,borderWidth:1,paddingHorizontal:5,borderColor:"#e6e6e6",fontWeight:"600",color:"black",fontSize:16}}>stok sayısı</Text>
+                    <Text style={{flex:3,borderWidth:1,paddingHorizontal:5,borderColor:"#e6e6e6",color:"black"}}>20+</Text>
+                </View>
+                <View style={{flexDirection:"row"}}>
+                    <Text style={{flex:1,borderWidth:1,paddingHorizontal:5,borderColor:"#e6e6e6",fontWeight:"600",color:"black",fontSize:16}}>renk</Text>
+                    <Text style={{flex:3,borderWidth:1,paddingHorizontal:5,borderColor:"#e6e6e6",color:"black"}}>Beyaz</Text>
+                </View>
+                <View style={{flexDirection:"row"}}>
+                    <Text style={{flex:1,borderWidth:1,paddingHorizontal:5,borderColor:"#e6e6e6",fontWeight:"600",color:"black",fontSize:16}}>ebat</Text>
+                    <Text style={{flex:3,borderWidth:1,paddingHorizontal:5,borderColor:"#e6e6e6",color:"black"}}>120x180</Text>
+                </View>
+                <View style={{justifyContent:"center",alignItems:"center",margin:20}}>
+                  <Text style={{marginBottom:5, color:"#4d4d4d",}}>
+                    Overguard GL 110 İş Botu
+                  </Text>
+                  <Text style={{marginBottom:5, color:"#4d4d4d"}}>
+                    EN 20345:2013 S2
+                  </Text>
+                  <Text style={{marginBottom:5, color:"#4d4d4d"}}>
+                    1,80 - 2,00 mm Baskılı Deri ( su & yağ dayanımı)
+                  </Text>
+                  <Text style={{marginBottom:5, color:"#4d4d4d"}}>
+                    Çelik Burun Koruyucu
+                  </Text>
+                  <Text style={{marginBottom:5, color:"#4d4d4d"}}>
+                    Pu Enjeksiyon Taban
+                  </Text>
+                  <Text style={{marginBottom:5, color:"#4d4d4d"}}>
+                    Antistatik
+                  </Text>
+                  <Text style={{marginBottom:5, color:"#5b5b5b"}}>
+                    Antibakteriyel
+                  </Text>
+                  <Text style={{marginBottom:5, color:"#5b5b5b"}}>
+                    Şok Emici Topuk Bölgesi
+                  </Text>
+                  <Text style={{marginBottom:5, color:"#5b5b5b"}}>
+                    Kaymaya Dayanıklı Taban
+                  </Text>
+                </View>
               </View>
             )}
 
-            <TouchableOpacity style={styles.modal_row} onPress={() => toggleTab('features')}>
+            <TouchableOpacity
+              style={styles.modal_row}
+              onPress={() => toggleTab('features')}>
               <Text style={styles.modal_text}>Ürün Özellikleri</Text>
               <Image
                 source={require('../../assets/icons/next.png')}
@@ -280,7 +310,9 @@ const ProductDetail = () => {
               </View>
             )}
 
-            <TouchableOpacity style={styles.modal_row} onPress={() => toggleTab('questions')}>
+            <TouchableOpacity
+              style={styles.modal_row}
+              onPress={() => toggleTab('questions')}>
               <Text style={styles.modal_text}>Ürün Soruları</Text>
               <Image
                 source={require('../../assets/icons/next.png')}
@@ -294,7 +326,9 @@ const ProductDetail = () => {
               </View>
             )}
 
-            <TouchableOpacity style={styles.modal_row} onPress={() => toggleTab('installment')}>
+            <TouchableOpacity
+              style={styles.modal_row}
+              onPress={() => toggleTab('installment')}>
               <Text style={styles.modal_text}>Taksit Seçenekleri</Text>
               <Image
                 source={require('../../assets/icons/next.png')}
@@ -308,7 +342,9 @@ const ProductDetail = () => {
               </View>
             )}
 
-            <TouchableOpacity style={styles.modal_row} onPress={() => toggleTab('cancel')}>
+            <TouchableOpacity
+              style={styles.modal_row}
+              onPress={() => toggleTab('cancel')}>
               <Text style={styles.modal_text}>İptal ve İade Koşulları</Text>
               <Image
                 source={require('../../assets/icons/next.png')}
@@ -322,6 +358,114 @@ const ProductDetail = () => {
               </View>
             )}
           </View>
+          <TouchableOpacity style={styles.question_buton}>
+            <Image />
+            <Text style={styles.question_text}>Değerlendir</Text>
+          </TouchableOpacity>
+          <View style={{flex: 1}}>
+            <Text
+              style={{
+                margin: 10,
+                fontSize: 18,
+                fontWeight: '700',
+                color: '#4d4d4d',
+              }}>
+              Benzer Ürünler
+            </Text>
+            <ScrollView horizontal style={{}}>
+              <Recommended />
+              <Recommended />
+              <Recommended />
+              <Recommended />
+            </ScrollView>
+          </View>
+
+          <View style={{flex: 1}}>
+            <Text
+              style={{
+                margin: 10,
+                fontSize: 18,
+                fontWeight: '700',
+                color: '#4d4d4d',
+              }}>
+              Önerilenler
+            </Text>
+            <ScrollView horizontal style={{}}>
+              <Recommended />
+              <Recommended />
+              <Recommended />
+              <Recommended />
+            </ScrollView>
+          </View>
+
+          <ScrollView horizontal style={styles.modal_container1}>
+            <View style={styles.row}>
+              <TouchableOpacity
+                style={styles.modal_row1}
+                onPress={() => toggleTab('description')}>
+                <Text style={styles.modal_text}>Ürün Açıklaması</Text>
+              </TouchableOpacity>
+              {activeTab === 'description' && (
+                <View style={{flex: 1}}>
+                  <Text style={styles.product_text}>
+                    Overguard Gl 110 s2 iş botu için ürün özellikleri
+                  </Text>
+                </View>
+              )}
+            </View>
+
+            <View style={styles.row}>
+              <TouchableOpacity
+                style={styles.modal_row1}
+                onPress={() => toggleTab('features')}>
+                <Text style={styles.modal_text}>Ürün Özellikleri</Text>
+              </TouchableOpacity>
+              {activeTab === 'features' && (
+                <View>
+                  <Text>Ürün Özellikleri İçeriği</Text>
+                </View>
+              )}
+            </View>
+
+            <View style={styles.row}>
+              <TouchableOpacity
+                style={styles.modal_row1}
+                onPress={() => toggleTab('questions')}>
+                <Text style={styles.modal_text}>Ürün Soruları</Text>
+              </TouchableOpacity>
+              {activeTab === 'questions' && (
+                <View>
+                  <Text>Ürün Soruları İçeriği</Text>
+                </View>
+              )}
+            </View>
+
+            <View style={styles.row}>
+              <TouchableOpacity
+                style={styles.modal_row1}
+                onPress={() => toggleTab('installment')}>
+                <Text style={styles.modal_text}>Taksit Seçenekleri</Text>
+              </TouchableOpacity>
+              {activeTab === 'installment' && (
+                <View>
+                  <Text>Taksit Seçenekleri İçeriği</Text>
+                </View>
+              )}
+            </View>
+
+            <View style={styles.row}>
+              <TouchableOpacity
+                style={styles.modal_row1}
+                onPress={() => toggleTab('cancel')}>
+                <Text style={styles.modal_text}>İptal ve İade Koşulları</Text>
+              </TouchableOpacity>
+              {activeTab === 'cancel' && (
+                <View>
+                  <Text>İptal ve İade Koşulları İçeriği</Text>
+                </View>
+              )}
+            </View>
+          </ScrollView>
         </View>
       </ScrollView>
       <View style={styles.basket_container}>
@@ -365,10 +509,10 @@ const styles = StyleSheet.create({
     // marginLeft: 10,
     flex: 1,
   },
-  nextIcon:{
-    width:25,
-    height:25,
-    tintColor:'#4d4d4d',
+  nextIcon: {
+    width: 30,
+    height: 30,
+    tintColor: '#4d4d4d',
   },
   starIcon: {
     tintColor: 'darkgrey',
@@ -437,32 +581,61 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  modal_container:{
-  paddingHorizontal:15,
-  marginVertical:20,
-  borderBottomWidth:2,
-  borderTopWidth:2,
-  paddingVertical:10,
-  borderBottomColor:"lightgrey",
-  borderTopColor:"lightgrey",
+  modal_container: {
+    paddingHorizontal: 15,
+    marginVertical: 20,
+    borderBottomWidth: 2,
+    borderTopWidth: 2,
+    paddingVertical: 10,
+    borderBottomColor: 'lightgrey',
+    borderTopColor: 'lightgrey',
   },
-  modal_row:{
+  modal_container1: {
     flexDirection:"row",
-    justifyContent:"space-between",
-    marginBottom:5,
+    paddingHorizontal: 15,
+    marginVertical: 20,
+    borderWidth:2,
+    paddingVertical: 10,
+    borderColor: 'lightgrey',
+    borderRadius:5,
+    
   },
-  modal_text:{
-    color:"#4d4d4d",
-    fontWeight:"600",
-    fontSize:16,
-
+  modal_row: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 10,
   },
-  product_text:{
-    marginVertical:10,
+  modal_row1: {
+    margin:5,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 10,
+  },
+  modal_text: {
+    color: '#4d4d4d',
+    fontWeight: '700',
+    fontSize: 16,
+  },
+  product_text: {
+    marginVertical: 20,
     // color:"#5b5b5b",
-    fontWeight:"700",
-    fontSize:16,
-  }
+    fontWeight: '700',
+    fontSize: 16,
+  },
+  question_buton: {
+    backgroundColor: '#ff6000',
+    padding: 8,
+    width: '30%',
+    marginHorizontal: 5,
+    borderRadius: 5,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  question_text: {
+    color: 'white',
+    fontWeight: '700',
+  },
   //   basket_container:{
   //     position: 'absolute',
   //     left: 0,
