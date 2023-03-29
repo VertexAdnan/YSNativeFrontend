@@ -8,13 +8,13 @@ import {
   Image,
   TouchableOpacity,
   ScrollView,
-  Modal,
   ActivityIndicator,
 } from 'react-native';
 import Footyer from '../../component/home/Footyer';
 import LinearGradient from 'react-native-linear-gradient';
 import RadioButtonRN from 'radio-buttons-react-native';
 import SelectMultiple from 'react-native-select-multiple';
+import Modal from 'react-native-modal';
 
 const API_BASE_URL = 'https://enigma.yapisepeti.com.tr/api/category';
 
@@ -37,6 +37,7 @@ const CategoryDetail = ({route, navigation}) => {
   const [modalfiyataraligi, setModalfiyataraligi] = useState(false);
   const [modalsatici, setModalfSatici] = useState(false);
   const [modaldaegerlendirme, setModaldegerlendirme] = useState(false);
+
   // const [productList, setProductlist] = useState([]);
 
   const [products, setProducts] = useState([]);
@@ -230,6 +231,9 @@ const CategoryDetail = ({route, navigation}) => {
     },
   ];
 
+  const animationIn = 'slideInLeft';
+  const animationOut = 'slideOutLeft';
+
   return (
     <SafeAreaView style={styles.container}>
       <LinearGradient
@@ -315,9 +319,12 @@ const CategoryDetail = ({route, navigation}) => {
       </View>
       {/* kampayalar modal */}
       <Modal
-        animationType="slide"
+        // animationType="slide"
         transparent={true}
-        visible={modalKampanya}
+        isVisible={modalKampanya}
+        style={{margin:0}}
+        animationIn={animationIn}
+        animationOut={animationOut}
         onRequestClose={() => {
           setModalKampanya(!modalKampanya);
         }}>
@@ -370,10 +377,13 @@ const CategoryDetail = ({route, navigation}) => {
 
       {/* filtre modal */}
       <Modal
-        animationType="slide"
+        // animationType="slide"
         transparent={true}
-        visible={modalFiltre}
-        onRequestClose={() => {
+        isVisible={modalFiltre}
+        animationIn={animationIn}
+        animationOut={animationOut}
+        style={{margin:0}}
+        onBackdropPress={() => {
           setModalFiltre(!modalFiltre);
         }}>
         <SafeAreaView style={styles.centeredView}>
@@ -1045,8 +1055,9 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'flex-start',
     alignItems: 'flex-start',
-    marginTop: 22,
+    // marginTop: 22,
     height: '80%',
+ 
   },
   modalView: {
     // margin: 20,
