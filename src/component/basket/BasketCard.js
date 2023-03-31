@@ -1,5 +1,5 @@
-import { Image, StyleSheet, Text, TouchableHighlight, TouchableOpacity, View } from 'react-native'
-import React from 'react'
+import { Image, StyleSheet, Text, TouchableHighlight, TouchableOpacity, View } from 'react-native';
+import React from 'react';
 
 const BasketCard = () => {
     const [count, setCount] = React.useState(10)
@@ -19,7 +19,7 @@ const BasketCard = () => {
                     source={require('../../assets/image/category/boya.webp')}
                     resizeMode='contain'
                     style={styles.productImage}
-                
+
                 />
                 <View style={styles.productAll}>
                     <Text style={styles.productName}>Hikoki WH18DD 18V/5Ah. 140Nm Kömürsüz Şarjlı
@@ -38,7 +38,7 @@ const BasketCard = () => {
                         <View style={styles.cargoIcon}>
                             <Image
                                 source={require('../../assets/icons/sepet/hizlicargo.png')}
-                                style={{textColor:'white'}}                                                           
+                                style={{ textColor: 'white' }}
                             />
                         </View>
                     </View>
@@ -49,11 +49,11 @@ const BasketCard = () => {
                     <Text style={styles.kargo_bedava}>Kargo Bedava</Text> olması için sepetinize <Text style={{ fontWeight: 'bold' }}>50,00TL</Text> daha ürün ekleyin.
                 </Text>
                 <View style={styles.countProductIcons}>
-                    <TouchableOpacity onPress={()=>setCount(count - 1 )}>
+                    <TouchableOpacity onPress={() => setCount(count - 1)}>
                         <Text style={styles.count_icon} >{'<'}</Text>
                     </TouchableOpacity>
                     <Text style={styles.count}>{count}</Text>
-                    <TouchableOpacity onPress={()=>setCount(count + 1 )}>
+                    <TouchableOpacity onPress={() => setCount(count + 1)}>
                         <Text style={styles.count_icon}>{'>'}</Text>
                     </TouchableOpacity>
                 </View>
@@ -175,27 +175,27 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
         borderWidth: 2,
-        borderColor:'#e6e6e6',        
+        borderColor: '#e6e6e6',
         borderTopRightRadius: 5,
         borderTopLeftRadius: 5,
         borderBottomRightRadius: 5,
-        borderBottomLeftRadius: 5,        
+        borderBottomLeftRadius: 5,
         marginRight: 10,
     },
     count_icon: {
-        fontSize:20,
+        fontSize: 20,
         fontWeight: 'bold',
         // tintColor: 'white',
         paddingVertical: 5,
-        paddingHorizontal: 10,        
+        paddingHorizontal: 10,
     },
     count: {
         borderLeftWidth: 2,
         borderRightWidth: 2,
-        borderColor:'#e6e6e6', 
+        borderColor: '#e6e6e6',
         paddingVertical: 5,
         paddingHorizontal: 10,
-        fontSize:18,        
+        fontSize: 18,
         // marginHorizontal: 5,
     },
     delete: {
