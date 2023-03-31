@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import {Dropdown} from 'react-native-element-dropdown';
-import CheckBox from 'react-native-check-box';
+import CheckBox from '@react-native-community/checkbox';
 
 const data = [
   {label: '+90(532)', value: '1'},
@@ -41,7 +41,7 @@ const mahalle = [
 
 const AccountSetting = () => {
   const [page, setPage] = useState(1);
-  const [value, setValue] = useState(null);
+  const [value, setValue] = useState("");
   const [genderChoose, setGenderChooso] = useState(null);
   const [city, setCity] = useState(null);
   const [district, setDistrict] = useState(null);
@@ -348,11 +348,13 @@ const AccountSetting = () => {
               </TouchableOpacity>
             </View>
             <View style={styles.checkboxContainer}>
-              <CheckBox
-                value={isSelected}
-                onValueChange={setSelection}
-                style={styles.checkbox}
-              />
+            <CheckBox
+              disabled={false}
+              value={isSelected}
+              onValueChange={newValue => setSelection(newValue)}
+              style={styles.checkbox}
+              boxType="square"
+            />
               <Text style={styles.label}>
                 Fatura ve Teslimat Adresi Olarak Kaydet
               </Text>
@@ -517,6 +519,8 @@ const styles = StyleSheet.create({
   },
   checkbox: {
     marginBottom: 10,
+    width: 25,
+    height: 25,
   },
 });
 

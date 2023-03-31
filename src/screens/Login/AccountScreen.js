@@ -118,6 +118,11 @@ const AccountScreen = ({navigation}) => {
             <Text style={styles.bodycardtext}>Sorularım</Text>
           </TouchableOpacity>
           <TouchableOpacity
+            onPress={() =>
+              navigation.navigate('Home', {
+                screen: 'FaturaAdreslerimScreen',
+              })
+            }
             style={[styles.bodycard, {backgroundColor: '#51506F'}]}>
             <Image
               source={require('../../assets/icons/account/fatura.png')}
@@ -130,6 +135,11 @@ const AccountScreen = ({navigation}) => {
             <Text style={styles.bodycardtext}>Fatura Adreslerim</Text>
           </TouchableOpacity>
           <TouchableOpacity
+           onPress={() =>
+            navigation.navigate('Home', {
+              screen: 'TeslimatAdreslerimScreen',
+            })
+          }
             style={[styles.bodycard, {backgroundColor: '#88B14B'}]}>
             <Image
               source={require('../../assets/icons/account/teslimat.png')}
