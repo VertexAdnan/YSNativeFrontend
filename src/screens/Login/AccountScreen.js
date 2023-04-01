@@ -164,6 +164,11 @@ const AccountScreen = ({navigation}) => {
             <Text style={styles.bodycardtext}>Yorumlarım</Text>
           </TouchableOpacity>
           <TouchableOpacity
+           onPress={() =>
+            navigation.navigate('Home', {
+              screen: 'KuponlarimScreen',
+            })
+          }
             style={[styles.bodycard, {backgroundColor: '#3F666B'}]}>
             <Image
               source={require('../../assets/icons/account/Kuponlarim.png')}
@@ -176,6 +181,11 @@ const AccountScreen = ({navigation}) => {
             <Text style={styles.bodycardtext}>Kuponlarım</Text>
           </TouchableOpacity>
           <TouchableOpacity
+            onPress={() =>
+              navigation.navigate('Home', {
+                screen: 'HarcaKazanScreen',
+              })
+            }
             style={[styles.bodycard, {backgroundColor: '#Ff9698'}]}>
             <Image
               source={require('../../assets/icons/account/loyalty.png')}
