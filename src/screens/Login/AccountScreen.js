@@ -82,6 +82,11 @@ const AccountScreen = ({navigation}) => {
             <Text style={styles.bodycardtext}>Hesap Ayarlarım</Text>
           </TouchableOpacity>
           <TouchableOpacity
+            onPress={() =>
+              navigation.navigate('Home', {
+                screen: 'SiparislerimScreen',
+              })
+            }
             style={[styles.bodycard, {backgroundColor: '#D1AF94'}]}>
             <Image
               source={require('../../assets/icons/account/Siparislerim.png')}
@@ -94,6 +99,11 @@ const AccountScreen = ({navigation}) => {
             <Text style={styles.bodycardtext}>Siparişlerim</Text>
           </TouchableOpacity>
           <TouchableOpacity
+            onPress={() =>
+              navigation.navigate('Home', {
+                screen: 'IadelerimScreen',
+              })
+            }
             style={[styles.bodycard, {backgroundColor: '#BC8EBF'}]}>
             <Image
               source={require('../../assets/icons/account/iadelerim.png')}
@@ -106,6 +116,11 @@ const AccountScreen = ({navigation}) => {
             <Text style={styles.bodycardtext}>İadelerim</Text>
           </TouchableOpacity>
           <TouchableOpacity
+            onPress={() =>
+              navigation.navigate('Home', {
+                screen: 'SorularimScreen',
+              })
+            }
             style={[styles.bodycard, {backgroundColor: '#97D5E0'}]}>
             <Image
               source={require('../../assets/icons/account/Sorularim.png')}
@@ -152,6 +167,11 @@ const AccountScreen = ({navigation}) => {
             <Text style={styles.bodycardtext}>Teslimat Adreslerim</Text>
           </TouchableOpacity>
           <TouchableOpacity
+           onPress={() =>
+            navigation.navigate('Home', {
+              screen: 'YorumlarimScreen',
+            })
+          }
             style={[styles.bodycard, {backgroundColor: '#B79186'}]}>
             <Image
               source={require('../../assets/icons/account/Yorumlarim.png')}
@@ -199,6 +219,11 @@ const AccountScreen = ({navigation}) => {
             <Text style={styles.bodycardtext}>Harca Kazan</Text>
           </TouchableOpacity>
           <TouchableOpacity
+            onPress={() =>
+              navigation.navigate('Home', {
+                screen: 'BildirimlerScreen',
+              })
+            }
             style={[styles.bodycard, {backgroundColor: '#D13076'}]}>
             <Image
               source={require('../../assets/icons/account/Bildirimler.png')}
