@@ -22,6 +22,7 @@ import AskStackScreen from '../stackScreen/AskStackScreen';
 const Tab = createBottomTabNavigator();
 
 const Navigation = () => {
+
   return (
     <NavigationContainer
       fallback={<ActivityIndicator color="blue" size="large" />}>
@@ -99,10 +100,10 @@ const Navigation = () => {
           name="Basket"
           component={BasketStackScreen}
           options={{
-            //  tabBarStyle:{display:'none'},
+          tabBarStyle:{display:'none'},
             tabBarIcon: ({focused}) => (
               <>
-                <View style={styles.icons}>
+                <View style={styles.icons}  >
                   <Image
                     source={require('../assets/icons/navigation/basket.png')}
                     resizeMode="contain"
