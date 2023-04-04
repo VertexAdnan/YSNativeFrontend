@@ -80,7 +80,7 @@ const Home = () => {
           image={require('../../assets/image/home/elektornikurunler.webp')}
         />
         <View style={styles.cizgi} />
-        <Footyer />
+        <Footyer visible={true} />
       </ScrollView>
     </SafeAreaView>
   );

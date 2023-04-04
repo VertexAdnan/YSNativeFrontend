@@ -1,45 +1,50 @@
 import React, {useState} from 'react';
 import {View, StyleSheet, TouchableOpacity, Text, Image} from 'react-native';
 
-const Footyer = () => {
+const Footyer = ({visible}) => {
   const [secret, setSecret] = useState(false);
 
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.headertext}>En Çok Arananlar</Text>
-        <View style={styles.buttonGroup}>
-          <TouchableOpacity style={styles.button}>
-            <Text>Boya</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.button}>
-            <Text>Bisiklet</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.button}>
-            <Text>Matkap</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.button}>
-            <Text>Halı</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.button}>
-            <Text>Koltuk</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.button}>
-            <Text>Havuz</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.button}>
-            <Text>Kedi Maması</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.button}>
-            <Text>Çadır</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.button}>
-            <Text>Aplik</Text>
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.button}>
-            <Text>Bitki</Text>
-          </TouchableOpacity>
-        </View>
+        {visible && (
+          <View>
+            <Text style={styles.headertext}>En Çok Arananlar</Text>
+            <View style={styles.buttonGroup}>
+              <TouchableOpacity style={styles.button}>
+                <Text>Boya</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.button}>
+                <Text>Bisiklet</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.button}>
+                <Text>Matkap</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.button}>
+                <Text>Halı</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.button}>
+                <Text>Koltuk</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.button}>
+                <Text>Havuz</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.button}>
+                <Text>Kedi Maması</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.button}>
+                <Text>Çadır</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.button}>
+                <Text>Aplik</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.button}>
+                <Text>Bitki</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        )}
+
         <View style={styles.infoContainer}>
           <Text style={styles.infoHedaertext}>
             Yapı Sektörü'nün ilk ve En Büyük Pazaryeri!

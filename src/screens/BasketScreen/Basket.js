@@ -8,12 +8,12 @@ import {
   Text,
   TouchableOpacity,
 } from 'react-native';
-import Kupon from './Kupon';
 import Card from './Card';
 import LinearGradient from 'react-native-linear-gradient';
 import Favorite from './Favorite';
+import Footyer from '../../component/home/Footyer';
 
-const Basket = () => {
+const Basket = ({navigation}) => {
   const [priceModal, setPriceModal] = useState(false);
 
   return (
@@ -27,11 +27,34 @@ const Basket = () => {
           Sepetim (2 ürün)
         </Text>
       </LinearGradient>
-      <Kupon />
+      <TouchableOpacity
+        style={styles.header}
+        onPress={() =>
+          navigation.navigate('Basket', {
+            screen: 'KuponlarimScreen',
+          })
+        }>
+        <Image
+          source={require('../../assets/icons/sepet/kupon.png')}
+          resizeMode="contain"
+          style={{
+            width: 25,
+            height: 25,
+            marginRight: 10,
+            tintColor: '#ff3d4e',
+          }}
+        />
+        <Text style={styles.kupontext}>Kupon Kullan</Text>
+      </TouchableOpacity>
+
       <ScrollView style={[styles.body, {opacity: priceModal ? 0.4 : 1}]}>
         <Card />
         <Text style={styles.favoritetext}>Favorilerine Eklediklerin</Text>
         <Favorite />
+        <Text style={styles.favoritetext}>En Son İncelediğin Ürünler</Text>
+        <Favorite />
+        <View style={styles.cizgisecond} />
+        <Footyer visible={false} />
       </ScrollView>
 
       {priceModal && (
@@ -81,7 +104,13 @@ const Basket = () => {
             />
           </TouchableOpacity>
         </View>
-        <TouchableOpacity style={styles.button}>
+        <TouchableOpacity
+          style={styles.button}
+          onPress={() =>
+            navigation.navigate('Basket', {
+              screen: 'PayScreen',
+            })
+          }>
           <Text style={styles.buttontext}>Alışverişi Tamamla</Text>
         </TouchableOpacity>
       </View>
@@ -196,6 +225,36 @@ const styles = StyleSheet.create({
     borderColor: 'lightgrey',
     width: 60,
     borderRadius: 20,
+  },
+  header: {
+    flexDirection: 'row',
+    width: '90%',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 3,
+    },
+    shadowOpacity: 0.29,
+    shadowRadius: 4.65,
+
+    elevation: 7,
+    alignItems: 'center',
+    backgroundColor: '#fff',
+    padding: 10,
+    alignSelf: 'center',
+    borderRadius: 5,
+    marginTop: 10,
+  },
+  kupontext: {
+    color: '#ff3d4e',
+    fontSize: 14,
+    fontWeight: 'bold',
+  },
+  cizgisecond: {
+    width: '100%',
+    borderWidth: 1,
+    borderColor: 'lightgrey',
+    marginTop: 10,
   },
 });
 

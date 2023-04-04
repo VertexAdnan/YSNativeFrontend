@@ -812,7 +812,7 @@ const CategoryDetail = ({route, navigation}) => {
               </TouchableOpacity>
             ))}
 
-            <Footyer />
+            <Footyer visible={true}/>
           </View>
         </ScrollView>
       ) : (

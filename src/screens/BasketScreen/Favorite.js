@@ -268,7 +268,7 @@ const Favorite = () => {
 const styles = StyleSheet.create({
   favoriteContainer: {
     width: '100%',
-    height: '100%',
+    // height: '100%',
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
