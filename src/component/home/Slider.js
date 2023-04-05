@@ -46,7 +46,7 @@ const Slider = () => {
         activeDotColor="#FF6347">
         {slider &&
           slider.map((item, index) => (
-            <View style={styles.slide} key={index}>
+            <View style={styles.slide} key={index} >
               <Image
                 source={{
                   uri: 'https://cdn.yapisepeti.com.tr/image/enlarge/sliders/641048ad3a9ab_1450x770_mobil_bahcemakinesi.webp',

@@ -1,3 +1,4 @@
+/* eslint-disable react-native/no-inline-styles */
 import React, {useState} from 'react';
 import {
   View,
@@ -80,7 +81,7 @@ const Home = () => {
           image={require('../../assets/image/home/elektornikurunler.webp')}
         />
         <View style={styles.cizgi} />
-        <Footyer />
+        <Footyer visible={true} />
       </ScrollView>
     </SafeAreaView>
   );
