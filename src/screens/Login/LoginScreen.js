@@ -20,7 +20,7 @@ const data = [
   {label: '+90(545)', value: '5'},
 ];
 
-const LoginScreen = () => {
+const LoginScreen = ({navigation}) => {
   const [control, setControl] = useState(false);
   const [value, setValue] = useState(null);
 
@@ -101,7 +101,13 @@ const LoginScreen = () => {
                 <Text style={styles.forgotpassword}>Şifremi Unuttum</Text>
               </TouchableOpacity>
             </View>
-            <TouchableOpacity style={styles.login}>
+            <TouchableOpacity
+              style={styles.login}
+              onPress={() =>
+                navigation.navigate('Home', {
+                  screen: 'Account',
+                })
+              }>
               <Text style={styles.buttontext}>Giriş</Text>
             </TouchableOpacity>
             <View style={styles.sosyalGroup}>

@@ -1,4 +1,4 @@
-/* eslint-disable react-native/no-inline-styles */
+
 import React from "react";
 import {
   SafeAreaView,
@@ -12,7 +12,7 @@ const Ask = () => {
   return (
     <SafeAreaView style={styles.container}>
       <Image
-        source={require("../../assets/icons/bıdı.png")}
+        source={require("../../assets/icons/navigation/bidi.png")}
         resizeMode="contain"
         style={{
           width: 150,

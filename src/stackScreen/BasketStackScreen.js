@@ -1,8 +1,9 @@
-import * as React from "react";
-import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import Basket from "../screens/BasketScreen/Basket";
-import LinearGradient from "react-native-linear-gradient";
-import { Text, StyleSheet } from "react-native";
+import * as React from 'react';
+import {createNativeStackNavigator} from '@react-navigation/native-stack';
+import Basket from '../screens/BasketScreen/Basket';
+import KuponlarimScreen from '../screens/AccountScreen/KuponlarimScreen';
+import PayScreen from '../screens/BasketScreen/PayScreen';
+
 
 const BasketStack = createNativeStackNavigator();
 
@@ -21,11 +22,21 @@ function LogoTitle() {
 
 const BasketStackScreen = () => {
   return (
-    <BasketStack.Navigator screenOptions={{ }}>
+    <BasketStack.Navigator screenOptions={{headerShown: false}}>
       <BasketStack.Screen
         name="Sepetim"
         component={Basket}
-        options={{ headerTitle: (props) => <LogoTitle {...props} />, }}
+      
+      />
+       <BasketStack.Screen
+        name="KuponlarimScreen"
+        component={KuponlarimScreen}
+      
+      />
+        <BasketStack.Screen
+        name="PayScreen"
+        component={PayScreen}
+      
       />
     </BasketStack.Navigator>
   );
