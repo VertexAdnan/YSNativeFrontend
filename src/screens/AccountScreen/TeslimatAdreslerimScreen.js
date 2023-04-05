@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, { useState, useEffect } from "react";
 import {
   View,
   StyleSheet,
@@ -10,48 +10,52 @@ import {
   Image,
   Modal,
   Pressable,
-} from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
-import {Dropdown} from 'react-native-element-dropdown';
-import CheckBox from '@react-native-community/checkbox';
+} from "react-native";
+import LinearGradient from "react-native-linear-gradient";
+import { Dropdown } from "react-native-element-dropdown";
+import CheckBox from "@react-native-community/checkbox";
 
 const il = [
-  {label: 'Adana', value: '1'},
-  {label: 'Konya', value: '2'},
-  {label: 'İstanbul', value: '3'},
+  { label: "Adana", value: "1" },
+  { label: "Konya", value: "2" },
+  { label: "İstanbul", value: "3" },
 ];
 const ilce = [
-  {label: 'Seyhan', value: '1'},
-  {label: 'Çukurova', value: '2'},
+  { label: "Seyhan", value: "1" },
+  { label: "Çukurova", value: "2" },
 ];
 const mahalle = [
-  {label: 'Huzurevleri', value: '1'},
-  {label: 'Reşatbey', value: '2'},
+  { label: "Huzurevleri", value: "1" },
+  { label: "Reşatbey", value: "2" },
 ];
 
 const TeslimatAdreslerimScreen = () => {
   const [page, setPage] = useState(false);
-  const [text, onChangeText] = React.useState('Açık Adres');
+  const [text, onChangeText] = React.useState("Açık Adres");
   const [city, setCity] = useState(null);
   const [district, setDistrict] = useState(null);
   const [neighbord, setNeigbord] = useState(null);
   const [isSelected, setSelection] = useState(false);
-  const [value, setValue] = useState('');
+  const [value, setValue] = useState("");
   const [modalVisible, setModalVisible] = useState(false);
+  const [adreslerim, setAdreslerim] = useState([]);
 
+
+  
   return (
     <SafeAreaView style={styles.container}>
       <LinearGradient
-        colors={['#fda13d', '#ff3d4e']}
+        colors={["#fda13d", "#ff3d4e"]}
         style={styles.gradient}
-        start={{x: 0, y: 0.5}}
-        end={{x: 1, y: 0.5}}>
+        start={{ x: 0, y: 0.5 }}
+        end={{ x: 1, y: 0.5 }}
+      >
         {page === false ? (
-          <Text style={{color: '#fff', fontSize: 18, fontWeight: '700'}}>
+          <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>
             Fatura Bilgilerim
           </Text>
         ) : (
-          <Text style={{color: '#fff', fontSize: 18, fontWeight: '700'}}>
+          <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>
             Yeni Teslimat Adresi Ekle
           </Text>
         )}
@@ -65,12 +69,13 @@ const TeslimatAdreslerimScreen = () => {
             <TouchableOpacity
               style={{
                 borderWidth: 1,
-                borderColor: '#ff6000',
+                borderColor: "#ff6000",
                 padding: 5,
                 borderRadius: 5,
               }}
-              onPress={() => setPage(true)}>
-              <Text style={[styles.btntext, {color: '#ff6000'}]}>
+              onPress={() => setPage(true)}
+            >
+              <Text style={[styles.btntext, { color: "#ff6000" }]}>
                 Yeni Teslimat Adresi Ekle
               </Text>
             </TouchableOpacity>
@@ -85,7 +90,7 @@ const TeslimatAdreslerimScreen = () => {
               </View>
               <TouchableOpacity>
                 <Image
-                  source={require('../../assets/icons/note.png')}
+                  source={require("../../assets/icons/note.png")}
                   resizeMode="center"
                   style={{
                     width: 30,
@@ -104,7 +109,7 @@ const TeslimatAdreslerimScreen = () => {
               </View>
               <TouchableOpacity>
                 <Image
-                  source={require('../../assets/icons/note.png')}
+                  source={require("../../assets/icons/note.png")}
                   resizeMode="center"
                   style={{
                     width: 30,
@@ -125,7 +130,7 @@ const TeslimatAdreslerimScreen = () => {
               style={styles.input}
               placeholder="Yapı Sepeti A.ş"
               autoCapitalize="characters"
-              placeholderTextColor={'grey'}
+              placeholderTextColor={"grey"}
               numberOfLines={1}
             />
           </View>
@@ -133,11 +138,12 @@ const TeslimatAdreslerimScreen = () => {
             <Text style={styles.label}>Adres</Text>
             <View
               style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'center',
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "center",
                 marginBottom: 10,
-              }}>
+              }}
+            >
               <Dropdown
                 style={styles.genderdropdown}
                 placeholderStyle={styles.placeholderStyle}
@@ -150,7 +156,7 @@ const TeslimatAdreslerimScreen = () => {
                 valueField="value"
                 placeholder="İl"
                 value={city}
-                onChange={item => {
+                onChange={(item) => {
                   setCity(item.value);
                 }}
               />
@@ -166,7 +172,7 @@ const TeslimatAdreslerimScreen = () => {
                 valueField="value"
                 placeholder="İlçe"
                 value={district}
-                onChange={item => {
+                onChange={(item) => {
                   setDistrict(item.value);
                 }}
               />
@@ -175,11 +181,12 @@ const TeslimatAdreslerimScreen = () => {
           <View style={styles.inputCard}>
             <View
               style={{
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'center',
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "center",
                 marginBottom: 10,
-              }}>
+              }}
+            >
               <Dropdown
                 style={styles.genderdropdown}
                 placeholderStyle={styles.placeholderStyle}
@@ -192,7 +199,7 @@ const TeslimatAdreslerimScreen = () => {
                 valueField="value"
                 placeholder="Mahalle"
                 value={neighbord}
-                onChange={item => {
+                onChange={(item) => {
                   setNeigbord(item.value);
                 }}
               />
@@ -200,7 +207,7 @@ const TeslimatAdreslerimScreen = () => {
                 style={styles.kapinput}
                 placeholder="Kapı No"
                 autoCapitalize="characters"
-                placeholderTextColor={'grey'}
+                placeholderTextColor={"grey"}
                 numberOfLines={1}
               />
             </View>
@@ -209,26 +216,27 @@ const TeslimatAdreslerimScreen = () => {
           <View
             style={{
               backgroundColor: value,
-              borderColor: 'lightgrey',
+              borderColor: "lightgrey",
               borderWidth: 1,
               borderRadius: 5,
               marginBottom: 10,
-            }}>
+            }}
+          >
             <TextInput
               editable
               multiline
               numberOfLines={4}
               maxLength={40}
-              onChangeText={text => onChangeText(text)}
+              onChangeText={(text) => onChangeText(text)}
               value={text}
-              style={{padding: 10, height: 100, color: 'grey'}}
+              style={{ padding: 10, height: 100, color: "grey" }}
             />
           </View>
           <View style={styles.checkboxContainer}>
             <CheckBox
               disabled={false}
               value={isSelected}
-              onValueChange={newValue => setSelection(newValue)}
+              onValueChange={(newValue) => setSelection(newValue)}
               style={styles.checkbox}
               boxType="square"
             />
@@ -237,12 +245,13 @@ const TeslimatAdreslerimScreen = () => {
             </Text>
           </View>
           <LinearGradient
-            colors={['#2fac66', '#009640']}
-            style={[styles.buttongradient, {marginTop: 100}]}
-            start={{x: 0, y: 0.5}}
-            end={{x: 1, y: 0.5}}>
+            colors={["#2fac66", "#009640"]}
+            style={[styles.buttongradient, { marginTop: 100 }]}
+            start={{ x: 0, y: 0.5 }}
+            end={{ x: 1, y: 0.5 }}
+          >
             <TouchableOpacity onPress={() => setModalVisible(true)}>
-              <Text style={{fontSize: 16, color: '#fff', fontWeight: '600'}}>
+              <Text style={{ fontSize: 16, color: "#fff", fontWeight: "600" }}>
                 Kaydet
               </Text>
             </TouchableOpacity>
@@ -254,13 +263,14 @@ const TeslimatAdreslerimScreen = () => {
         transparent={true}
         visible={modalVisible}
         onRequestClose={() => {
-          Alert.alert('Modal has been closed.');
+          Alert.alert("Modal has been closed.");
           setModalVisible(!modalVisible);
-        }}>
+        }}
+      >
         <View style={styles.centeredView}>
           <View style={styles.modalView}>
             <Image
-              source={require('../../assets/icons/okey.png')}
+              source={require("../../assets/icons/okey.png")}
               resizeMode="center"
               style={{
                 width: 50,
@@ -273,15 +283,17 @@ const TeslimatAdreslerimScreen = () => {
             </Text>
 
             <LinearGradient
-              colors={['#fda13d', '#ff3d4e']}
+              colors={["#fda13d", "#ff3d4e"]}
               style={styles.buttongradient}
-              start={{x: 0, y: 0.5}}
-              end={{x: 1, y: 0.5}}>
+              start={{ x: 0, y: 0.5 }}
+              end={{ x: 1, y: 0.5 }}
+            >
               <Pressable
-                onPress={() =>
-                  setModalVisible(!modalVisible) || setPage(false)
-                }>
-                <Text style={{color: '#fff', fontSize: 18, fontWeight: '700'}}>
+                onPress={() => setModalVisible(!modalVisible) || setPage(false)}
+              >
+                <Text
+                  style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}
+                >
                   Kapat
                 </Text>
               </Pressable>
@@ -296,22 +308,22 @@ const TeslimatAdreslerimScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: "#fff",
   },
   gradient: {
-    width: '100%',
+    width: "100%",
     height: 50,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     padding: 15,
   },
   buttongradient: {
-    alignSelf: 'center',
+    alignSelf: "center",
     width: 100,
-    alignItems: 'center',
+    alignItems: "center",
     borderRadius: 5,
-    shadowColor: '#000',
+    shadowColor: "#000",
     shadowOffset: {
       width: 0,
       height: 3,
@@ -325,11 +337,11 @@ const styles = StyleSheet.create({
   butongroup: {
     margin: 15,
     padding: 10,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: '#fff',
-    shadowColor: '#000',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    backgroundColor: "#fff",
+    shadowColor: "#000",
     shadowOffset: {
       width: 0,
       height: 2,
@@ -344,49 +356,49 @@ const styles = StyleSheet.create({
     padding: 15,
   },
   card: {
-    width: '100%',
+    width: "100%",
     height: 100,
     borderWidth: 1,
     padding: 10,
-    borderColor: 'grey',
+    borderColor: "grey",
     borderRadius: 5,
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "center",
     marginBottom: 5,
   },
   name: {
     fontSize: 16,
-    fontWeight: 'bold',
-    color: '#252525',
+    fontWeight: "bold",
+    color: "#252525",
   },
   adres: {
     lineHeight: 20,
     marginTop: 5,
     marginLeft: 5,
-    color: '#424242',
+    color: "#424242",
   },
   input: {
     borderWidth: 1,
     fontSize: 16,
     padding: 15,
     borderRadius: 10,
-    borderColor: 'lightgrey',
+    borderColor: "lightgrey",
     marginBottom: 10,
   },
   label: {
     marginBottom: 10,
-    fontWeight: 'bold',
+    fontWeight: "bold",
     fontSize: 14,
     marginLeft: 5,
   },
   genderdropdown: {
     height: 45,
-    width: '50%',
-    backgroundColor: 'white',
+    width: "50%",
+    backgroundColor: "white",
     borderRadius: 10,
     padding: 15,
-    shadowColor: '#000',
+    shadowColor: "#000",
     shadowOffset: {
       width: 0,
       height: 1,
@@ -402,21 +414,21 @@ const styles = StyleSheet.create({
     fontSize: 12,
     padding: 15,
     borderRadius: 10,
-    borderColor: 'lightgrey',
-    width: '65%',
+    borderColor: "lightgrey",
+    width: "65%",
   },
   kapinput: {
     borderWidth: 1,
     fontSize: 12,
     padding: 15,
     borderRadius: 10,
-    borderColor: 'lightgrey',
-    width: '50%',
+    borderColor: "lightgrey",
+    width: "50%",
   },
   checkboxContainer: {
-    flexDirection: 'row',
+    flexDirection: "row",
 
-    alignItems: 'center',
+    alignItems: "center",
     marginTop: 10,
   },
   checkbox: {
@@ -426,17 +438,17 @@ const styles = StyleSheet.create({
   },
   centeredView: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     marginTop: 22,
   },
   modalView: {
     margin: 20,
-    backgroundColor: 'white',
+    backgroundColor: "white",
     borderRadius: 20,
     padding: 35,
-    alignItems: 'center',
-    shadowColor: '#000',
+    alignItems: "center",
+    shadowColor: "#000",
     shadowOffset: {
       width: 0,
       height: 2,
@@ -447,17 +459,17 @@ const styles = StyleSheet.create({
   },
 
   buttonClose: {
-    backgroundColor: '#2196F3',
+    backgroundColor: "#2196F3",
   },
   textStyle: {
-    color: 'white',
-    fontWeight: 'bold',
-    textAlign: 'center',
+    color: "white",
+    fontWeight: "bold",
+    textAlign: "center",
   },
   modalText: {
     marginBottom: 15,
-    textAlign: 'center',
-    fontWeight: '700',
+    textAlign: "center",
+    fontWeight: "700",
   },
 });
 
