@@ -226,6 +226,12 @@ const TeslimatAdreslerimScreen = () => {
           setModalVisible(true);
           setModalmsg(result.response);
           getAdreslerim();
+          setCity("")
+          setDistrict("")
+          setNeigboards("")
+          setAdrestitle("")
+          setKapino("")
+          onChangeText("")
         } else {
           setIsloading(false);
           setModalVisible(false);
@@ -290,6 +296,12 @@ const TeslimatAdreslerimScreen = () => {
           setModalVisible(true);
           setModalmsg(result.response);
           getAdreslerim();
+          setCity("")
+          setDistrict("")
+          setNeigboards("")
+          setAdrestitle("")
+          setKapino("")
+          onChangeText("")
         } else {
           setIsloading(false);
           setModalVisible(false);
