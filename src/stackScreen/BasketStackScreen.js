@@ -3,6 +3,9 @@ import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import Basket from '../screens/BasketScreen/Basket';
 import KuponlarimScreen from '../screens/AccountScreen/KuponlarimScreen';
 import PayScreen from '../screens/BasketScreen/PayScreen';
+import {
+  StyleSheet
+} from 'react-native';
 
 
 const BasketStack = createNativeStackNavigator();
