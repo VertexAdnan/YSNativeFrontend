@@ -10,38 +10,300 @@ import {
   Image,
   Modal,
   Pressable,
+  Alert,
+  ActivityIndicator,
 } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
 import { Dropdown } from "react-native-element-dropdown";
 import CheckBox from "@react-native-community/checkbox";
 
-const il = [
-  { label: "Adana", value: "1" },
-  { label: "Konya", value: "2" },
-  { label: "İstanbul", value: "3" },
-];
-const ilce = [
-  { label: "Seyhan", value: "1" },
-  { label: "Çukurova", value: "2" },
-];
-const mahalle = [
-  { label: "Huzurevleri", value: "1" },
-  { label: "Reşatbey", value: "2" },
-];
-
 const TeslimatAdreslerimScreen = () => {
   const [page, setPage] = useState(false);
-  const [text, onChangeText] = React.useState("Açık Adres");
-  const [city, setCity] = useState(null);
-  const [district, setDistrict] = useState(null);
-  const [neighbord, setNeigbord] = useState(null);
+  const [text, onChangeText] = useState("");
+  const [city, setCity] = useState("");
+  const [district, setDistrict] = useState("");
+  const [neighbord, setNeigbord] = useState("");
   const [isSelected, setSelection] = useState(false);
   const [value, setValue] = useState("");
   const [modalVisible, setModalVisible] = useState(false);
   const [adreslerim, setAdreslerim] = useState([]);
+  const [cities, setCities] = useState([]);
+  const [districts, setDistricts] = useState([]);
+  const [neighboards, setNeigboards] = useState([]);
+  const [isLoading, setIsloading] = useState(false);
+  const [adrestitle, setAdrestitle] = useState("");
+  const [kapino, setKapino] = useState("");
+  const [modalmsg, setModalmsg] = useState("");
+  const [updatepage, setUpdatepage] = useState(false);
+  const [updateinfo, setUpdateinfo] = useState("");
 
+  const customer_id = 3356;
 
-  
+  // kullanıcı adresleri ve il,ilce,mahalle getirme
+
+  const getAdreslerim = async () => {
+    try {
+      const response = await fetch(
+        `http://193.31.116.20/customer/getaddress/${customer_id}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
+      if (result) {
+        setAdreslerim(result);
+      } else {
+        setAdreslerim([]);
+      }
+    } catch (error) {
+      console.log("getAdreslerim " + error);
+    }
+  };
+
+  const getCity = async () => {
+    try {
+      const response = await fetch(`http://193.31.116.20/cities/`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
+      if (result) {
+        setCities(result);
+      } else {
+        setCities([]);
+      }
+    } catch (error) {
+      console.log("getCity " + error);
+    }
+  };
+
+  const getDistircts = async (id) => {
+    try {
+      const response = await fetch(`http://193.31.116.20/districts/${id}`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
+      if (result) {
+        setDistricts(result);
+      } else {
+        setDistricts([]);
+      }
+    } catch (error) {
+      console.log("getDistircts " + error);
+    }
+  };
+
+  const getNeighbord = async (id) => {
+    try {
+      const response = await fetch(`http://193.31.116.20/neighborhoods/${id}`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
+      if (result) {
+        setNeigboards(result);
+      } else {
+        setNeigboards([]);
+      }
+    } catch (error) {
+      console.log("getDistircts " + error);
+    }
+  };
+
+  useEffect(() => {
+    getAdreslerim();
+    getCity();
+  }, []);
+
+  const il = [];
+
+  for (let index = 0; index < cities.length; index++) {
+    il.push({
+      label: cities[index].name,
+      value: cities[index].id,
+    });
+  }
+
+  const ilce = [];
+  for (let index = 0; index < districts.length; index++) {
+    ilce.push({
+      label: districts[index].name,
+      value: districts[index].id,
+    });
+  }
+
+  const mahalle = [];
+  for (let index = 0; index < neighboards.length; index++) {
+    mahalle.push({
+      label: neighboards[index].mahalle_adi,
+      value: neighboards[index].id,
+    });
+  }
+
+  // adres kayıt
+
+  const sendAdres = async () => {
+    if (
+      adrestitle === "" ||
+      city === "" ||
+      district === "" ||
+      neighbord === "" ||
+      kapino === "" ||
+      text === ""
+    ) {
+      Alert.alert("Yapı Sepeti", "Boş Alanları Doldurunuz Lütfen.!");
+    } else {
+      try {
+        setIsloading(true);
+        const response = await fetch(
+          "http://193.31.116.20/customer/setaddress",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/json",
+            },
+            body: JSON.stringify({
+              customer_id: customer_id,
+              title: adrestitle,
+              firstname: "",
+              lastname: "",
+              address_1: text,
+              postcode: "",
+              city_id: city,
+              district_id: district,
+              neighborhood_id: neighbord,
+              home_no: kapino,
+              company: "",
+              tax_office: "",
+              tax_no: "",
+            }),
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error(`Error! status: ${response.status}`);
+        }
+
+        const result = await response.json();
+        console.log(result);
+        if (result.error === false) {
+          setIsloading(false);
+          setModalVisible(true);
+          setModalmsg(result.response);
+          getAdreslerim();
+        } else {
+          setIsloading(false);
+          setModalVisible(false);
+          Alert.alert("Yapı Sepeti", "Bir Hata Oluştu!");
+        }
+      } catch (error) {
+        console.log("sendAdres " + error);
+        setIsloading(false);
+        setModalVisible(false);
+        Alert.alert("Yapı Sepeti", "Bir Hata Oluştu!");
+      }
+    }
+  };
+
+  // update adres
+
+  const updateAdres = async () => {
+    if (
+      adrestitle === "" ||
+      city === "" ||
+      district === "" ||
+      neighbord === "" ||
+      kapino === "" ||
+      text === ""
+    ) {
+      Alert.alert("Yapı Sepeti", "Boş Alanları Doldurunuz Lütfen.!");
+    } else {
+      setIsloading(true);
+      try {
+        const response = await fetch(
+          "http://193.31.116.20/customer/updateaddress",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/json",
+            },
+            body: JSON.stringify({
+              address_id: updateinfo.address_id,
+              customer_id: customer_id,
+              title: adrestitle,
+              firstname: "",
+              lastname: "",
+              address_1: text,
+              postcode: "",
+              city_id: city,
+              district_id: district,
+              neighborhood_id: neighbord,
+              home_no: kapino,
+            }),
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error(`Error! status: ${response.status}`);
+        }
+
+        const result = await response.json();
+        console.log(result);
+        if (result.error === false) {
+          setIsloading(false);
+          setModalVisible(true);
+          setModalmsg(result.response);
+          getAdreslerim();
+        } else {
+          setIsloading(false);
+          setModalVisible(false);
+          Alert.alert("Yapı Sepeti", "Bir Hata Oluştu!");
+        }
+      } catch (error) {
+        console.log("updateadress " + error);
+        setIsloading(false);
+        setModalVisible(false);
+        Alert.alert("Yapı Sepeti", "Bir Hata Oluştu!");
+      }
+    }
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <LinearGradient
@@ -50,17 +312,19 @@ const TeslimatAdreslerimScreen = () => {
         start={{ x: 0, y: 0.5 }}
         end={{ x: 1, y: 0.5 }}
       >
-        {page === false ? (
+        {!page && !updatepage ? (
           <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>
             Fatura Bilgilerim
           </Text>
         ) : (
           <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>
-            Yeni Teslimat Adresi Ekle
+            {!updatepage
+              ? "Yeni Teslimat Adresi Ekle"
+              : "Teslimat Adresi Güncelle"}
           </Text>
         )}
       </LinearGradient>
-      {!page && (
+      {!page && !updatepage && (
         <>
           <View style={styles.butongroup}>
             <TouchableOpacity>
@@ -73,7 +337,7 @@ const TeslimatAdreslerimScreen = () => {
                 padding: 5,
                 borderRadius: 5,
               }}
-              onPress={() => setPage(true)}
+              onPress={() => setPage(true) || setUpdatepage(false)}
             >
               <Text style={[styles.btntext, { color: "#ff6000" }]}>
                 Yeni Teslimat Adresi Ekle
@@ -81,43 +345,36 @@ const TeslimatAdreslerimScreen = () => {
             </TouchableOpacity>
           </View>
           <ScrollView style={styles.body}>
-            <View style={styles.card}>
-              <View>
-                <Text style={styles.name}>ANTALYA YAZLIK</Text>
-                <Text numberOfLines={2} style={styles.adres}>
-                  Parsana Mahallesi Zümrütova Sokak No:1/2 Selçuklu/KONYA
-                </Text>
-              </View>
-              <TouchableOpacity>
-                <Image
-                  source={require("../../assets/icons/note.png")}
-                  resizeMode="center"
-                  style={{
-                    width: 30,
-                    height: 30,
-                    marginLeft: 10,
-                  }}
-                />
-              </TouchableOpacity>
-            </View>
-            <View style={styles.card}>
-              <View>
-                <Text style={styles.name}>İSTANBUL OFİS</Text>
-                <Text numberOfLines={2} style={styles.adres}>
-                  Parsana Mahallesi Zümrütova Sokak No:1/2 Selçuklu/KONYA
-                </Text>
-              </View>
-              <TouchableOpacity>
-                <Image
-                  source={require("../../assets/icons/note.png")}
-                  resizeMode="center"
-                  style={{
-                    width: 30,
-                    height: 30,
-                    marginLeft: 10,
-                  }}
-                />
-              </TouchableOpacity>
+            <View style={{ marginBottom: 50 }}>
+              {adreslerim &&
+                adreslerim.map((item, index) => (
+                  <View key={index} style={styles.card}>
+                    <View>
+                      <Text style={styles.name}>{item.title}</Text>
+                      <Text numberOfLines={2} style={styles.adres}>
+                        {item.address_1}
+                      </Text>
+                    </View>
+                    <TouchableOpacity
+                      onPress={() =>
+                        setUpdatepage(true) ||
+                        setUpdateinfo(item) ||
+                        setPage(false)
+                      }
+                    >
+                      <Image
+                        source={require("../../assets/icons/note.png")}
+                        resizeMode="center"
+                        style={{
+                          width: 30,
+                          height: 30,
+                          marginLeft: 10,
+                          tintColor: "grey",
+                        }}
+                      />
+                    </TouchableOpacity>
+                  </View>
+                ))}
             </View>
           </ScrollView>
         </>
@@ -129,9 +386,14 @@ const TeslimatAdreslerimScreen = () => {
             <TextInput
               style={styles.input}
               placeholder="Yapı Sepeti A.ş"
-              autoCapitalize="characters"
+              autoCapitalize="sentences"
+              autoCorrect={false}
               placeholderTextColor={"grey"}
               numberOfLines={1}
+              returnKeyType="done"
+              onSubmitEditing={() => Keyboard.dismiss()}
+              onChangeText={(text) => setAdrestitle(text)}
+              value={adrestitle}
             />
           </View>
           <View style={styles.inputCard}>
@@ -146,11 +408,8 @@ const TeslimatAdreslerimScreen = () => {
             >
               <Dropdown
                 style={styles.genderdropdown}
-                placeholderStyle={styles.placeholderStyle}
-                selectedTextStyle={styles.selectedTextStyle}
-                inputSearchStyle={styles.inputSearchStyle}
                 data={il}
-                search={false}
+                search={true}
                 // maxHeight={200}
                 labelField="label"
                 valueField="value"
@@ -158,15 +417,14 @@ const TeslimatAdreslerimScreen = () => {
                 value={city}
                 onChange={(item) => {
                   setCity(item.value);
+                  getDistircts(item.value);
+                  setNeigboards([]);
                 }}
               />
               <Dropdown
                 style={styles.genderdropdown}
-                placeholderStyle={styles.placeholderStyle}
-                selectedTextStyle={styles.selectedTextStyle}
-                inputSearchStyle={styles.inputSearchStyle}
                 data={ilce}
-                search={false}
+                search={true}
                 // maxHeight={200}
                 labelField="label"
                 valueField="value"
@@ -174,6 +432,7 @@ const TeslimatAdreslerimScreen = () => {
                 value={district}
                 onChange={(item) => {
                   setDistrict(item.value);
+                  getNeighbord(item.value);
                 }}
               />
             </View>
@@ -189,11 +448,8 @@ const TeslimatAdreslerimScreen = () => {
             >
               <Dropdown
                 style={styles.genderdropdown}
-                placeholderStyle={styles.placeholderStyle}
-                selectedTextStyle={styles.selectedTextStyle}
-                inputSearchStyle={styles.inputSearchStyle}
                 data={mahalle}
-                search={false}
+                search={true}
                 // maxHeight={200}
                 labelField="label"
                 valueField="value"
@@ -209,6 +465,11 @@ const TeslimatAdreslerimScreen = () => {
                 autoCapitalize="characters"
                 placeholderTextColor={"grey"}
                 numberOfLines={1}
+                returnKeyType="done"
+                onSubmitEditing={() => Keyboard.dismiss()}
+                onChangeText={(text) => setKapino(text)}
+                value={kapino}
+                autoCorrect={false}
               />
             </View>
           </View>
@@ -226,10 +487,14 @@ const TeslimatAdreslerimScreen = () => {
               editable
               multiline
               numberOfLines={4}
-              maxLength={40}
               onChangeText={(text) => onChangeText(text)}
               value={text}
-              style={{ padding: 10, height: 100, color: "grey" }}
+              placeholder="Açık Adres"
+              style={{ padding: 10, height: 100, color: "#252525" }}
+              placeholderTextColor={"grey"}
+              returnKeyType="done"
+              onSubmitEditing={() => Keyboard.dismiss()}
+              autoCorrect={false}
             />
           </View>
           <View style={styles.checkboxContainer}>
@@ -239,6 +504,8 @@ const TeslimatAdreslerimScreen = () => {
               onValueChange={(newValue) => setSelection(newValue)}
               style={styles.checkbox}
               boxType="square"
+              onCheckColor={isSelected ? "#ff6000" : "grey"}
+              onTintColor={isSelected ? "#ff6000" : "grey"}
             />
             <Text style={styles.label}>
               Geçerli Teslimat Adresi Olarak Kaydet
@@ -250,14 +517,173 @@ const TeslimatAdreslerimScreen = () => {
             start={{ x: 0, y: 0.5 }}
             end={{ x: 1, y: 0.5 }}
           >
-            <TouchableOpacity onPress={() => setModalVisible(true)}>
-              <Text style={{ fontSize: 16, color: "#fff", fontWeight: "600" }}>
-                Kaydet
-              </Text>
+            <TouchableOpacity onPress={sendAdres}>
+              {isLoading ? (
+                <ActivityIndicator size="small" color="#fff" />
+              ) : (
+                <Text
+                  style={{ fontSize: 16, color: "#fff", fontWeight: "600" }}
+                >
+                  Kaydet
+                </Text>
+              )}
             </TouchableOpacity>
           </LinearGradient>
         </ScrollView>
       )}
+      {updatepage && (
+        <ScrollView style={styles.body}>
+          <View style={styles.inputCard}>
+            <Text style={styles.label}>Adres Başlığı</Text>
+            <TextInput
+              style={styles.input}
+              placeholder={updateinfo.title}
+              autoCapitalize="sentences"
+              autoCorrect={false}
+              placeholderTextColor={"grey"}
+              numberOfLines={1}
+              returnKeyType="done"
+              onSubmitEditing={() => Keyboard.dismiss()}
+              onChangeText={(text) => setAdrestitle(text)}
+              value={adrestitle}
+            />
+          </View>
+          <View style={styles.inputCard}>
+            <Text style={styles.label}>Adres</Text>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "center",
+                marginBottom: 10,
+              }}
+            >
+              <Dropdown
+                style={styles.genderdropdown}
+                data={il}
+                search={true}
+                // maxHeight={200}
+                labelField="label"
+                valueField="value"
+                placeholder="İl"
+                value={city}
+                onChange={(item) => {
+                  setCity(item.value);
+                  getDistircts(item.value);
+                  setNeigboards([]);
+                }}
+              />
+              <Dropdown
+                style={styles.genderdropdown}
+                data={ilce}
+                search={true}
+                // maxHeight={200}
+                labelField="label"
+                valueField="value"
+                placeholder="İlçe"
+                value={district}
+                onChange={(item) => {
+                  setDistrict(item.value);
+                  getNeighbord(item.value);
+                }}
+              />
+            </View>
+          </View>
+          <View style={styles.inputCard}>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "center",
+                marginBottom: 10,
+              }}
+            >
+              <Dropdown
+                style={styles.genderdropdown}
+                data={mahalle}
+                search={true}
+                // maxHeight={200}
+                labelField="label"
+                valueField="value"
+                placeholder="Mahalle"
+                value={neighbord}
+                onChange={(item) => {
+                  setNeigbord(item.value);
+                }}
+              />
+              <TextInput
+                style={styles.kapinput}
+                placeholder="Kapı No"
+                autoCapitalize="characters"
+                placeholderTextColor={"grey"}
+                numberOfLines={1}
+                returnKeyType="done"
+                onSubmitEditing={() => Keyboard.dismiss()}
+                onChangeText={(text) => setKapino(text)}
+                value={kapino}
+                autoCorrect={false}
+              />
+            </View>
+          </View>
+
+          <View
+            style={{
+              backgroundColor: value,
+              borderColor: "lightgrey",
+              borderWidth: 1,
+              borderRadius: 5,
+              marginBottom: 10,
+            }}
+          >
+            <TextInput
+              editable
+              multiline
+              numberOfLines={4}
+              onChangeText={(text) => onChangeText(text)}
+              value={text}
+              placeholder="Açık Adres"
+              style={{ padding: 10, height: 100, color: "#252525" }}
+              placeholderTextColor={"grey"}
+              returnKeyType="done"
+              onSubmitEditing={() => Keyboard.dismiss()}
+              autoCorrect={false}
+            />
+          </View>
+          <View style={styles.checkboxContainer}>
+            <CheckBox
+              disabled={false}
+              value={isSelected}
+              onValueChange={(newValue) => setSelection(newValue)}
+              style={styles.checkbox}
+              boxType="square"
+              onCheckColor={isSelected ? "#ff6000" : "grey"}
+              onTintColor={isSelected ? "#ff6000" : "grey"}
+            />
+            <Text style={styles.label}>
+              Geçerli Teslimat Adresi Olarak Kaydet
+            </Text>
+          </View>
+          <LinearGradient
+            colors={["#2fac66", "#009640"]}
+            style={[styles.buttongradient, { marginTop: 100 }]}
+            start={{ x: 0, y: 0.5 }}
+            end={{ x: 1, y: 0.5 }}
+          >
+            <TouchableOpacity onPress={updateAdres}>
+              {isLoading ? (
+                <ActivityIndicator size="small" color="#fff" />
+              ) : (
+                <Text
+                  style={{ fontSize: 16, color: "#fff", fontWeight: "600" }}
+                >
+                  Güncelle
+                </Text>
+              )}
+            </TouchableOpacity>
+          </LinearGradient>
+        </ScrollView>
+      )}
+
       <Modal
         animationType="slide"
         transparent={true}
@@ -278,9 +704,7 @@ const TeslimatAdreslerimScreen = () => {
                 marginBottom: 20,
               }}
             />
-            <Text style={styles.modalText}>
-              Teslimat Adresi Başarıyla Eklendi
-            </Text>
+            <Text style={styles.modalText}>{modalmsg}</Text>
 
             <LinearGradient
               colors={["#fda13d", "#ff3d4e"]}
@@ -289,7 +713,11 @@ const TeslimatAdreslerimScreen = () => {
               end={{ x: 1, y: 0.5 }}
             >
               <Pressable
-                onPress={() => setModalVisible(!modalVisible) || setPage(false)}
+                onPress={() =>
+                  setModalVisible(!modalVisible) ||
+                  setPage(false) ||
+                  setUpdatepage(false)
+                }
               >
                 <Text
                   style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}
@@ -323,15 +751,7 @@ const styles = StyleSheet.create({
     width: 100,
     alignItems: "center",
     borderRadius: 5,
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 3,
-    },
-    shadowOpacity: 0.29,
-    shadowRadius: 4.65,
 
-    elevation: 7,
     padding: 10,
   },
   butongroup: {
@@ -354,17 +774,18 @@ const styles = StyleSheet.create({
   body: {
     flex: 1,
     padding: 15,
+    marginBottom: 10,
   },
   card: {
     width: "100%",
-    height: 100,
+    minHeight: 80,
     borderWidth: 1,
     padding: 10,
     borderColor: "grey",
     borderRadius: 5,
     flexDirection: "row",
     alignItems: "flex-start",
-    justifyContent: "center",
+    justifyContent: "space-between",
     marginBottom: 5,
   },
   name: {
@@ -377,6 +798,7 @@ const styles = StyleSheet.create({
     marginTop: 5,
     marginLeft: 5,
     color: "#424242",
+    width: 250,
   },
   input: {
     borderWidth: 1,
