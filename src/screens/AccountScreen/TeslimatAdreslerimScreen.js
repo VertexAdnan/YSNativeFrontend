@@ -16,13 +16,12 @@ import {
 import LinearGradient from "react-native-linear-gradient";
 import { Dropdown } from "react-native-element-dropdown";
 import CheckBox from "@react-native-community/checkbox";
+import { useFormik } from "formik";
+import * as yup from "yup";
 
 const TeslimatAdreslerimScreen = () => {
   const [page, setPage] = useState(false);
-  const [text, onChangeText] = useState("");
-  const [city, setCity] = useState("");
-  const [district, setDistrict] = useState("");
-  const [neighbord, setNeigbord] = useState("");
+
   const [isSelected, setSelection] = useState(false);
   const [value, setValue] = useState("");
   const [modalVisible, setModalVisible] = useState(false);
@@ -31,8 +30,7 @@ const TeslimatAdreslerimScreen = () => {
   const [districts, setDistricts] = useState([]);
   const [neighboards, setNeigboards] = useState([]);
   const [isLoading, setIsloading] = useState(false);
-  const [adrestitle, setAdrestitle] = useState("");
-  const [kapino, setKapino] = useState("");
+
   const [modalmsg, setModalmsg] = useState("");
   const [updatepage, setUpdatepage] = useState(false);
   const [updateinfo, setUpdateinfo] = useState("");
@@ -176,93 +174,142 @@ const TeslimatAdreslerimScreen = () => {
 
   // adres kayıt
 
-  const sendAdres = async () => {
-    if (
-      adrestitle === "" ||
-      city === "" ||
-      district === "" ||
-      neighbord === "" ||
-      kapino === "" ||
-      text === ""
-    ) {
-      Alert.alert("Yapı Sepeti", "Boş Alanları Doldurunuz Lütfen.!");
-    } else {
-      try {
-        setIsloading(true);
-        const response = await fetch(
-          "http://193.31.116.20/customer/setaddress",
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Accept: "application/json",
-            },
-            body: JSON.stringify({
-              customer_id: customer_id,
-              title: adrestitle,
-              firstname: "",
-              lastname: "",
-              address_1: text,
-              postcode: "",
-              city_id: city,
-              district_id: district,
-              neighborhood_id: neighbord,
-              home_no: kapino,
-              company: "",
-              tax_office: "",
-              tax_no: "",
-            }),
-          }
-        );
+  const sendAdres = async (
+    adrestitle,
+    text,
+    city,
+    district,
+    neighbord,
+    kapino
+  ) => {
+    setIsloading(true);
+    try {
+      const response = await fetch("http://193.31.116.20/customer/setaddress", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          customer_id: customer_id,
+          title: adrestitle,
+          firstname: "",
+          lastname: "",
+          address_1: text,
+          postcode: "",
+          city_id: city,
+          district_id: district,
+          neighborhood_id: neighbord,
+          home_no: kapino,
+          company: "",
+          tax_office: "",
+          tax_no: "",
+        }),
+      });
 
-        if (!response.ok) {
-          throw new Error(`Error! status: ${response.status}`);
-        }
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
 
-        const result = await response.json();
-        console.log(result);
-        if (result.error === false) {
-          setIsloading(false);
-          setModalVisible(true);
-          setModalmsg(result.response);
-          getAdreslerim();
-          setCity("")
-          setDistrict("")
-          setNeigboards("")
-          setAdrestitle("")
-          setKapino("")
-          onChangeText("")
-        } else {
-          setIsloading(false);
-          setModalVisible(false);
-          Alert.alert("Yapı Sepeti", "Bir Hata Oluştu!");
-        }
-      } catch (error) {
-        console.log("sendAdres " + error);
+      const result = await response.json();
+      console.log(result);
+      if (result.error === false) {
+        setIsloading(false);
+        setModalVisible(true);
+        setModalmsg(result.response);
+        getAdreslerim();
+        formik.setFieldValue("adrestitle", "");
+        formik.setFieldValue("text", "");
+        formik.setFieldValue("city", "");
+        formik.setFieldValue("district", "");
+        formik.setFieldValue("neighbord", "");
+        formik.setFieldValue("kapino", "");
+      } else {
         setIsloading(false);
         setModalVisible(false);
         Alert.alert("Yapı Sepeti", "Bir Hata Oluştu!");
       }
+    } catch (error) {
+      console.log("sendAdres " + error);
+      setIsloading(false);
+      setModalVisible(false);
+      Alert.alert("Yapı Sepeti", "Bir Hata Oluştu!");
     }
   };
 
   // update adres
 
-  const updateAdres = async () => {
-    if (
-      adrestitle === "" ||
-      city === "" ||
-      district === "" ||
-      neighbord === "" ||
-      kapino === "" ||
-      text === ""
-    ) {
-      Alert.alert("Yapı Sepeti", "Boş Alanları Doldurunuz Lütfen.!");
-    } else {
-      setIsloading(true);
+  const updateAdres = async (
+    adrestitle,
+    text,
+    city,
+    district,
+    neighbord,
+    kapino
+  ) => {
+    setIsloading(true);
+    try {
+      const response = await fetch(
+        "http://193.31.116.20/customer/updateaddress",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            address_id: updateinfo.address_id,
+            customer_id: customer_id,
+            title: adrestitle,
+            firstname: "",
+            lastname: "",
+            address_1: text,
+            postcode: "",
+            city_id: city,
+            district_id: district,
+            neighborhood_id: neighbord,
+            home_no: kapino,
+          }),
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
+      console.log(result);
+      if (result.error === false) {
+        setIsloading(false);
+        setModalVisible(true);
+        setModalmsg(result.response);
+        getAdreslerim();
+        formik.setFieldValue("adrestitle", "");
+        formik.setFieldValue("text", "");
+        formik.setFieldValue("city", "");
+        formik.setFieldValue("district", "");
+        formik.setFieldValue("neighbord", "");
+        formik.setFieldValue("kapino", "");
+      } else {
+        setIsloading(false);
+        setModalVisible(false);
+        Alert.alert("Yapı Sepeti", "Bir Hata Oluştu!");
+      }
+    } catch (error) {
+      console.log("updateadress " + error);
+      setIsloading(false);
+      setModalVisible(false);
+      Alert.alert("Yapı Sepeti", "Bir Hata Oluştu!");
+    }
+  };
+
+  console.log(adreslerim.length);
+
+  const deleteAdres = async (id) => {
+    if (adreslerim.length > 1) {
       try {
         const response = await fetch(
-          "http://193.31.116.20/customer/updateaddress",
+          "http://193.31.116.20/customer/deleteaddress",
           {
             method: "POST",
             headers: {
@@ -270,17 +317,8 @@ const TeslimatAdreslerimScreen = () => {
               Accept: "application/json",
             },
             body: JSON.stringify({
-              address_id: updateinfo.address_id,
+              address_id: id,
               customer_id: customer_id,
-              title: adrestitle,
-              firstname: "",
-              lastname: "",
-              address_1: text,
-              postcode: "",
-              city_id: city,
-              district_id: district,
-              neighborhood_id: neighbord,
-              home_no: kapino,
             }),
           }
         );
@@ -292,29 +330,47 @@ const TeslimatAdreslerimScreen = () => {
         const result = await response.json();
         console.log(result);
         if (result.error === false) {
-          setIsloading(false);
           setModalVisible(true);
-          setModalmsg(result.response);
           getAdreslerim();
-          setCity("")
-          setDistrict("")
-          setNeigboards("")
-          setAdrestitle("")
-          setKapino("")
-          onChangeText("")
+          setModalmsg(result.response);
         } else {
-          setIsloading(false);
           setModalVisible(false);
           Alert.alert("Yapı Sepeti", "Bir Hata Oluştu!");
         }
       } catch (error) {
         console.log("updateadress " + error);
-        setIsloading(false);
         setModalVisible(false);
         Alert.alert("Yapı Sepeti", "Bir Hata Oluştu!");
       }
     }
   };
+
+  const formik = useFormik({
+    initialValues: initialValues(),
+    validationSchema: yup.object(validationSchema()),
+    validateOnChange: false,
+    onSubmit: (form) => {
+      if (page) {
+        sendAdres(
+          form.adrestitle,
+          form.text,
+          form.city,
+          form.district,
+          form.neighbord,
+          form.kapino
+        );
+      } else if (updatepage) {
+        updateAdres(
+          form.adrestitle,
+          form.text,
+          form.city,
+          form.district,
+          form.neighbord,
+          form.kapino
+        );
+      }
+    },
+  });
 
   return (
     <SafeAreaView style={styles.container}>
@@ -367,24 +423,40 @@ const TeslimatAdreslerimScreen = () => {
                         {item.address_1}
                       </Text>
                     </View>
-                    <TouchableOpacity
-                      onPress={() =>
-                        setUpdatepage(true) ||
-                        setUpdateinfo(item) ||
-                        setPage(false)
-                      }
-                    >
-                      <Image
-                        source={require("../../assets/icons/note.png")}
-                        resizeMode="center"
-                        style={{
-                          width: 30,
-                          height: 30,
-                          marginLeft: 10,
-                          tintColor: "grey",
-                        }}
-                      />
-                    </TouchableOpacity>
+                    <View>
+                      <TouchableOpacity
+                        onPress={() =>
+                          setUpdatepage(true) ||
+                          setUpdateinfo(item) ||
+                          setPage(false)
+                        }
+                      >
+                        <Image
+                          source={require("../../assets/icons/note.png")}
+                          resizeMode="stretch"
+                          style={{
+                            width: 25,
+                            height: 25,
+
+                            tintColor: "grey",
+                          }}
+                        />
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        onPress={() => deleteAdres(item.address_id)}
+                      >
+                        <Image
+                          source={require("../../assets/icons/delete.png")}
+                          resizeMode="stretch"
+                          style={{
+                            width: 20,
+                            height: 20,
+                            marginTop: 10,
+                            tintColor: "grey",
+                          }}
+                        />
+                      </TouchableOpacity>
+                    </View>
                   </View>
                 ))}
             </View>
@@ -395,6 +467,7 @@ const TeslimatAdreslerimScreen = () => {
         <ScrollView style={styles.body}>
           <View style={styles.inputCard}>
             <Text style={styles.label}>Adres Başlığı</Text>
+            <Text style={styles.textError}>{formik.errors.adrestitle}</Text>
             <TextInput
               style={styles.input}
               placeholder="Yapı Sepeti A.ş"
@@ -404,8 +477,8 @@ const TeslimatAdreslerimScreen = () => {
               numberOfLines={1}
               returnKeyType="done"
               onSubmitEditing={() => Keyboard.dismiss()}
-              onChangeText={(text) => setAdrestitle(text)}
-              value={adrestitle}
+              onChangeText={(text) => formik.setFieldValue("adrestitle", text)}
+              value={formik.values.adrestitle}
             />
           </View>
           <View style={styles.inputCard}>
@@ -418,35 +491,42 @@ const TeslimatAdreslerimScreen = () => {
                 marginBottom: 10,
               }}
             >
-              <Dropdown
-                style={styles.genderdropdown}
-                data={il}
-                search={true}
-                // maxHeight={200}
-                labelField="label"
-                valueField="value"
-                placeholder="İl"
-                value={city}
-                onChange={(item) => {
-                  setCity(item.value);
-                  getDistircts(item.value);
-                  setNeigboards([]);
-                }}
-              />
-              <Dropdown
-                style={styles.genderdropdown}
-                data={ilce}
-                search={true}
-                // maxHeight={200}
-                labelField="label"
-                valueField="value"
-                placeholder="İlçe"
-                value={district}
-                onChange={(item) => {
-                  setDistrict(item.value);
-                  getNeighbord(item.value);
-                }}
-              />
+              <View style={{ width: "50%" }}>
+                <Text style={styles.textError}>{formik.errors.city}</Text>
+
+                <Dropdown
+                  style={styles.genderdropdown}
+                  data={il}
+                  search={true}
+                  // maxHeight={200}
+                  labelField="label"
+                  valueField="value"
+                  placeholder="İl"
+                  value={formik.values.city}
+                  onChange={(item) => {
+                    formik.setFieldValue("city", item.value);
+                    getDistircts(item.value);
+                    setNeigboards([]);
+                  }}
+                />
+              </View>
+              <View style={{ width: "50%" }}>
+                <Text style={styles.textError}>{formik.errors.district}</Text>
+                <Dropdown
+                  style={styles.genderdropdown}
+                  data={ilce}
+                  search={true}
+                  // maxHeight={200}
+                  labelField="label"
+                  valueField="value"
+                  placeholder="İlçe"
+                  value={formik.values.district}
+                  onChange={(item) => {
+                    formik.setFieldValue("district", item.value);
+                    getNeighbord(item.value);
+                  }}
+                />
+              </View>
             </View>
           </View>
           <View style={styles.inputCard}>
@@ -458,31 +538,37 @@ const TeslimatAdreslerimScreen = () => {
                 marginBottom: 10,
               }}
             >
-              <Dropdown
-                style={styles.genderdropdown}
-                data={mahalle}
-                search={true}
-                // maxHeight={200}
-                labelField="label"
-                valueField="value"
-                placeholder="Mahalle"
-                value={neighbord}
-                onChange={(item) => {
-                  setNeigbord(item.value);
-                }}
-              />
-              <TextInput
-                style={styles.kapinput}
-                placeholder="Kapı No"
-                autoCapitalize="characters"
-                placeholderTextColor={"grey"}
-                numberOfLines={1}
-                returnKeyType="done"
-                onSubmitEditing={() => Keyboard.dismiss()}
-                onChangeText={(text) => setKapino(text)}
-                value={kapino}
-                autoCorrect={false}
-              />
+              <View style={{ width: "50%" }}>
+                <Text style={styles.textError}>{formik.errors.neighbord}</Text>
+                <Dropdown
+                  style={styles.genderdropdown}
+                  data={mahalle}
+                  search={true}
+                  // maxHeight={200}
+                  labelField="label"
+                  valueField="value"
+                  placeholder="Mahalle"
+                  value={formik.values.neighbord}
+                  onChange={(item) => {
+                    formik.setFieldValue("neighbord", item.value);
+                  }}
+                />
+              </View>
+              <View style={{ width: "50%" }}>
+                <Text style={styles.textError}>{formik.errors.kapino}</Text>
+                <TextInput
+                  style={styles.kapinput}
+                  placeholder="Kapı No"
+                  autoCapitalize="characters"
+                  placeholderTextColor={"grey"}
+                  numberOfLines={1}
+                  returnKeyType="done"
+                  onSubmitEditing={() => Keyboard.dismiss()}
+                  onChangeText={(text) => formik.setFieldValue("kapino", text)}
+                  value={formik.values.kapino}
+                  autoCorrect={false}
+                />
+              </View>
             </View>
           </View>
 
@@ -495,12 +581,13 @@ const TeslimatAdreslerimScreen = () => {
               marginBottom: 10,
             }}
           >
+            <Text style={styles.textError}>{formik.errors.text}</Text>
             <TextInput
               editable
               multiline
               numberOfLines={4}
-              onChangeText={(text) => onChangeText(text)}
-              value={text}
+              onChangeText={(text) => formik.setFieldValue("text", text)}
+              value={formik.values.text}
               placeholder="Açık Adres"
               style={{ padding: 10, height: 100, color: "#252525" }}
               placeholderTextColor={"grey"}
@@ -529,7 +616,7 @@ const TeslimatAdreslerimScreen = () => {
             start={{ x: 0, y: 0.5 }}
             end={{ x: 1, y: 0.5 }}
           >
-            <TouchableOpacity onPress={sendAdres}>
+            <TouchableOpacity onPress={formik.handleSubmit}>
               {isLoading ? (
                 <ActivityIndicator size="small" color="#fff" />
               ) : (
@@ -547,6 +634,7 @@ const TeslimatAdreslerimScreen = () => {
         <ScrollView style={styles.body}>
           <View style={styles.inputCard}>
             <Text style={styles.label}>Adres Başlığı</Text>
+            <Text style={styles.textError}>{formik.errors.adrestitle}</Text>
             <TextInput
               style={styles.input}
               placeholder={updateinfo.title}
@@ -556,8 +644,8 @@ const TeslimatAdreslerimScreen = () => {
               numberOfLines={1}
               returnKeyType="done"
               onSubmitEditing={() => Keyboard.dismiss()}
-              onChangeText={(text) => setAdrestitle(text)}
-              value={adrestitle}
+              onChangeText={(text) => formik.setFieldValue("adrestitle", text)}
+              value={formik.values.adrestitle}
             />
           </View>
           <View style={styles.inputCard}>
@@ -570,35 +658,42 @@ const TeslimatAdreslerimScreen = () => {
                 marginBottom: 10,
               }}
             >
-              <Dropdown
-                style={styles.genderdropdown}
-                data={il}
-                search={true}
-                // maxHeight={200}
-                labelField="label"
-                valueField="value"
-                placeholder="İl"
-                value={city}
-                onChange={(item) => {
-                  setCity(item.value);
-                  getDistircts(item.value);
-                  setNeigboards([]);
-                }}
-              />
-              <Dropdown
-                style={styles.genderdropdown}
-                data={ilce}
-                search={true}
-                // maxHeight={200}
-                labelField="label"
-                valueField="value"
-                placeholder="İlçe"
-                value={district}
-                onChange={(item) => {
-                  setDistrict(item.value);
-                  getNeighbord(item.value);
-                }}
-              />
+              <View style={{ width: "50%" }}>
+                <Text style={styles.textError}>{formik.errors.city}</Text>
+
+                <Dropdown
+                  style={styles.genderdropdown}
+                  data={il}
+                  search={true}
+                  // maxHeight={200}
+                  labelField="label"
+                  valueField="value"
+                  placeholder="İl"
+                  value={formik.values.city}
+                  onChange={(item) => {
+                    formik.setFieldValue("city", item.value);
+                    getDistircts(item.value);
+                    setNeigboards([]);
+                  }}
+                />
+              </View>
+              <View style={{ width: "50%" }}>
+                <Text style={styles.textError}>{formik.errors.district}</Text>
+                <Dropdown
+                  style={styles.genderdropdown}
+                  data={ilce}
+                  search={true}
+                  // maxHeight={200}
+                  labelField="label"
+                  valueField="value"
+                  placeholder="İlçe"
+                  value={formik.values.district}
+                  onChange={(item) => {
+                    formik.setFieldValue("district", item.value);
+                    getNeighbord(item.value);
+                  }}
+                />
+              </View>
             </View>
           </View>
           <View style={styles.inputCard}>
@@ -610,31 +705,37 @@ const TeslimatAdreslerimScreen = () => {
                 marginBottom: 10,
               }}
             >
-              <Dropdown
-                style={styles.genderdropdown}
-                data={mahalle}
-                search={true}
-                // maxHeight={200}
-                labelField="label"
-                valueField="value"
-                placeholder="Mahalle"
-                value={neighbord}
-                onChange={(item) => {
-                  setNeigbord(item.value);
-                }}
-              />
-              <TextInput
-                style={styles.kapinput}
-                placeholder="Kapı No"
-                autoCapitalize="characters"
-                placeholderTextColor={"grey"}
-                numberOfLines={1}
-                returnKeyType="done"
-                onSubmitEditing={() => Keyboard.dismiss()}
-                onChangeText={(text) => setKapino(text)}
-                value={kapino}
-                autoCorrect={false}
-              />
+              <View style={{ width: "50%" }}>
+                <Text style={styles.textError}>{formik.errors.neighbord}</Text>
+                <Dropdown
+                  style={styles.genderdropdown}
+                  data={mahalle}
+                  search={true}
+                  // maxHeight={200}
+                  labelField="label"
+                  valueField="value"
+                  placeholder="Mahalle"
+                  value={formik.values.neighbord}
+                  onChange={(item) => {
+                    formik.setFieldValue("neighbord", item.value);
+                  }}
+                />
+              </View>
+              <View style={{ width: "50%" }}>
+                <Text style={styles.textError}>{formik.errors.kapino}</Text>
+                <TextInput
+                  style={styles.kapinput}
+                  placeholder="Kapı No"
+                  autoCapitalize="characters"
+                  placeholderTextColor={"grey"}
+                  numberOfLines={1}
+                  returnKeyType="done"
+                  onSubmitEditing={() => Keyboard.dismiss()}
+                  onChangeText={(text) => formik.setFieldValue("kapino", text)}
+                  value={formik.values.kapino}
+                  autoCorrect={false}
+                />
+              </View>
             </View>
           </View>
 
@@ -647,12 +748,13 @@ const TeslimatAdreslerimScreen = () => {
               marginBottom: 10,
             }}
           >
+            <Text style={styles.textError}>{formik.errors.text}</Text>
             <TextInput
               editable
               multiline
               numberOfLines={4}
-              onChangeText={(text) => onChangeText(text)}
-              value={text}
+              onChangeText={(text) => formik.setFieldValue("text", text)}
+              value={formik.values.text}
               placeholder="Açık Adres"
               style={{ padding: 10, height: 100, color: "#252525" }}
               placeholderTextColor={"grey"}
@@ -681,7 +783,7 @@ const TeslimatAdreslerimScreen = () => {
             start={{ x: 0, y: 0.5 }}
             end={{ x: 1, y: 0.5 }}
           >
-            <TouchableOpacity onPress={updateAdres}>
+            <TouchableOpacity onPress={formik.handleSubmit}>
               {isLoading ? (
                 <ActivityIndicator size="small" color="#fff" />
               ) : (
@@ -745,7 +847,33 @@ const TeslimatAdreslerimScreen = () => {
   );
 };
 
+function initialValues() {
+  return {
+    adrestitle: "",
+    text: "",
+    city: "",
+    district: "",
+    neighbord: "",
+    kapino: "",
+  };
+}
+
+function validationSchema() {
+  return {
+    adrestitle: yup.string().required("Adres Başlığınızı Yazınız.!"),
+    text: yup.string().required("Açık Adresinizi Yazınız.!"),
+    kapino: yup.string().required("Kapı Numaranızı Yazınız.!"),
+    city: yup.string().required("İl Seçiniz.!"),
+    district: yup.string().required("İlçe Seçiniz.!"),
+    neighbord: yup.string().required("Mahalle Seçiniz.!"),
+  };
+}
+
 const styles = StyleSheet.create({
+  textError: {
+    color: "#ab0000",
+    fontSize: 12,
+  },
   container: {
     flex: 1,
     backgroundColor: "#fff",
@@ -828,7 +956,7 @@ const styles = StyleSheet.create({
   },
   genderdropdown: {
     height: 45,
-    width: "50%",
+
     backgroundColor: "white",
     borderRadius: 10,
     padding: 15,
@@ -857,7 +985,6 @@ const styles = StyleSheet.create({
     padding: 15,
     borderRadius: 10,
     borderColor: "lightgrey",
-    width: "50%",
   },
   checkboxContainer: {
     flexDirection: "row",

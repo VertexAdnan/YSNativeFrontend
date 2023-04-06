@@ -1,4 +1,4 @@
-import React from 'react';
+import React from "react";
 import {
   View,
   StyleSheet,
@@ -10,18 +10,19 @@ import {
   Image,
   Modal,
   Pressable,
-} from 'react-native';
-import LinearGradient from 'react-native-linear-gradient';
+} from "react-native";
+import LinearGradient from "react-native-linear-gradient";
 
 const KuponlarimScreen = () => {
   return (
     <SafeAreaView style={styles.container}>
       <LinearGradient
-        colors={['#fda13d', '#ff3d4e']}
+        colors={["#fda13d", "#ff3d4e"]}
         style={styles.gradient}
-        start={{x: 0, y: 0.5}}
-        end={{x: 1, y: 0.5}}>
-        <Text style={{color: '#fff', fontSize: 18, fontWeight: '700'}}>
+        start={{ x: 0, y: 0.5 }}
+        end={{ x: 1, y: 0.5 }}
+      >
+        <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>
           Kuponlarım
         </Text>
       </LinearGradient>
@@ -30,7 +31,8 @@ const KuponlarimScreen = () => {
         <ScrollView
           pagingEnabled={false}
           horizontal
-          showsHorizontalScrollIndicator={false}>
+          showsHorizontalScrollIndicator={false}
+        >
           <TouchableOpacity style={styles.hızlıfiltre}>
             <Text>Satıcı Kuponları</Text>
           </TouchableOpacity>
@@ -50,7 +52,8 @@ const KuponlarimScreen = () => {
         <ScrollView
           pagingEnabled={false}
           horizontal
-          showsHorizontalScrollIndicator={false}>
+          showsHorizontalScrollIndicator={false}
+        >
           <TouchableOpacity style={styles.hızlıfiltre}>
             <Text>Ev Yaşam</Text>
           </TouchableOpacity>
@@ -86,15 +89,17 @@ const KuponlarimScreen = () => {
               <Text style={styles.textwo}>
                 Geçerlilik Tarihi : 09.02.2023 - 09.02.2023
               </Text>
+
               <View
                 style={{
-                  flexDirection: 'row',
+                  flexDirection: "row",
                   marginTop: 5,
-                  alignItems: 'center',
-                }}>
+                  alignItems: "center",
+                }}
+              >
                 <Text>son</Text>
                 <Image
-                  source={require('../../assets/icons/account/soniki.png')}
+                  source={require("../../assets/icons/account/soniki.png")}
                   resizeMode="contain"
                   style={{
                     width: 25,
@@ -104,30 +109,30 @@ const KuponlarimScreen = () => {
                 <Text>gün</Text>
               </View>
             </View>
-            <View style={[styles.cardRight, {backgroundColor: '#ff6000'}]}>
+            <View style={[styles.cardRight, { backgroundColor: "#ff6000" }]}>
               <View
                 style={{
-                  borderStyle: 'dashed',
+                  borderStyle: "dashed",
                   borderWidth: 1,
-                  borderColor: 'green',
-                  position: 'absolute',
-                  transform: [{rotate: '-90deg'}, {translateX: 0}],
+                  borderColor: "green",
+                  position: "absolute",
+                  transform: [{ rotate: "-90deg" }, { translateX: 0 }],
 
                   width: 190,
                   right: 50,
                 }}
               />
-              <Text style={{fontSize: 18, fontWeight: '900', color: '#fff'}}>
+              <Text style={{ fontSize: 18, fontWeight: "900", color: "#fff" }}>
                 15,00 TL
               </Text>
-              <Text style={{fontSize: 14, fontWeight: '700', color: '#fff'}}>
+              <Text style={{ fontSize: 14, fontWeight: "700", color: "#fff" }}>
                 HK-202300150
               </Text>
               <View style={styles.daire} />
             </View>
           </View>
         </View>
-        <View style={styles.cizgi} />
+        {/* <View style={styles.cizgi} />
         <View style={styles.cardcontainer}>
           <Text style={styles.kupontextheader}>Yapı Sepeti Kuponları</Text>
           <View style={styles.card}>
@@ -141,13 +146,14 @@ const KuponlarimScreen = () => {
               </Text>
               <View
                 style={{
-                  flexDirection: 'row',
+                  flexDirection: "row",
                   marginTop: 5,
-                  alignItems: 'center',
-                }}>
+                  alignItems: "center",
+                }}
+              >
                 <Text>son</Text>
                 <Image
-                  source={require('../../assets/icons/account/soniki.png')}
+                  source={require("../../assets/icons/account/soniki.png")}
                   resizeMode="contain"
                   style={{
                     width: 25,
@@ -157,23 +163,23 @@ const KuponlarimScreen = () => {
                 <Text>gün</Text>
               </View>
             </View>
-            <View style={[styles.cardRight, {backgroundColor: '#ff6000'}]}>
+            <View style={[styles.cardRight, { backgroundColor: "#ff6000" }]}>
               <View
                 style={{
-                  borderStyle: 'dashed',
+                  borderStyle: "dashed",
                   borderWidth: 1,
-                  borderColor: 'green',
-                  position: 'absolute',
-                  transform: [{rotate: '-90deg'}, {translateX: 0}],
+                  borderColor: "green",
+                  position: "absolute",
+                  transform: [{ rotate: "-90deg" }, { translateX: 0 }],
 
                   width: 190,
                   right: 50,
                 }}
               />
-              <Text style={{fontSize: 18, fontWeight: '900', color: '#fff'}}>
+              <Text style={{ fontSize: 18, fontWeight: "900", color: "#fff" }}>
                 15,00 TL
               </Text>
-              <Text style={{fontSize: 14, fontWeight: '700', color: '#fff'}}>
+              <Text style={{ fontSize: 14, fontWeight: "700", color: "#fff" }}>
                 HK-202300150
               </Text>
               <View style={styles.daire} />
@@ -194,13 +200,14 @@ const KuponlarimScreen = () => {
               </Text>
               <View
                 style={{
-                  flexDirection: 'row',
+                  flexDirection: "row",
                   marginTop: 5,
-                  alignItems: 'center',
-                }}>
+                  alignItems: "center",
+                }}
+              >
                 <Text>son</Text>
                 <Image
-                  source={require('../../assets/icons/account/soniki.png')}
+                  source={require("../../assets/icons/account/soniki.png")}
                   resizeMode="contain"
                   style={{
                     width: 35,
@@ -210,56 +217,58 @@ const KuponlarimScreen = () => {
                 <Text>gün</Text>
               </View>
               <Text style={styles.alttext}>
-                {' '}
-                <Text style={{color: '#ff6000', fontWeight: 'bold'}}>
+                {" "}
+                <Text style={{ color: "#ff6000", fontWeight: "bold" }}>
                   Alanşanslı
-                </Text>{' '}
+                </Text>{" "}
                 satıcısının bazı kategorilerinde geçerlidir.
               </Text>
             </View>
-            <View style={[styles.cardRight, {backgroundColor: '#fda13d'}]}>
+            <View style={[styles.cardRight, { backgroundColor: "#fda13d" }]}>
               <View
                 style={{
-                  borderStyle: 'dashed',
+                  borderStyle: "dashed",
                   borderWidth: 1,
-                  borderColor: 'green',
-                  position: 'absolute',
-                  transform: [{rotate: '-90deg'}, {translateX: 0}],
+                  borderColor: "green",
+                  position: "absolute",
+                  transform: [{ rotate: "-90deg" }, { translateX: 0 }],
 
                   width: 190,
                   right: 50,
                 }}
               />
-              <Text style={{fontSize: 18, fontWeight: '900', color: '#fff'}}>
+              <Text style={{ fontSize: 18, fontWeight: "900", color: "#fff" }}>
                 15,00 TL
               </Text>
               <View
                 style={{
                   borderWidth: 1,
-                  borderColor: '#fff',
+                  borderColor: "#fff",
                   padding: 5,
                   borderRadius: 10,
                   width: 100,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}>
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
                 <Text
                   style={{
                     fontSize: 14,
-                    fontWeight: '700',
-                    color: '#fff',
-                    textAlign: 'center',
-                  }}>
+                    fontWeight: "700",
+                    color: "#fff",
+                    textAlign: "center",
+                  }}
+                >
                   Satıcının Ürünleri
                 </Text>
               </View>
-              <Text style={{fontSize: 14, fontWeight: '700', color: '#fff'}}>
+              <Text style={{ fontSize: 14, fontWeight: "700", color: "#fff" }}>
                 HK-202300150
               </Text>
               <View style={styles.daire} />
             </View>
           </View>
-        </View>
+        </View> */}
       </ScrollView>
     </SafeAreaView>
   );
@@ -268,24 +277,24 @@ const KuponlarimScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: "#fff",
   },
   gradient: {
-    width: '100%',
+    width: "100%",
     height: 50,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     padding: 15,
   },
   butongroup: {
     margin: 10,
     padding: 15,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: '#fff',
-    shadowColor: '#000',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    backgroundColor: "#fff",
+    shadowColor: "#000",
     shadowOffset: {
       width: 0,
       height: 2,
@@ -296,8 +305,8 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   btntext: {
-    fontWeight: 'bold',
-    width: '30%',
+    fontWeight: "bold",
+    width: "30%",
   },
   hızlıfiltre: {
     marginRight: 10,
@@ -308,17 +317,17 @@ const styles = StyleSheet.create({
   },
   kupontextheader: {
     fontSize: 16,
-    fontWeight: 'bold',
-    color: '#252525',
+    fontWeight: "bold",
+    color: "#252525",
     marginBottom: 20,
   },
   cardcontainer: {
     padding: 15,
   },
   card: {
-    width: '100%',
+    width: "100%",
     height: 190,
-    shadowColor: '#000',
+    shadowColor: "#000",
     shadowOffset: {
       width: 0,
       height: 5,
@@ -327,49 +336,49 @@ const styles = StyleSheet.create({
     shadowRadius: 6.27,
 
     elevation: 10,
-    backgroundColor: '#fff',
+    backgroundColor: "#fff",
     marginBottom: 20,
     borderRadius: 10,
-    flexDirection: 'row',
+    flexDirection: "row",
   },
   cizgi: {
-    width: '100%',
+    width: "100%",
     borderWidth: 1,
-    borderColor: 'lightgrey',
+    borderColor: "lightgrey",
   },
   cardleft: {
-    width: '60%',
-    height: '100%',
+    width: "60%",
+    height: "100%",
     borderTopRightRadius: -10,
     padding: 10,
   },
   cardRight: {
-    width: '40%',
+    width: "40%",
     // backgroundColor: '#ff6000',
-    height: '100%',
+    height: "100%",
     borderTopRightRadius: 10,
     borderBottomRightRadius: 10,
-    position: 'relative',
-    alignItems: 'center',
-    justifyContent: 'center',
+    position: "relative",
+    alignItems: "center",
+    justifyContent: "center",
   },
   daire: {
-    position: 'absolute',
+    position: "absolute",
     top: 55,
     right: -65,
     width: 80,
     height: 80,
     borderRadius: 120,
-    backgroundColor: '#fff',
+    backgroundColor: "#fff",
   },
   textone: {
     fontSize: 16,
-    color: '#424242',
-    fontWeight: 'bold',
+    color: "#424242",
+    fontWeight: "bold",
     marginBottom: 5,
   },
   textwo: {
-    color: 'grey',
+    color: "grey",
     fontSize: 14,
   },
   alttext: {
