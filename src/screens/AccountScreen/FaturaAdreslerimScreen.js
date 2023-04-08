@@ -190,7 +190,7 @@ const FaturaAdreslerimScreen = () => {
         },
         body: JSON.stringify({
           customer_id: customer_id,
-          title: "",
+          title: unvan,
           firstname: "",
           lastname: "",
           address_1: text,
@@ -199,7 +199,7 @@ const FaturaAdreslerimScreen = () => {
           district_id: district,
           neighborhood_id: neighbord,
           home_no: kapino,
-          company: unvan,
+          company: "",
           tax_office: vergidairesi,
           tax_no: vergino,
         }),

@@ -12,6 +12,7 @@ import {
   Pressable,
   Alert,
   ActivityIndicator,
+  KeyboardAvoidingView
 } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
 import { Dropdown } from "react-native-element-dropdown";
@@ -464,338 +465,354 @@ const TeslimatAdreslerimScreen = () => {
         </>
       )}
       {page && (
-        <ScrollView style={styles.body}>
-          <View style={styles.inputCard}>
-            <Text style={styles.label}>Adres Başlığı</Text>
-            <Text style={styles.textError}>{formik.errors.adrestitle}</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="Yapı Sepeti A.ş"
-              autoCapitalize="sentences"
-              autoCorrect={false}
-              placeholderTextColor={"grey"}
-              numberOfLines={1}
-              returnKeyType="done"
-              onSubmitEditing={() => Keyboard.dismiss()}
-              onChangeText={(text) => formik.setFieldValue("adrestitle", text)}
-              value={formik.values.adrestitle}
-            />
-          </View>
-          <View style={styles.inputCard}>
-            <Text style={styles.label}>Adres</Text>
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+          <ScrollView style={styles.body}>
+            <View style={styles.inputCard}>
+              <Text style={styles.label}>Adres Başlığı</Text>
+              <Text style={styles.textError}>{formik.errors.adrestitle}</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="Yapı Sepeti A.ş"
+                autoCapitalize="sentences"
+                autoCorrect={false}
+                placeholderTextColor={"grey"}
+                numberOfLines={1}
+                returnKeyType="done"
+                onSubmitEditing={() => Keyboard.dismiss()}
+                onChangeText={(text) =>
+                  formik.setFieldValue("adrestitle", text)
+                }
+                value={formik.values.adrestitle}
+              />
+            </View>
+            <View style={styles.inputCard}>
+              <Text style={styles.label}>Adres</Text>
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  marginBottom: 10,
+                }}
+              >
+                <View style={{ width: "50%" }}>
+                  <Text style={styles.textError}>{formik.errors.city}</Text>
+
+                  <Dropdown
+                    style={styles.genderdropdown}
+                    data={il}
+                    search={true}
+                    // maxHeight={200}
+                    labelField="label"
+                    valueField="value"
+                    placeholder="İl"
+                    value={formik.values.city}
+                    onChange={(item) => {
+                      formik.setFieldValue("city", item.value);
+                      getDistircts(item.value);
+                      setNeigboards([]);
+                    }}
+                  />
+                </View>
+                <View style={{ width: "50%" }}>
+                  <Text style={styles.textError}>{formik.errors.district}</Text>
+                  <Dropdown
+                    style={styles.genderdropdown}
+                    data={ilce}
+                    search={true}
+                    // maxHeight={200}
+                    labelField="label"
+                    valueField="value"
+                    placeholder="İlçe"
+                    value={formik.values.district}
+                    onChange={(item) => {
+                      formik.setFieldValue("district", item.value);
+                      getNeighbord(item.value);
+                    }}
+                  />
+                </View>
+              </View>
+            </View>
+            <View style={styles.inputCard}>
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  marginBottom: 10,
+                }}
+              >
+                <View style={{ width: "50%" }}>
+                  <Text style={styles.textError}>
+                    {formik.errors.neighbord}
+                  </Text>
+                  <Dropdown
+                    style={styles.genderdropdown}
+                    data={mahalle}
+                    search={true}
+                    // maxHeight={200}
+                    labelField="label"
+                    valueField="value"
+                    placeholder="Mahalle"
+                    value={formik.values.neighbord}
+                    onChange={(item) => {
+                      formik.setFieldValue("neighbord", item.value);
+                    }}
+                  />
+                </View>
+                <View style={{ width: "50%" }}>
+                  <Text style={styles.textError}>{formik.errors.kapino}</Text>
+                  <TextInput
+                    style={styles.kapinput}
+                    placeholder="Kapı No"
+                    autoCapitalize="characters"
+                    placeholderTextColor={"grey"}
+                    numberOfLines={1}
+                    returnKeyType="done"
+                    onSubmitEditing={() => Keyboard.dismiss()}
+                    onChangeText={(text) =>
+                      formik.setFieldValue("kapino", text)
+                    }
+                    value={formik.values.kapino}
+                    autoCorrect={false}
+                  />
+                </View>
+              </View>
+            </View>
+
             <View
               style={{
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "center",
+                backgroundColor: value,
+                borderColor: "lightgrey",
+                borderWidth: 1,
+                borderRadius: 5,
                 marginBottom: 10,
               }}
             >
-              <View style={{ width: "50%" }}>
-                <Text style={styles.textError}>{formik.errors.city}</Text>
-
-                <Dropdown
-                  style={styles.genderdropdown}
-                  data={il}
-                  search={true}
-                  // maxHeight={200}
-                  labelField="label"
-                  valueField="value"
-                  placeholder="İl"
-                  value={formik.values.city}
-                  onChange={(item) => {
-                    formik.setFieldValue("city", item.value);
-                    getDistircts(item.value);
-                    setNeigboards([]);
-                  }}
-                />
-              </View>
-              <View style={{ width: "50%" }}>
-                <Text style={styles.textError}>{formik.errors.district}</Text>
-                <Dropdown
-                  style={styles.genderdropdown}
-                  data={ilce}
-                  search={true}
-                  // maxHeight={200}
-                  labelField="label"
-                  valueField="value"
-                  placeholder="İlçe"
-                  value={formik.values.district}
-                  onChange={(item) => {
-                    formik.setFieldValue("district", item.value);
-                    getNeighbord(item.value);
-                  }}
-                />
-              </View>
+              <Text style={styles.textError}>{formik.errors.text}</Text>
+              <TextInput
+                editable
+                multiline
+                numberOfLines={4}
+                placeholder="Açık Adres"
+                style={{ padding: 10, height: 100, color: "#252525" }}
+                placeholderTextColor={"grey"}
+                onChangeText={(text) => formik.setFieldValue("text", text)}
+                value={formik.values.text}
+                returnKeyType="done"
+                onSubmitEditing={() => Keyboard.dismiss()}
+                autoCorrect={false}
+              />
             </View>
-          </View>
-          <View style={styles.inputCard}>
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "center",
-                marginBottom: 10,
-              }}
+            <View style={styles.checkboxContainer}>
+              <CheckBox
+                disabled={false}
+                value={isSelected}
+                onValueChange={(newValue) => setSelection(newValue)}
+                style={styles.checkbox}
+                boxType="square"
+                onCheckColor={isSelected ? "#ff6000" : "grey"}
+                onTintColor={isSelected ? "#ff6000" : "grey"}
+              />
+              <Text style={styles.label}>
+                Geçerli Teslimat Adresi Olarak Kaydet
+              </Text>
+            </View>
+            <LinearGradient
+              colors={["#2fac66", "#009640"]}
+              style={[styles.buttongradient, { marginTop: 100 }]}
+              start={{ x: 0, y: 0.5 }}
+              end={{ x: 1, y: 0.5 }}
             >
-              <View style={{ width: "50%" }}>
-                <Text style={styles.textError}>{formik.errors.neighbord}</Text>
-                <Dropdown
-                  style={styles.genderdropdown}
-                  data={mahalle}
-                  search={true}
-                  // maxHeight={200}
-                  labelField="label"
-                  valueField="value"
-                  placeholder="Mahalle"
-                  value={formik.values.neighbord}
-                  onChange={(item) => {
-                    formik.setFieldValue("neighbord", item.value);
-                  }}
-                />
-              </View>
-              <View style={{ width: "50%" }}>
-                <Text style={styles.textError}>{formik.errors.kapino}</Text>
-                <TextInput
-                  style={styles.kapinput}
-                  placeholder="Kapı No"
-                  autoCapitalize="characters"
-                  placeholderTextColor={"grey"}
-                  numberOfLines={1}
-                  returnKeyType="done"
-                  onSubmitEditing={() => Keyboard.dismiss()}
-                  onChangeText={(text) => formik.setFieldValue("kapino", text)}
-                  value={formik.values.kapino}
-                  autoCorrect={false}
-                />
-              </View>
-            </View>
-          </View>
-
-          <View
-            style={{
-              backgroundColor: value,
-              borderColor: "lightgrey",
-              borderWidth: 1,
-              borderRadius: 5,
-              marginBottom: 10,
-            }}
-          >
-            <Text style={styles.textError}>{formik.errors.text}</Text>
-            <TextInput
-              editable
-              multiline
-              numberOfLines={4}
-              onChangeText={(text) => formik.setFieldValue("text", text)}
-              value={formik.values.text}
-              placeholder="Açık Adres"
-              style={{ padding: 10, height: 100, color: "#252525" }}
-              placeholderTextColor={"grey"}
-              returnKeyType="done"
-              onSubmitEditing={() => Keyboard.dismiss()}
-              autoCorrect={false}
-            />
-          </View>
-          <View style={styles.checkboxContainer}>
-            <CheckBox
-              disabled={false}
-              value={isSelected}
-              onValueChange={(newValue) => setSelection(newValue)}
-              style={styles.checkbox}
-              boxType="square"
-              onCheckColor={isSelected ? "#ff6000" : "grey"}
-              onTintColor={isSelected ? "#ff6000" : "grey"}
-            />
-            <Text style={styles.label}>
-              Geçerli Teslimat Adresi Olarak Kaydet
-            </Text>
-          </View>
-          <LinearGradient
-            colors={["#2fac66", "#009640"]}
-            style={[styles.buttongradient, { marginTop: 100 }]}
-            start={{ x: 0, y: 0.5 }}
-            end={{ x: 1, y: 0.5 }}
-          >
-            <TouchableOpacity onPress={formik.handleSubmit}>
-              {isLoading ? (
-                <ActivityIndicator size="small" color="#fff" />
-              ) : (
-                <Text
-                  style={{ fontSize: 16, color: "#fff", fontWeight: "600" }}
-                >
-                  Kaydet
-                </Text>
-              )}
-            </TouchableOpacity>
-          </LinearGradient>
-        </ScrollView>
+              <TouchableOpacity onPress={formik.handleSubmit}>
+                {isLoading ? (
+                  <ActivityIndicator size="small" color="#fff" />
+                ) : (
+                  <Text
+                    style={{ fontSize: 16, color: "#fff", fontWeight: "600" }}
+                  >
+                    Kaydet
+                  </Text>
+                )}
+              </TouchableOpacity>
+            </LinearGradient>
+          </ScrollView>
+        </KeyboardAvoidingView>
       )}
       {updatepage && (
-        <ScrollView style={styles.body}>
-          <View style={styles.inputCard}>
-            <Text style={styles.label}>Adres Başlığı</Text>
-            <Text style={styles.textError}>{formik.errors.adrestitle}</Text>
-            <TextInput
-              style={styles.input}
-              placeholder={updateinfo.title}
-              autoCapitalize="sentences"
-              autoCorrect={false}
-              placeholderTextColor={"grey"}
-              numberOfLines={1}
-              returnKeyType="done"
-              onSubmitEditing={() => Keyboard.dismiss()}
-              onChangeText={(text) => formik.setFieldValue("adrestitle", text)}
-              value={formik.values.adrestitle}
-            />
-          </View>
-          <View style={styles.inputCard}>
-            <Text style={styles.label}>Adres</Text>
+        <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+          <ScrollView style={styles.body}>
+            <View style={styles.inputCard}>
+              <Text style={styles.label}>Adres Başlığı</Text>
+              <Text style={styles.textError}>{formik.errors.adrestitle}</Text>
+              <TextInput
+                style={styles.input}
+                placeholder={updateinfo.title}
+                autoCapitalize="sentences"
+                autoCorrect={false}
+                placeholderTextColor={"grey"}
+                numberOfLines={1}
+                returnKeyType="done"
+                onSubmitEditing={() => Keyboard.dismiss()}
+                onChangeText={(text) =>
+                  formik.setFieldValue("adrestitle", text)
+                }
+                value={formik.values.adrestitle}
+              />
+            </View>
+            <View style={styles.inputCard}>
+              <Text style={styles.label}>Adres</Text>
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  marginBottom: 10,
+                }}
+              >
+                <View style={{ width: "50%" }}>
+                  <Text style={styles.textError}>{formik.errors.city}</Text>
+
+                  <Dropdown
+                    style={styles.genderdropdown}
+                    data={il}
+                    search={true}
+                    // maxHeight={200}
+                    labelField="label"
+                    valueField="value"
+                    placeholder="İl"
+                    value={formik.values.city}
+                    onChange={(item) => {
+                      formik.setFieldValue("city", item.value);
+                      getDistircts(item.value);
+                      setNeigboards([]);
+                    }}
+                  />
+                </View>
+                <View style={{ width: "50%" }}>
+                  <Text style={styles.textError}>{formik.errors.district}</Text>
+                  <Dropdown
+                    style={styles.genderdropdown}
+                    data={ilce}
+                    search={true}
+                    // maxHeight={200}
+                    labelField="label"
+                    valueField="value"
+                    placeholder="İlçe"
+                    value={formik.values.district}
+                    onChange={(item) => {
+                      formik.setFieldValue("district", item.value);
+                      getNeighbord(item.value);
+                    }}
+                  />
+                </View>
+              </View>
+            </View>
+            <View style={styles.inputCard}>
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  marginBottom: 10,
+                }}
+              >
+                <View style={{ width: "50%" }}>
+                  <Text style={styles.textError}>
+                    {formik.errors.neighbord}
+                  </Text>
+                  <Dropdown
+                    style={styles.genderdropdown}
+                    data={mahalle}
+                    search={true}
+                    // maxHeight={200}
+                    labelField="label"
+                    valueField="value"
+                    placeholder="Mahalle"
+                    value={formik.values.neighbord}
+                    onChange={(item) => {
+                      formik.setFieldValue("neighbord", item.value);
+                    }}
+                  />
+                </View>
+                <View style={{ width: "50%" }}>
+                  <Text style={styles.textError}>{formik.errors.kapino}</Text>
+                  <TextInput
+                    style={styles.kapinput}
+                    placeholder="Kapı No"
+                    autoCapitalize="characters"
+                    placeholderTextColor={"grey"}
+                    numberOfLines={1}
+                    returnKeyType="done"
+                    onSubmitEditing={() => Keyboard.dismiss()}
+                    onChangeText={(text) =>
+                      formik.setFieldValue("kapino", text)
+                    }
+                    value={formik.values.kapino}
+                    autoCorrect={false}
+                  />
+                </View>
+              </View>
+            </View>
+
             <View
               style={{
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "center",
+                backgroundColor: value,
+                borderColor: "lightgrey",
+                borderWidth: 1,
+                borderRadius: 5,
                 marginBottom: 10,
               }}
             >
-              <View style={{ width: "50%" }}>
-                <Text style={styles.textError}>{formik.errors.city}</Text>
-
-                <Dropdown
-                  style={styles.genderdropdown}
-                  data={il}
-                  search={true}
-                  // maxHeight={200}
-                  labelField="label"
-                  valueField="value"
-                  placeholder="İl"
-                  value={formik.values.city}
-                  onChange={(item) => {
-                    formik.setFieldValue("city", item.value);
-                    getDistircts(item.value);
-                    setNeigboards([]);
-                  }}
-                />
-              </View>
-              <View style={{ width: "50%" }}>
-                <Text style={styles.textError}>{formik.errors.district}</Text>
-                <Dropdown
-                  style={styles.genderdropdown}
-                  data={ilce}
-                  search={true}
-                  // maxHeight={200}
-                  labelField="label"
-                  valueField="value"
-                  placeholder="İlçe"
-                  value={formik.values.district}
-                  onChange={(item) => {
-                    formik.setFieldValue("district", item.value);
-                    getNeighbord(item.value);
-                  }}
-                />
-              </View>
+              <Text style={styles.textError}>{formik.errors.text}</Text>
+              <TextInput
+                editable
+                multiline
+                numberOfLines={4}
+                onChangeText={(text) => formik.setFieldValue("text", text)}
+                value={formik.values.text}
+                placeholder="Açık Adres"
+                style={{ padding: 10, height: 100, color: "#252525" }}
+                placeholderTextColor={"grey"}
+                returnKeyType="done"
+                onSubmitEditing={() => Keyboard.dismiss()}
+                autoCorrect={false}
+              />
             </View>
-          </View>
-          <View style={styles.inputCard}>
-            <View
-              style={{
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "center",
-                marginBottom: 10,
-              }}
+            <View style={styles.checkboxContainer}>
+              <CheckBox
+                disabled={false}
+                value={isSelected}
+                onValueChange={(newValue) => setSelection(newValue)}
+                style={styles.checkbox}
+                boxType="square"
+                onCheckColor={isSelected ? "#ff6000" : "grey"}
+                onTintColor={isSelected ? "#ff6000" : "grey"}
+              />
+              <Text style={styles.label}>
+                Geçerli Teslimat Adresi Olarak Kaydet
+              </Text>
+            </View>
+            <LinearGradient
+              colors={["#2fac66", "#009640"]}
+              style={[styles.buttongradient, { marginTop: 100 }]}
+              start={{ x: 0, y: 0.5 }}
+              end={{ x: 1, y: 0.5 }}
             >
-              <View style={{ width: "50%" }}>
-                <Text style={styles.textError}>{formik.errors.neighbord}</Text>
-                <Dropdown
-                  style={styles.genderdropdown}
-                  data={mahalle}
-                  search={true}
-                  // maxHeight={200}
-                  labelField="label"
-                  valueField="value"
-                  placeholder="Mahalle"
-                  value={formik.values.neighbord}
-                  onChange={(item) => {
-                    formik.setFieldValue("neighbord", item.value);
-                  }}
-                />
-              </View>
-              <View style={{ width: "50%" }}>
-                <Text style={styles.textError}>{formik.errors.kapino}</Text>
-                <TextInput
-                  style={styles.kapinput}
-                  placeholder="Kapı No"
-                  autoCapitalize="characters"
-                  placeholderTextColor={"grey"}
-                  numberOfLines={1}
-                  returnKeyType="done"
-                  onSubmitEditing={() => Keyboard.dismiss()}
-                  onChangeText={(text) => formik.setFieldValue("kapino", text)}
-                  value={formik.values.kapino}
-                  autoCorrect={false}
-                />
-              </View>
-            </View>
-          </View>
-
-          <View
-            style={{
-              backgroundColor: value,
-              borderColor: "lightgrey",
-              borderWidth: 1,
-              borderRadius: 5,
-              marginBottom: 10,
-            }}
-          >
-            <Text style={styles.textError}>{formik.errors.text}</Text>
-            <TextInput
-              editable
-              multiline
-              numberOfLines={4}
-              onChangeText={(text) => formik.setFieldValue("text", text)}
-              value={formik.values.text}
-              placeholder="Açık Adres"
-              style={{ padding: 10, height: 100, color: "#252525" }}
-              placeholderTextColor={"grey"}
-              returnKeyType="done"
-              onSubmitEditing={() => Keyboard.dismiss()}
-              autoCorrect={false}
-            />
-          </View>
-          <View style={styles.checkboxContainer}>
-            <CheckBox
-              disabled={false}
-              value={isSelected}
-              onValueChange={(newValue) => setSelection(newValue)}
-              style={styles.checkbox}
-              boxType="square"
-              onCheckColor={isSelected ? "#ff6000" : "grey"}
-              onTintColor={isSelected ? "#ff6000" : "grey"}
-            />
-            <Text style={styles.label}>
-              Geçerli Teslimat Adresi Olarak Kaydet
-            </Text>
-          </View>
-          <LinearGradient
-            colors={["#2fac66", "#009640"]}
-            style={[styles.buttongradient, { marginTop: 100 }]}
-            start={{ x: 0, y: 0.5 }}
-            end={{ x: 1, y: 0.5 }}
-          >
-            <TouchableOpacity onPress={formik.handleSubmit}>
-              {isLoading ? (
-                <ActivityIndicator size="small" color="#fff" />
-              ) : (
-                <Text
-                  style={{ fontSize: 16, color: "#fff", fontWeight: "600" }}
-                >
-                  Güncelle
-                </Text>
-              )}
-            </TouchableOpacity>
-          </LinearGradient>
-        </ScrollView>
+              <TouchableOpacity onPress={formik.handleSubmit}>
+                {isLoading ? (
+                  <ActivityIndicator size="small" color="#fff" />
+                ) : (
+                  <Text
+                    style={{ fontSize: 16, color: "#fff", fontWeight: "600" }}
+                  >
+                    Güncelle
+                  </Text>
+                )}
+              </TouchableOpacity>
+            </LinearGradient>
+          </ScrollView>
+        </KeyboardAvoidingView>
       )}
 
       <Modal
