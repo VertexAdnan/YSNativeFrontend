@@ -1,21 +1,25 @@
 /* eslint-disable react-native/no-inline-styles */
-import React from 'react';
+import React, { useContext } from "react";
 import {
   View,
   StyleSheet,
   Image,
   TextInput,
   TouchableOpacity,
-} from 'react-native';
-import {useNavigation} from '@react-navigation/native';
+} from "react-native";
+import { useNavigation } from "@react-navigation/native";
+import { AuthContext } from "../../context/AuthContext";
 
 const Header = () => {
   const navigation = useNavigation();
+
+  const { userInfo } = useContext(AuthContext);
+
   return (
     <View style={styles.card}>
       <View style={styles.boxone}>
         <Image
-          source={require('../../assets/icons/home/yapisepetilogo.png')}
+          source={require("../../assets/icons/home/yapisepetilogo.png")}
           resizeMode="contain"
           style={{
             width: 120,
@@ -24,7 +28,7 @@ const Header = () => {
         />
         <View style={styles.boxoneright}>
           <Image
-            source={require('../../assets/icons/home/images.png')}
+            source={require("../../assets/icons/home/images.png")}
             resizeMode="contain"
             style={{
               width: 30,
@@ -34,7 +38,7 @@ const Header = () => {
           />
 
           <Image
-            source={require('../../assets/icons/home/notification-bell.png')}
+            source={require("../../assets/icons/home/notification-bell.png")}
             resizeMode="contain"
             style={{
               width: 30,
@@ -43,9 +47,15 @@ const Header = () => {
             }}
           />
 
-          <TouchableOpacity onPress={() => navigation.navigate('Login')}>
+          <TouchableOpacity
+            onPress={() =>
+              !userInfo 
+                ? navigation.navigate("Login")
+                : navigation.navigate("Account")
+            }
+          >
             <Image
-              source={require('../../assets/icons/home/account.png')}
+              source={require("../../assets/icons/home/account.png")}
               resizeMode="contain"
               style={{
                 width: 30,
@@ -57,7 +67,7 @@ const Header = () => {
       </View>
       <View style={styles.boxtwo}>
         <Image
-          source={require('../../assets/icons/home/search.png')}
+          source={require("../../assets/icons/home/search.png")}
           resizeMode="contain"
           style={{
             width: 30,
@@ -68,7 +78,7 @@ const Header = () => {
           style={styles.input}
           placeholder="Ürün,kategori veya mağaza ara"
           autoCapitalize="characters"
-          placeholderTextColor={'grey'}
+          placeholderTextColor={"grey"}
           numberOfLines={1}
         />
       </View>
@@ -79,8 +89,8 @@ const Header = () => {
 const styles = StyleSheet.create({
   card: {
     height: 120,
-    backgroundColor: '#fff',
-    shadowColor: '#000',
+    backgroundColor: "#fff",
+    shadowColor: "#000",
     shadowOffset: {
       width: 0,
       height: 5,
@@ -90,36 +100,35 @@ const styles = StyleSheet.create({
     elevation: 6,
   },
   boxone: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    width: '100%',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    width: "100%",
     paddingLeft: 10,
     paddingRight: 10,
   },
   boxoneright: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
   },
   boxtwo: {
-    backgroundColor: '#fff',
+    backgroundColor: "#fff",
     padding: 0,
     margin: 10,
     borderRadius: 10,
-    flexDirection: 'row',
+    flexDirection: "row",
     borderWidth: 1,
-    borderColor: '#95a99b',
+    borderColor: "#95a99b",
 
-    alignItems: 'center',
+    alignItems: "center",
     marginTop: 10,
-    height:40
+    height: 40,
   },
   input: {
-    width: '85%',
+    width: "85%",
     fontSize: 14,
     height: "100%",
-
   },
 });
 

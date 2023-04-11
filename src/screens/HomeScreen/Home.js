@@ -1,5 +1,5 @@
 /* eslint-disable react-native/no-inline-styles */
-import React, { useState } from "react";
+import React, { useState,useContext } from "react";
 import {
   View,
   StyleSheet,
@@ -17,8 +17,10 @@ import Reklam from "../../component/home/Reklam";
 import Teknolojik from "../../component/home/Teknolojik";
 import CategoryOffer from "../../component/home/CategoryOffer";
 import Footyer from "../../component/home/Footyer";
+import { AuthContext } from "../../context/AuthContext";
 
 const Home = () => {
+  const { userInfo } = useContext(AuthContext);
   const [stickyTop, setStickyTop] = useState(0);
   const handleScroll = (event) => {
     const offsetY = event.nativeEvent.contentOffset.y;

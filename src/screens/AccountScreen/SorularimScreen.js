@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   View,
   StyleSheet,
@@ -24,6 +24,8 @@ const SorularimScreen = () => {
   const [response, setResponse] = useState([]);
   const [message, setMessage] = useState("");
   const [qaid, setQaid] = useState("");
+  const scrollViewRef = useRef(null);
+  const [isComponentReady, setIsComponentReady] = useState(false);
 
   const customer_id = 3356;
 
@@ -45,6 +47,7 @@ const SorularimScreen = () => {
       }
 
       const result = await response.json();
+      console.log(result);
       if (result) {
         setResponse(result);
       } else {
@@ -124,6 +127,17 @@ const SorularimScreen = () => {
   useEffect(() => {
     getAsk();
   }, [control, filter]);
+
+  useEffect(() => {
+    if (isComponentReady) {
+      scrollViewRef.current.scrollToEnd();
+    }
+  }, [isComponentReady]);
+
+  const handleOnLayout = () => {
+    setIsComponentReady(true);
+  };
+
 
   return (
     <SafeAreaView style={styles.container}>
@@ -476,11 +490,11 @@ const SorularimScreen = () => {
                   <Text style={{ color: "#FFD700" }}>aydınlatma metni</Text>
                 </Text>
                 {speakdetail.qaMessages ? (
-                  <ScrollView style={styles.modalbody}>
+                  <ScrollView style={styles.modalbody} ref={scrollViewRef} onLayout={handleOnLayout}>
                     {speakdetail.qaMessages.map((item, index) => (
-                      <>
-                        {item.isanswer === "0" ? (
-                          <View key={index} style={styles.rightmsj}>
+                      <View key={index}>
+                        {item.isanswer === false ? (
+                          <View  style={styles.rightmsj}>
                             <View style={styles.rightmsjcard}>
                               <Text style={{ fontSize: 16, marginBottom: 10 }}>
                                 {item.message}
@@ -506,7 +520,7 @@ const SorularimScreen = () => {
                             </View>
                           </View>
                         ) : (
-                          <View key={index} style={styles.leftmsj}>
+                          <View style={styles.leftmsj}>
                             <View style={styles.rightmsjcard}>
                               <Text style={{ fontSize: 16, marginBottom: 10 }}>
                                 {item.message}
@@ -532,7 +546,7 @@ const SorularimScreen = () => {
                             </View>
                           </View>
                         )}
-                      </>
+                      </View>
                     ))}
                   </ScrollView>
                 ) : (

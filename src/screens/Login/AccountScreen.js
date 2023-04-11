@@ -11,13 +11,17 @@ import {
   ActivityIndicator,
 } from "react-native";
 import { AuthContext } from "../../context/AuthContext";
+import { useNavigation } from "@react-navigation/native";
 
-const AccountScreen = ({ navigation }) => {
+const AccountScreen = () => {
   const { userInfo, logout, isLoading } = useContext(AuthContext);
+  const navigation = useNavigation();
 
   const cikisyap = () => {
-    logout();
-    navigation.navigate("Home");
+    console.log("logout")
+    navigation.navigate("Ana Sayfa");
+     logout();
+   
   };
 
   return (

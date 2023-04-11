@@ -80,8 +80,6 @@ const LoginScreen = ({ navigation }) => {
   const [countdown, setCountdown] = useState(60);
   const [secondcountdown, setSecondCountdown] = useState(120);
 
-  console.log(userInfo);
-
   useEffect(() => {
     if (timsestart) {
       const timer = setInterval(() => {
@@ -96,6 +94,7 @@ const LoginScreen = ({ navigation }) => {
       return () => clearInterval(timer);
     }
   }, [timsestart]);
+  console.log(userInfo);
 
   const register = async (
     firstname,
@@ -164,6 +163,7 @@ const LoginScreen = ({ navigation }) => {
   }, [smscontrol]);
 
   const sendsmsonay = async () => {
+    console.log(smskod);
     if (smskod === "") {
       Alert.alert("Yapı Sepeti", "SMS Kodunuzu yazınız.!");
     } else {
@@ -207,6 +207,7 @@ const LoginScreen = ({ navigation }) => {
         if (result.error === false) {
           setSmsgonderloading(false);
           setSmscontrol(false);
+          setSmsmodal(false);
           navigation.navigate("Home", {
             screen: "Account",
           });
@@ -288,7 +289,7 @@ const LoginScreen = ({ navigation }) => {
       if (result.error === false) {
         Alert.alert("Yapı Sepeti", "SMS süresi doldu!");
       } else {
-        Alert.alert("Yapı Sepeti", "Bir hata oluştu!");
+        Alert.alert("Yapı Sepeti", "Bir hata oluştu.!");
       }
     } catch (error) {
       console.log("expiressms  " + error);
@@ -428,13 +429,8 @@ const LoginScreen = ({ navigation }) => {
               </TouchableOpacity>
             </View>
             <TouchableOpacity
-              // onPress={formik.handleSubmit}
+              onPress={formik.handleSubmit}
               style={styles.login}
-              onPress={() =>
-                navigation.navigate("Home", {
-                  screen: "Account",
-                })
-              }
             >
               {isLoading ? (
                 <ActivityIndicator size="small" color="#fff" />

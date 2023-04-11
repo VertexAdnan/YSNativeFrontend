@@ -4,7 +4,7 @@ import React, { createContext, useEffect, useState } from "react";
 export const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
-  const [userInfo, setUserInfo] = useState([]);
+  const [userInfo, setUserInfo] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [splashLoading, setSplashLoading] = useState(false);
   const [smscontrol, setSmscontrol] = useState(false);
@@ -51,7 +51,7 @@ export const AuthProvider = ({ children }) => {
 
   const logout = async () => {
     setIsLoading(true);
-    console.log("logout çalıştı");
+    console.log(userInfo);
     try {
       const response = await fetch(`http://193.31.116.20/logout`, {
         method: "POST",
@@ -73,9 +73,13 @@ export const AuthProvider = ({ children }) => {
       console.log(result);
 
       if (result.error === false) {
-        setUserInfo([]);
+        setUserInfo(null);
         await AsyncStorage.removeItem("userbilgi");
         setIsLoading(false);
+      }else {
+        setIsLoading(false);
+        setUserInfo(null);
+        await AsyncStorage.removeItem("userbilgi");
       }
     } catch (error) {
       console.log("logout  " + error);
@@ -105,7 +109,7 @@ export const AuthProvider = ({ children }) => {
     isLoggedIn();
 
     return () => {
-      setUserInfo([]);
+      setUserInfo(null);
     };
   }, []);
 
