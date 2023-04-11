@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import {
   View,
   StyleSheet,
@@ -14,6 +14,92 @@ import {
 import LinearGradient from "react-native-linear-gradient";
 
 const KuponlarimScreen = () => {
+  const [filterkupon, setFilterkupon] = useState(1);
+  const [allcoupons, setAllCopuns] = useState([]);
+  const [filtercoupons, setFiltercoupons] = useState([]);
+  const [kuponname, setKuponName] = useState("");
+  const [saticikupon, setSaticiKupon] = useState([]);
+  const [yapikupon, setYapiKupon] = useState([]);
+
+  const customer_id = 3356;
+
+  useEffect(() => {
+    getcoupon();
+  }, []);
+
+  const getcoupon = async () => {
+    try {
+      const response = await fetch(
+        `http://193.31.116.20/coupon/customer/${customer_id}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
+      if (result) {
+        setAllCopuns(result);
+      } else {
+        setAllCopuns([]);
+      }
+    } catch (error) {
+      console.log("getcoupon " + error);
+    }
+  };
+
+  useEffect(() => {
+    if (allcoupons.coupons || allcoupons.userCoupons) {
+      filtermethod(1);
+    }
+  }, [allcoupons]);
+
+  const filtermethod = (id) => {
+    setFilterkupon(id);
+
+    switch (id) {
+      case 1:
+        setFiltercoupons(
+          allcoupons.coupons.filter((kupon) => kupon.seller_id === "1")
+        );
+        setKuponName("Satıcı Kuponları");
+        break;
+      case 3:
+        setFiltercoupons(
+          allcoupons.coupons.filter((kupon) => kupon.seller_id === "0")
+        );
+        setKuponName("Yapı Sepeti Kuponları");
+        break;
+      case 2:
+        setFiltercoupons(allcoupons.userCoupons);
+        setKuponName("Harca Kazan Kuponlarım");
+        break;
+      case 0:
+        setFiltercoupons(allcoupons);
+        setKuponName("");
+        setSaticiKupon(
+          allcoupons.coupons.filter((kupon) => kupon.seller_id === "1")
+        );
+        setYapiKupon(
+          allcoupons.coupons.filter((kupon) => kupon.seller_id === "0")
+        );
+        break;
+
+      default:
+        setFiltercoupons([]);
+        break;
+    }
+  };
+
+  console.log(filterkupon);
+
   return (
     <SafeAreaView style={styles.container}>
       <LinearGradient
@@ -33,17 +119,37 @@ const KuponlarimScreen = () => {
           horizontal
           showsHorizontalScrollIndicator={false}
         >
-          <TouchableOpacity style={styles.hızlıfiltre}>
-            <Text>Satıcı Kuponları</Text>
+          <TouchableOpacity
+            style={styles.hızlıfiltre}
+            onPress={() => filtermethod(1)}
+          >
+            <Text style={{ color: filterkupon === 1 ? "#ff6000" : "#252525" }}>
+              Satıcı Kuponları
+            </Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.hızlıfiltre}>
-            <Text>Harca Kazan</Text>
+          <TouchableOpacity
+            onPress={() => filtermethod(2)}
+            style={styles.hızlıfiltre}
+          >
+            <Text style={{ color: filterkupon === 2 ? "#ff6000" : "#252525" }}>
+              Harca Kazan
+            </Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.hızlıfiltre}>
-            <Text>Yapı Sepeti</Text>
+          <TouchableOpacity
+            onPress={() => filtermethod(3)}
+            style={styles.hızlıfiltre}
+          >
+            <Text style={{ color: filterkupon === 3 ? "#ff6000" : "#252525" }}>
+              Yapı Sepeti
+            </Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.hızlıfiltre}>
-            <Text>Tümü</Text>
+          <TouchableOpacity
+            onPress={() => filtermethod(0)}
+            style={styles.hızlıfiltre}
+          >
+            <Text style={{ color: filterkupon === 0 ? "#ff6000" : "#252525" }}>
+              Tümü
+            </Text>
           </TouchableOpacity>
         </ScrollView>
       </View>
@@ -79,196 +185,312 @@ const KuponlarimScreen = () => {
       </View>
       <ScrollView style={styles.body}>
         <View style={styles.cardcontainer}>
-          <Text style={styles.kupontextheader}>Harca Kazan Kuponlarım</Text>
-          <View style={styles.card}>
-            <View style={styles.cardleft}>
-              <Text style={styles.textone}>Tüm Kategoriler</Text>
-              <Text style={styles.textone}>
-                100TL Üzeri Harcamalarınızda Geçerli
-              </Text>
-              <Text style={styles.textwo}>
-                Geçerlilik Tarihi : 09.02.2023 - 09.02.2023
-              </Text>
+          {filtercoupons && (filterkupon === 1 || filterkupon === 3) && (
+            <>
+              <Text style={styles.kupontextheader}>{kuponname}</Text>
+              {filtercoupons.map((item, index) => (
+                <View key={index} style={styles.card}>
+                  <View style={styles.cardleft}>
+                    <Text style={styles.textone}>Tüm Kategoriler</Text>
+                    <Text style={styles.textone}>
+                      {item.cart_total}TL Üzeri Harcamalarınızda Geçerli
+                    </Text>
+                    <Text style={styles.textwo}>
+                      Geçerlilik Tarihi : {item.date_start.slice(0, 10)} -
+                      {item.date_end.slice(0, 10)}
+                    </Text>
 
-              <View
-                style={{
-                  flexDirection: "row",
-                  marginTop: 5,
-                  alignItems: "center",
-                }}
-              >
-                <Text>son</Text>
-                <Image
-                  source={require("../../assets/icons/account/soniki.png")}
-                  resizeMode="contain"
-                  style={{
-                    width: 25,
-                    height: 25,
-                  }}
-                />
-                <Text>gün</Text>
-              </View>
-            </View>
-            <View style={[styles.cardRight, { backgroundColor: "#ff6000" }]}>
-              <View
-                style={{
-                  borderStyle: "dashed",
-                  borderWidth: 1,
-                  borderColor: "green",
-                  position: "absolute",
-                  transform: [{ rotate: "-90deg" }, { translateX: 0 }],
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        marginTop: 5,
+                        alignItems: "center",
+                      }}
+                    >
+                      <Text>son</Text>
+                      <Image
+                        source={require("../../assets/icons/account/soniki.png")}
+                        resizeMode="contain"
+                        style={{
+                          width: 25,
+                          height: 25,
+                        }}
+                      />
+                      <Text>gün</Text>
+                    </View>
+                  </View>
+                  <View
+                    style={[styles.cardRight, { backgroundColor: "#ff6000" }]}
+                  >
+                    <Text
+                      style={{
+                        fontSize: 18,
+                        fontWeight: "900",
+                        color: "#fff",
+                        marginLeft: 15,
+                      }}
+                    >
+                      {item.value} TL
+                    </Text>
+                    <Text
+                      style={{
+                        fontSize: 14,
+                        fontWeight: "700",
+                        color: "#fff",
+                        marginLeft: 5,
+                      }}
+                    >
+                      HK-{item.date_start.slice(0, 10).replaceAll("-", "")}
+                    </Text>
+                    <View style={styles.daire} />
+                  </View>
+                </View>
+              ))}
+            </>
+          )}
 
-                  width: 190,
-                  right: 50,
-                }}
-              />
-              <Text style={{ fontSize: 18, fontWeight: "900", color: "#fff" }}>
-                15,00 TL
-              </Text>
-              <Text style={{ fontSize: 14, fontWeight: "700", color: "#fff" }}>
-                HK-202300150
-              </Text>
-              <View style={styles.daire} />
-            </View>
-          </View>
+          {filtercoupons && filterkupon === 2 && (
+            <>
+              <Text style={styles.kupontextheader}>{kuponname}</Text>
+              {filtercoupons.map((item, index) => (
+                <View key={index} style={styles.card}>
+                  <View style={styles.cardleft}>
+                    <Text style={styles.textone}>Tüm Kategoriler</Text>
+                    <Text style={styles.textone}>
+                      {item.value}TL Üzeri Harcamalarınızda Geçerli
+                    </Text>
+                    <Text style={styles.textwo}>
+                      Geçerlilik Tarihi : {item.date_added.slice(0, 10)}
+                    </Text>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        marginTop: 5,
+                        alignItems: "center",
+                      }}
+                    >
+                      <Text>son</Text>
+                      <Image
+                        source={require("../../assets/icons/account/soniki.png")}
+                        resizeMode="contain"
+                        style={{
+                          width: 25,
+                          height: 25,
+                        }}
+                      />
+                      <Text>gün</Text>
+                    </View>
+                  </View>
+                  <View
+                    style={[styles.cardRight, { backgroundColor: "#ff6000" }]}
+                  >
+                    <Text
+                      style={{
+                        fontSize: 18,
+                        fontWeight: "900",
+                        color: "#fff",
+                        marginLeft: 15,
+                      }}
+                    >
+                      {item.value} TL
+                    </Text>
+                    <Text
+                      style={{
+                        fontSize: 14,
+                        fontWeight: "700",
+                        color: "#fff",
+                        marginLeft: 5,
+                      }}
+                    >
+                      HK-{item.date_added.slice(0, 10).replaceAll("-", "")}
+                    </Text>
+                    <View style={styles.daire} />
+                  </View>
+                </View>
+              ))}
+            </>
+          )}
+
+          {filtercoupons && filterkupon === 0 && (
+            <>
+              <Text style={styles.kupontextheader}>Harca Kazan Kuponlarım</Text>
+              {filtercoupons.userCoupons.map((item, index) => (
+                <View key={index} style={styles.card}>
+                  <View style={styles.cardleft}>
+                    <Text style={styles.textone}>Tüm Kategoriler</Text>
+                    <Text style={styles.textone}>
+                      {item.value}TL Üzeri Harcamalarınızda Geçerli
+                    </Text>
+                    <Text style={styles.textwo}>
+                      Geçerlilik Tarihi : {item.date_added.slice(0, 10)}
+                    </Text>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        marginTop: 5,
+                        alignItems: "center",
+                      }}
+                    >
+                      <Text>son</Text>
+                      <Image
+                        source={require("../../assets/icons/account/soniki.png")}
+                        resizeMode="contain"
+                        style={{
+                          width: 25,
+                          height: 25,
+                        }}
+                      />
+                      <Text>gün</Text>
+                    </View>
+                  </View>
+                  <View
+                    style={[styles.cardRight, { backgroundColor: "#ff6000" }]}
+                  >
+                    <Text
+                      style={{
+                        fontSize: 18,
+                        fontWeight: "900",
+                        color: "#fff",
+                        marginLeft: 25,
+                      }}
+                    >
+                      {item.value} TL
+                    </Text>
+                    <Text
+                      style={{
+                        fontSize: 14,
+                        fontWeight: "700",
+                        color: "#fff",
+                        marginLeft: 5,
+                      }}
+                    >
+                      HK-{item.date_added.slice(0, 10).replaceAll("-", "")}
+                    </Text>
+                    <View style={styles.daire} />
+                  </View>
+                </View>
+              ))}
+              <Text style={styles.kupontextheader}>Yapı Sepeti Kuponları</Text>
+              {yapikupon.map((item, index) => (
+                <View key={index} style={styles.card}>
+                  <View style={styles.cardleft}>
+                    <Text style={styles.textone}>Tüm Kategoriler</Text>
+                    <Text style={styles.textone}>
+                      {item.cart_total}TL Üzeri Harcamalarınızda Geçerli
+                    </Text>
+                    <Text style={styles.textwo}>
+                      Geçerlilik Tarihi : {item.date_start.slice(0, 10)} -
+                      {item.date_end.slice(0, 10)}
+                    </Text>
+
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        marginTop: 5,
+                        alignItems: "center",
+                      }}
+                    >
+                      <Text>son</Text>
+                      <Image
+                        source={require("../../assets/icons/account/soniki.png")}
+                        resizeMode="contain"
+                        style={{
+                          width: 25,
+                          height: 25,
+                        }}
+                      />
+                      <Text>gün</Text>
+                    </View>
+                  </View>
+                  <View
+                    style={[styles.cardRight, { backgroundColor: "#ff6000" }]}
+                  >
+                    <Text
+                      style={{
+                        fontSize: 18,
+                        fontWeight: "900",
+                        color: "#fff",
+                        marginLeft: 15,
+                      }}
+                    >
+                      {item.value} TL
+                    </Text>
+                    <Text
+                      style={{
+                        fontSize: 14,
+                        fontWeight: "700",
+                        color: "#fff",
+                        marginLeft: 5,
+                      }}
+                    >
+                      HK-{item.date_start.slice(0, 10).replaceAll("-", "")}
+                    </Text>
+                    <View style={styles.daire} />
+                  </View>
+                </View>
+              ))}
+              <Text style={styles.kupontextheader}>Satıcı Kuponları</Text>
+              {saticikupon.map((item, index) => (
+                <View key={index} style={styles.card}>
+                  <View style={styles.cardleft}>
+                    <Text style={styles.textone}>Tüm Kategoriler</Text>
+                    <Text style={styles.textone}>
+                      {item.cart_total}TL Üzeri Harcamalarınızda Geçerli
+                    </Text>
+                    <Text style={styles.textwo}>
+                      Geçerlilik Tarihi : {item.date_start.slice(0, 10)} -
+                      {item.date_end.slice(0, 10)}
+                    </Text>
+
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        marginTop: 5,
+                        alignItems: "center",
+                      }}
+                    >
+                      <Text>son</Text>
+                      <Image
+                        source={require("../../assets/icons/account/soniki.png")}
+                        resizeMode="contain"
+                        style={{
+                          width: 25,
+                          height: 25,
+                        }}
+                      />
+                      <Text>gün</Text>
+                    </View>
+                  </View>
+                  <View
+                    style={[styles.cardRight, { backgroundColor: "#ff6000" }]}
+                  >
+                    <Text
+                      style={{
+                        fontSize: 18,
+                        fontWeight: "900",
+                        color: "#fff",
+                        marginLeft: 15,
+                      }}
+                    >
+                      {item.value} TL
+                    </Text>
+                    <Text
+                      style={{
+                        fontSize: 14,
+                        fontWeight: "700",
+                        color: "#fff",
+                        marginLeft: 5,
+                      }}
+                    >
+                      HK-{item.date_start.slice(0, 10).replaceAll("-", "")}
+                    </Text>
+                    <View style={styles.daire} />
+                  </View>
+                </View>
+              ))}
+            </>
+          )}
         </View>
-        {/* <View style={styles.cizgi} />
-        <View style={styles.cardcontainer}>
-          <Text style={styles.kupontextheader}>Yapı Sepeti Kuponları</Text>
-          <View style={styles.card}>
-            <View style={styles.cardleft}>
-              <Text style={styles.textone}>Tüm Kategoriler</Text>
-              <Text style={styles.textone}>
-                100TL Üzeri Harcamalarınızda Geçerli
-              </Text>
-              <Text style={styles.textwo}>
-                Geçerlilik Tarihi : 09.02.2023 - 09.02.2023
-              </Text>
-              <View
-                style={{
-                  flexDirection: "row",
-                  marginTop: 5,
-                  alignItems: "center",
-                }}
-              >
-                <Text>son</Text>
-                <Image
-                  source={require("../../assets/icons/account/soniki.png")}
-                  resizeMode="contain"
-                  style={{
-                    width: 25,
-                    height: 25,
-                  }}
-                />
-                <Text>gün</Text>
-              </View>
-            </View>
-            <View style={[styles.cardRight, { backgroundColor: "#ff6000" }]}>
-              <View
-                style={{
-                  borderStyle: "dashed",
-                  borderWidth: 1,
-                  borderColor: "green",
-                  position: "absolute",
-                  transform: [{ rotate: "-90deg" }, { translateX: 0 }],
-
-                  width: 190,
-                  right: 50,
-                }}
-              />
-              <Text style={{ fontSize: 18, fontWeight: "900", color: "#fff" }}>
-                15,00 TL
-              </Text>
-              <Text style={{ fontSize: 14, fontWeight: "700", color: "#fff" }}>
-                HK-202300150
-              </Text>
-              <View style={styles.daire} />
-            </View>
-          </View>
-        </View>
-        <View style={styles.cizgi} />
-        <View style={styles.cardcontainer}>
-          <Text style={styles.kupontextheader}>Satıcı Kuponları</Text>
-          <View style={styles.card}>
-            <View style={styles.cardleft}>
-              <Text style={styles.textone}>Tüm Kategoriler</Text>
-              <Text style={styles.textone}>
-                100TL Üzeri Harcamalarınızda Geçerli
-              </Text>
-              <Text style={styles.textwo}>
-                Geçerlilik Tarihi : 09.02.2023 - 09.02.2023
-              </Text>
-              <View
-                style={{
-                  flexDirection: "row",
-                  marginTop: 5,
-                  alignItems: "center",
-                }}
-              >
-                <Text>son</Text>
-                <Image
-                  source={require("../../assets/icons/account/soniki.png")}
-                  resizeMode="contain"
-                  style={{
-                    width: 35,
-                    height: 35,
-                  }}
-                />
-                <Text>gün</Text>
-              </View>
-              <Text style={styles.alttext}>
-                {" "}
-                <Text style={{ color: "#ff6000", fontWeight: "bold" }}>
-                  Alanşanslı
-                </Text>{" "}
-                satıcısının bazı kategorilerinde geçerlidir.
-              </Text>
-            </View>
-            <View style={[styles.cardRight, { backgroundColor: "#fda13d" }]}>
-              <View
-                style={{
-                  borderStyle: "dashed",
-                  borderWidth: 1,
-                  borderColor: "green",
-                  position: "absolute",
-                  transform: [{ rotate: "-90deg" }, { translateX: 0 }],
-
-                  width: 190,
-                  right: 50,
-                }}
-              />
-              <Text style={{ fontSize: 18, fontWeight: "900", color: "#fff" }}>
-                15,00 TL
-              </Text>
-              <View
-                style={{
-                  borderWidth: 1,
-                  borderColor: "#fff",
-                  padding: 5,
-                  borderRadius: 10,
-                  width: 100,
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <Text
-                  style={{
-                    fontSize: 14,
-                    fontWeight: "700",
-                    color: "#fff",
-                    textAlign: "center",
-                  }}
-                >
-                  Satıcının Ürünleri
-                </Text>
-              </View>
-              <Text style={{ fontSize: 14, fontWeight: "700", color: "#fff" }}>
-                HK-202300150
-              </Text>
-              <View style={styles.daire} />
-            </View>
-          </View>
-        </View> */}
       </ScrollView>
     </SafeAreaView>
   );
@@ -320,13 +542,14 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     color: "#252525",
     marginBottom: 20,
+    marginTop: 10,
   },
   cardcontainer: {
     padding: 15,
   },
   card: {
     width: "100%",
-    height: 190,
+    height: 150,
     shadowColor: "#000",
     shadowOffset: {
       width: 0,
@@ -337,9 +560,10 @@ const styles = StyleSheet.create({
 
     elevation: 10,
     backgroundColor: "#fff",
-    marginBottom: 20,
+
     borderRadius: 10,
     flexDirection: "row",
+    marginBottom: 10,
   },
   cizgi: {
     width: "100%",
@@ -349,8 +573,9 @@ const styles = StyleSheet.create({
   cardleft: {
     width: "60%",
     height: "100%",
-    borderTopRightRadius: -10,
     padding: 10,
+    borderRadius: 10,
+    backgroundColor: "#fff",
   },
   cardRight: {
     width: "40%",
@@ -359,13 +584,13 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 10,
     borderBottomRightRadius: 10,
     position: "relative",
-    alignItems: "center",
+    alignItems: "flex-start",
     justifyContent: "center",
   },
   daire: {
     position: "absolute",
-    top: 55,
-    right: -65,
+    top: "25%",
+    right: -55,
     width: 80,
     height: 80,
     borderRadius: 120,

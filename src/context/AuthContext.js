@@ -36,9 +36,8 @@ export const AuthProvider = ({ children }) => {
       if (result.error === false) {
         setUserInfo(result);
         setIsLoading(false);
-        // AsyncStorage.setItem("userbilgi", JSON.stringify(result));
+        AsyncStorage.setItem("userbilgi", JSON.stringify(result));
         setSmscontrol(true);
-      
       } else {
         setIsLoading(false);
         setSmscontrol(false);
@@ -51,21 +50,46 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = async () => {
-    await AsyncStorage.removeItem("userbilgi");
-    setUserInfo([]);
-    // REQUEST:{
-    //   "customer_id":3357,
-    //   "token":"Kt5uyGHdCUre9dcP8a3lzAB9w6RNKBGV"
-    //   }/logout
+    setIsLoading(true);
+    console.log("logout çalıştı");
+    try {
+      const response = await fetch(`http://193.31.116.20/logout`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          customer_id: userInfo.customer_id,
+          token: userInfo.token,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
+      console.log(result);
+
+      if (result.error === false) {
+        setUserInfo([]);
+        await AsyncStorage.removeItem("userbilgi");
+        setIsLoading(false);
+      }
+    } catch (error) {
+      console.log("logout  " + error);
+      setIsLoading(false);
+    }
   };
 
   const isLoggedIn = async () => {
     try {
       setSplashLoading(true);
 
-      // let userInfo = await AsyncStorage.getItem("userbilgi");
-      // userInfo = JSON.parse(userInfo);
-      let userInfo =[]
+      let userInfo = await AsyncStorage.getItem("userbilgi");
+      userInfo = JSON.parse(userInfo);
+      // let userInfo = [];
       if (userInfo) {
         setUserInfo(userInfo);
       }

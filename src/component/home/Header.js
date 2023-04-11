@@ -104,27 +104,22 @@ const styles = StyleSheet.create({
   },
   boxtwo: {
     backgroundColor: '#fff',
-    padding: 5,
+    padding: 0,
     margin: 10,
     borderRadius: 10,
     flexDirection: 'row',
     borderWidth: 1,
     borderColor: '#95a99b',
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 1,
-    },
-    shadowOpacity: 0.22,
-    shadowRadius: 2.22,
-    elevation: 3,
+
     alignItems: 'center',
     marginTop: 10,
+    height:40
   },
   input: {
     width: '85%',
-    fontSize: 16,
-    height: '100%',
+    fontSize: 14,
+    height: "100%",
+
   },
 });
 

@@ -76,17 +76,20 @@ const LoginScreen = ({ navigation }) => {
   const { login, userInfo, smscontrol, setSmscontrol, logout, isLoading } =
     useContext(AuthContext);
   const [foronay, setForonay] = useState("");
-
   const [timsestart, setTimestart] = useState(false);
-
   const [countdown, setCountdown] = useState(60);
-  console.log(countdown);
+  const [secondcountdown, setSecondCountdown] = useState(120);
+
+  console.log(userInfo);
 
   useEffect(() => {
     if (timsestart) {
       const timer = setInterval(() => {
         setCountdown((prevCountdown) =>
           prevCountdown > 0 ? prevCountdown - 1 : 0
+        );
+        setSecondCountdown((secondprevCountdown) =>
+          secondprevCountdown > 0 ? secondprevCountdown - 1 : 0
         );
       }, 1000);
 
@@ -224,7 +227,7 @@ const LoginScreen = ({ navigation }) => {
   const sendsmstekrargonder = async () => {
     console.log("tekrar sms gönder çalıştı");
     setTekrarloading(true);
-    setSmskod("")
+    setSmskod("");
     try {
       const response = await fetch(
         `http://193.31.116.20/customer/sendverifysms`,
@@ -250,6 +253,8 @@ const LoginScreen = ({ navigation }) => {
       if (result.error === false) {
         setTekrarloading(false);
         setSmscontrol(true);
+        setSecondCountdown(120);
+        setCountdown(60);
       }
     } catch (error) {
       console.log("sendverifysms  " + error);
@@ -260,7 +265,47 @@ const LoginScreen = ({ navigation }) => {
 
   const expiresms = async () => {
     console.log("zaman sonra silinecek herşey");
+    try {
+      const response = await fetch(`http://193.31.116.20/customer/expiresms`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          customer_id: userInfo.customer_id,
+          token: userInfo.token,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
+      console.log(result);
+
+      if (result.error === false) {
+        Alert.alert("Yapı Sepeti", "SMS süresi doldu!");
+      } else {
+        Alert.alert("Yapı Sepeti", "Bir hata oluştu!");
+      }
+    } catch (error) {
+      console.log("expiressms  " + error);
+      Alert.alert("Yapı Sepeti", "Bir hata oluştu!");
+    }
   };
+
+  useEffect(() => {
+    if (secondcountdown === 0) {
+      expiresms();
+      setSecondCountdown(120);
+      setTimestart(false);
+      setSmscontrol(false);
+      setSmsmodal(false);
+      logout();
+    }
+  }, [secondcountdown]);
 
   const formik = useFormik({
     initialValues: initialValues(),
@@ -316,523 +361,504 @@ const LoginScreen = ({ navigation }) => {
           />
         </View>
       </View>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
-        <ScrollView style={{ flex: 1 }}>
-          <View style={styles.buttonContainer}>
-            <TouchableOpacity
-              style={!control ? styles.buttonone : styles.buttonsecond}
-              onPress={() => setControl(!control)}
+
+      <ScrollView style={{ flex: 1 }}>
+        <View style={styles.buttonContainer}>
+          <TouchableOpacity
+            style={!control ? styles.buttonone : styles.buttonsecond}
+            onPress={() => setControl(!control)}
+          >
+            <Text style={styles.buttontextone}>Giriş</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={control ? styles.buttonone : styles.buttonsecond}
+            onPress={() => setControl(!control)}
+          >
+            <Text style={styles.buttontextone}>Üye Ol</Text>
+          </TouchableOpacity>
+        </View>
+        {/* login */}
+        {!control && (
+          <View>
+            <Text
+              style={{
+                fontSize: 16,
+                color: "#5b5b5b",
+                marginTop: 30,
+                marginBottom: 10,
+                alignSelf: "center",
+                fontWeight: "bold",
+              }}
             >
-              <Text style={styles.buttontextone}>Giriş</Text>
-            </TouchableOpacity>
+              Müşteri Paneli Giriş
+            </Text>
+            <View style={styles.inputGroup}>
+              <Text style={styles.inputext}>Kullanıcı Adı</Text>
+              <Text style={styles.textError}>{formik.errors.kullaniciadi}</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="email veya telefon ile giriş yap"
+                autoCapitalize="none"
+                placeholderTextColor={"grey"}
+                numberOfLines={1}
+                onChangeText={(text) =>
+                  formik.setFieldValue("kullaniciadi", text)
+                }
+                value={formik.values.kullaniciadi}
+                returnKeyType="done"
+                onSubmitEditing={() => Keyboard.dismiss()}
+                autoCorrect={false}
+              />
+              <Text style={styles.inputext}>Şifre</Text>
+              <Text style={styles.textError}>{formik.errors.password}</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="Şifrenizi Yazınız"
+                autoCapitalize="none"
+                placeholderTextColor={"grey"}
+                numberOfLines={1}
+                onChangeText={(text) => formik.setFieldValue("password", text)}
+                value={formik.values.password}
+                returnKeyType="done"
+                onSubmitEditing={() => Keyboard.dismiss()}
+                autoCorrect={false}
+              />
+              <TouchableOpacity onPress={logout}>
+                <Text style={styles.forgotpassword}>Şifremi Unuttum</Text>
+              </TouchableOpacity>
+            </View>
             <TouchableOpacity
-              style={control ? styles.buttonone : styles.buttonsecond}
-              onPress={() => setControl(!control)}
+              // onPress={formik.handleSubmit}
+              style={styles.login}
+              onPress={() =>
+                navigation.navigate("Home", {
+                  screen: "Account",
+                })
+              }
             >
-              <Text style={styles.buttontextone}>Üye Ol</Text>
+              {isLoading ? (
+                <ActivityIndicator size="small" color="#fff" />
+              ) : (
+                <Text style={styles.buttontext}>Giriş</Text>
+              )}
             </TouchableOpacity>
-          </View>
-          {/* login */}
-          {!control && (
-            <View>
-              <Text
+            <View style={styles.sosyalGroup}>
+              <TouchableOpacity style={styles.sosyallogin}>
+                <Image
+                  source={require("../../assets/icons/sosyal/google.png")}
+                  resizeMode="contain"
+                  style={{
+                    width: 25,
+                    height: 25,
+                    marginRight: 5,
+                  }}
+                />
+                <Text style={styles.sosyaltext}>Google ile giriş yap</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.sosyallogin}>
+                <Image
+                  source={require("../../assets/icons/sosyal/apple.png")}
+                  resizeMode="contain"
+                  style={{
+                    width: 25,
+                    height: 25,
+                    marginRight: 5,
+                  }}
+                />
+                <Text style={styles.sosyaltext}>Apple ile giriş yap</Text>
+              </TouchableOpacity>
+            </View>
+            <View style={styles.infoGroup}>
+              <Text style={styles.infotext}>Yapı Sepeti Uygulaması ile;</Text>
+            </View>
+            <View style={styles.infogroup2}>
+              <View
                 style={{
-                  fontSize: 16,
-                  color: "#5b5b5b",
-                  marginTop: 30,
-                  marginBottom: 10,
-                  alignSelf: "center",
-                  fontWeight: "bold",
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "flex-start",
+                  marginBottom: 5,
                 }}
               >
-                Müşteri Paneli Giriş
-              </Text>
-              <View style={styles.inputGroup}>
-                <Text style={styles.inputext}>Kullanıcı Adı</Text>
-                <Text style={styles.textError}>
-                  {formik.errors.kullaniciadi}
-                </Text>
-                <TextInput
-                  style={styles.input}
-                  placeholder="email veya telefon ile giriş yap"
-                  autoCapitalize="none"
-                  placeholderTextColor={"grey"}
-                  numberOfLines={1}
-                  onChangeText={(text) =>
-                    formik.setFieldValue("kullaniciadi", text)
-                  }
-                  value={formik.values.kullaniciadi}
-                  returnKeyType="done"
-                  onSubmitEditing={() => Keyboard.dismiss()}
-                  autoCorrect={false}
+                <Image
+                  source={require("../../assets/icons/nokta.webp")}
+                  resizeMode="contain"
+                  style={styles.nokta}
                 />
-                <Text style={styles.inputext}>Şifre</Text>
-                <Text style={styles.textError}>{formik.errors.password}</Text>
-                <TextInput
-                  style={styles.input}
-                  placeholder="Şifrenizi Yazınız"
-                  autoCapitalize="none"
-                  placeholderTextColor={"grey"}
-                  numberOfLines={1}
-                  onChangeText={(text) =>
-                    formik.setFieldValue("password", text)
-                  }
-                  value={formik.values.password}
-                  returnKeyType="done"
-                  onSubmitEditing={() => Keyboard.dismiss()}
-                  autoCorrect={false}
-                />
-                <TouchableOpacity onPress={logout}>
-                  <Text style={styles.forgotpassword}>Şifremi Unuttum</Text>
-                </TouchableOpacity>
-              </View>
-              <TouchableOpacity
-                onPress={formik.handleSubmit}
-                style={styles.login}
-                // onPress={() =>
-                //   navigation.navigate("Home", {
-                //     screen: "Account",
-                //   })
-                // }
-              >
-                {isLoading ? (
-                  <ActivityIndicator size="small" color="#fff" />
-                ) : (
-                  <Text style={styles.buttontext}>Giriş</Text>
-                )}
-              </TouchableOpacity>
-              <View style={styles.sosyalGroup}>
-                <TouchableOpacity style={styles.sosyallogin}>
-                  <Image
-                    source={require("../../assets/icons/sosyal/google.png")}
-                    resizeMode="contain"
-                    style={{
-                      width: 25,
-                      height: 25,
-                      marginRight: 5,
-                    }}
-                  />
-                  <Text style={styles.sosyaltext}>Google ile giriş yap</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.sosyallogin}>
-                  <Image
-                    source={require("../../assets/icons/sosyal/apple.png")}
-                    resizeMode="contain"
-                    style={{
-                      width: 25,
-                      height: 25,
-                      marginRight: 5,
-                    }}
-                  />
-                  <Text style={styles.sosyaltext}>Apple ile giriş yap</Text>
-                </TouchableOpacity>
-              </View>
-              <View style={styles.infoGroup}>
-                <Text style={styles.infotext}>Yapı Sepeti Uygulaması ile;</Text>
-              </View>
-              <View style={styles.infogroup2}>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "flex-start",
-                    marginBottom: 5,
-                  }}
-                >
-                  <Image
-                    source={require("../../assets/icons/nokta.webp")}
-                    resizeMode="contain"
-                    style={styles.nokta}
-                  />
-                  <Text style={styles.aciklama}>Hızlı Alışveriş</Text>
-                </View>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "flex-start",
-                    marginBottom: 5,
-                  }}
-                >
-                  <Image
-                    source={require("../../assets/icons/nokta.webp")}
-                    resizeMode="contain"
-                    style={styles.nokta}
-                  />
-                  <Text style={styles.aciklama}>Kolay Ödeme</Text>
-                </View>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "flex-start",
-                    marginBottom: 5,
-                  }}
-                >
-                  <Image
-                    source={require("../../assets/icons/nokta.webp")}
-                    resizeMode="contain"
-                    style={styles.nokta}
-                  />
-                  <Text style={styles.aciklama}>
-                    Farklı Teslimat Adresi Ekleme
-                  </Text>
-                </View>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "flex-start",
-                    marginBottom: 5,
-                  }}
-                >
-                  <Image
-                    source={require("../../assets/icons/nokta.webp")}
-                    resizeMode="contain"
-                    style={styles.nokta}
-                  />
-                  <Text style={styles.aciklama}>
-                    Farklı Fatura Adresi Ekleme
-                  </Text>
-                </View>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "flex-start",
-                    marginBottom: 5,
-                  }}
-                >
-                  <Image
-                    source={require("../../assets/icons/nokta.webp")}
-                    resizeMode="contain"
-                    style={styles.nokta}
-                  />
-                  <Text style={styles.aciklama}>
-                    Tüm Gelişmelerden Haberdar Olun
-                  </Text>
-                </View>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "flex-start",
-                    marginBottom: 5,
-                  }}
-                >
-                  <Image
-                    source={require("../../assets/icons/nokta.webp")}
-                    resizeMode="contain"
-                    style={styles.nokta}
-                  />
-                  <Text style={styles.aciklama}>
-                    Bildirimler Anında Cebinde
-                  </Text>
-                </View>
+                <Text style={styles.aciklama}>Hızlı Alışveriş</Text>
               </View>
               <View
                 style={{
                   flexDirection: "row",
                   alignItems: "center",
+                  justifyContent: "flex-start",
+                  marginBottom: 5,
+                }}
+              >
+                <Image
+                  source={require("../../assets/icons/nokta.webp")}
+                  resizeMode="contain"
+                  style={styles.nokta}
+                />
+                <Text style={styles.aciklama}>Kolay Ödeme</Text>
+              </View>
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "flex-start",
+                  marginBottom: 5,
+                }}
+              >
+                <Image
+                  source={require("../../assets/icons/nokta.webp")}
+                  resizeMode="contain"
+                  style={styles.nokta}
+                />
+                <Text style={styles.aciklama}>
+                  Farklı Teslimat Adresi Ekleme
+                </Text>
+              </View>
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "flex-start",
+                  marginBottom: 5,
+                }}
+              >
+                <Image
+                  source={require("../../assets/icons/nokta.webp")}
+                  resizeMode="contain"
+                  style={styles.nokta}
+                />
+                <Text style={styles.aciklama}>Farklı Fatura Adresi Ekleme</Text>
+              </View>
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "flex-start",
+                  marginBottom: 5,
+                }}
+              >
+                <Image
+                  source={require("../../assets/icons/nokta.webp")}
+                  resizeMode="contain"
+                  style={styles.nokta}
+                />
+                <Text style={styles.aciklama}>
+                  Tüm Gelişmelerden Haberdar Olun
+                </Text>
+              </View>
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "flex-start",
+                  marginBottom: 5,
+                }}
+              >
+                <Image
+                  source={require("../../assets/icons/nokta.webp")}
+                  resizeMode="contain"
+                  style={styles.nokta}
+                />
+                <Text style={styles.aciklama}>Bildirimler Anında Cebinde</Text>
+              </View>
+            </View>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "center",
+                marginBottom: 20,
+              }}
+            >
+              <Image
+                source={require("../../assets/icons/safe.png")}
+                resizeMode="contain"
+                style={{
+                  tintColor: "#2fac66",
+                  width: 25,
+                  height: 25,
+                  marginRight: 5,
+                }}
+              />
+              <Text
+                style={{
+                  color: "#2fac66",
+                  fontSize: 16,
+                }}
+              >
+                Güvenli Alışveriş
+              </Text>
+            </View>
+          </View>
+        )}
+
+        {/* register */}
+        {control && (
+          <View style={{ marginTop: 20 }}>
+            <View style={styles.secondinputGroup}>
+              <Text style={styles.inputext}>Adınız</Text>
+              <Text style={styles.textError}>{formik.errors.firstname}</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="Adınızı Yazınız"
+                autoCapitalize="sentences"
+                placeholderTextColor={"grey"}
+                numberOfLines={1}
+                onChangeText={(text) => formik.setFieldValue("firstname", text)}
+                value={formik.values.firstname}
+                returnKeyType="done"
+                onSubmitEditing={() => Keyboard.dismiss()}
+                autoCorrect={false}
+              />
+              <Text style={styles.inputext}>Soyadınız</Text>
+              <Text style={styles.textError}>{formik.errors.lastname}</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="Soyadınızı Yazınız"
+                autoCapitalize="sentences"
+                placeholderTextColor={"grey"}
+                numberOfLines={1}
+                onChangeText={(text) => formik.setFieldValue("lastname", text)}
+                value={formik.values.lastname}
+                returnKeyType="done"
+                onSubmitEditing={() => Keyboard.dismiss()}
+                autoCorrect={false}
+              />
+              <Text style={styles.inputext}>Email Adresiniz</Text>
+              <Text style={styles.textError}>{formik.errors.email}</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="Email"
+                autoCapitalize="none"
+                placeholderTextColor={"grey"}
+                numberOfLines={1}
+                onChangeText={(text) => formik.setFieldValue("email", text)}
+                value={formik.values.email}
+                returnKeyType="done"
+                onSubmitEditing={() => Keyboard.dismiss()}
+                autoCorrect={false}
+              />
+
+              <Text style={styles.textError}>{formik.errors.gender}</Text>
+              <Dropdown
+                style={styles.genderdropdown}
+                data={gender}
+                // maxHeight={200}
+                labelField="label"
+                valueField="value"
+                placeholder="Cinsiyet"
+                searchPlaceholder="Search..."
+                value={formik.values.gender}
+                onChange={(item) => {
+                  formik.setFieldValue("gender", item.value);
+                }}
+              />
+              <Text style={styles.textError}>{formik.errors.telno}</Text>
+              <Text style={styles.textError}>{formik.errors.gsm}</Text>
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
                   justifyContent: "center",
+                  marginTop: 10,
                   marginBottom: 20,
                 }}
               >
-                <Image
-                  source={require("../../assets/icons/safe.png")}
-                  resizeMode="contain"
-                  style={{
-                    tintColor: "#2fac66",
-                    width: 25,
-                    height: 25,
-                    marginRight: 5,
-                  }}
-                />
-                <Text
-                  style={{
-                    color: "#2fac66",
-                    fontSize: 16,
-                  }}
-                >
-                  Güvenli Alışveriş
-                </Text>
-              </View>
-            </View>
-          )}
-
-          {/* register */}
-          {control && (
-            <View style={{ marginTop: 20 }}>
-              <View style={styles.secondinputGroup}>
-                <Text style={styles.inputext}>Adınız</Text>
-                <Text style={styles.textError}>{formik.errors.firstname}</Text>
-                <TextInput
-                  style={styles.input}
-                  placeholder="Adınızı Yazınız"
-                  autoCapitalize="sentences"
-                  placeholderTextColor={"grey"}
-                  numberOfLines={1}
-                  onChangeText={(text) =>
-                    formik.setFieldValue("firstname", text)
-                  }
-                  value={formik.values.firstname}
-                  returnKeyType="done"
-                  onSubmitEditing={() => Keyboard.dismiss()}
-                  autoCorrect={false}
-                />
-                <Text style={styles.inputext}>Soyadınız</Text>
-                <Text style={styles.textError}>{formik.errors.lastname}</Text>
-                <TextInput
-                  style={styles.input}
-                  placeholder="Soyadınızı Yazınız"
-                  autoCapitalize="sentences"
-                  placeholderTextColor={"grey"}
-                  numberOfLines={1}
-                  onChangeText={(text) =>
-                    formik.setFieldValue("lastname", text)
-                  }
-                  value={formik.values.lastname}
-                  returnKeyType="done"
-                  onSubmitEditing={() => Keyboard.dismiss()}
-                  autoCorrect={false}
-                />
-                <Text style={styles.inputext}>Email Adresiniz</Text>
-                <Text style={styles.textError}>{formik.errors.email}</Text>
-                <TextInput
-                  style={styles.input}
-                  placeholder="Email"
-                  autoCapitalize="none"
-                  placeholderTextColor={"grey"}
-                  numberOfLines={1}
-                  onChangeText={(text) => formik.setFieldValue("email", text)}
-                  value={formik.values.email}
-                  returnKeyType="done"
-                  onSubmitEditing={() => Keyboard.dismiss()}
-                  autoCorrect={false}
-                />
-
-                <Text style={styles.textError}>{formik.errors.gender}</Text>
                 <Dropdown
-                  style={styles.genderdropdown}
-                  data={gender}
-                  // maxHeight={200}
+                  style={styles.dropdown}
+                  data={data}
+                  search
                   labelField="label"
                   valueField="value"
-                  placeholder="Cinsiyet"
+                  placeholder="Select"
                   searchPlaceholder="Search..."
-                  value={formik.values.gender}
+                  value={formik.values.gsm}
                   onChange={(item) => {
-                    formik.setFieldValue("gender", item.value);
+                    formik.setFieldValue("gsm", item.value);
                   }}
                 />
-                <Text style={styles.textError}>{formik.errors.telno}</Text>
-                <Text style={styles.textError}>{formik.errors.gsm}</Text>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    marginTop: 10,
-                    marginBottom: 20,
+                <MaskInput
+                  keyboardType="numeric"
+                  autoCapitalize="characters"
+                  style={styles.dropinput}
+                  placeholder="Gsm ( Başında '0' olmadan )"
+                  value={formik.values.telno}
+                  onChangeText={(masked, unmasked) => {
+                    formik.setFieldValue("telno", unmasked);
                   }}
-                >
-                  <Dropdown
-                    style={styles.dropdown}
-                    data={data}
-                    search
-                    labelField="label"
-                    valueField="value"
-                    placeholder="Select"
-                    searchPlaceholder="Search..."
-                    value={formik.values.gsm}
-                    onChange={(item) => {
-                      formik.setFieldValue("gsm", item.value);
+                  mask={[/\d/, /\d/, /\d/, " ", /\d/, /\d/, /\d/, /\d/]}
+                  theme={{
+                    colors: { text: "#000" },
+                  }}
+                  placeholderTextColor={"grey"}
+                  returnKeyType="done"
+                  onSubmitEditing={() => Keyboard.dismiss()}
+                  autoCorrect={false}
+                  numberOfLines={1}
+                />
+              </View>
+              <Text style={styles.inputext}>Şifre</Text>
+              <Text style={styles.textError}>{formik.errors.sifre}</Text>
+              <View style={styles.boxtwo}>
+                <TextInput
+                  style={styles.inputtwo}
+                  placeholder="En az 6 haneli"
+                  autoCapitalize="characters"
+                  placeholderTextColor={"grey"}
+                  numberOfLines={1}
+                  onChangeText={(text) => formik.setFieldValue("sifre", text)}
+                  value={formik.values.sifre}
+                  returnKeyType="done"
+                  onSubmitEditing={() => Keyboard.dismiss()}
+                  autoCorrect={false}
+                  secureTextEntry={visiblePass}
+                />
+                <TouchableOpacity onPress={() => setVisiblePass(!visiblePass)}>
+                  <Image
+                    source={require("../../assets/icons/eye.png")}
+                    resizeMode="contain"
+                    style={{
+                      width: 30,
+                      height: 30,
+                      tintColor: visiblePass ? "grey" : "#252525",
                     }}
                   />
-                  <MaskInput
-                    keyboardType="numeric"
-                    autoCapitalize="characters"
-                    style={styles.dropinput}
-                    placeholder="Gsm ( Başında '0' olmadan )"
-                    value={formik.values.telno}
-                    onChangeText={(masked, unmasked) => {
-                      formik.setFieldValue("telno", unmasked);
-                    }}
-                    mask={[/\d/, /\d/, /\d/, " ", /\d/, /\d/, /\d/, /\d/]}
-                    theme={{
-                      colors: { text: "#000" },
-                    }}
-                    placeholderTextColor={"grey"}
-                    returnKeyType="done"
-                    onSubmitEditing={() => Keyboard.dismiss()}
-                    autoCorrect={false}
-                    numberOfLines={1}
-                  />
-                </View>
-                <Text style={styles.inputext}>Şifre</Text>
-                <Text style={styles.textError}>{formik.errors.sifre}</Text>
-                <View style={styles.boxtwo}>
-                  <TextInput
-                    style={styles.inputtwo}
-                    placeholder="En az 6 haneli"
-                    autoCapitalize="characters"
-                    placeholderTextColor={"grey"}
-                    numberOfLines={1}
-                    onChangeText={(text) => formik.setFieldValue("sifre", text)}
-                    value={formik.values.sifre}
-                    returnKeyType="done"
-                    onSubmitEditing={() => Keyboard.dismiss()}
-                    autoCorrect={false}
-                    secureTextEntry={visiblePass}
-                  />
-                  <TouchableOpacity
-                    onPress={() => setVisiblePass(!visiblePass)}
-                  >
-                    <Image
-                      source={require("../../assets/icons/eye.png")}
-                      resizeMode="contain"
-                      style={{
-                        width: 30,
-                        height: 30,
-                        tintColor: visiblePass ? "grey" : "#252525",
-                      }}
-                    />
-                  </TouchableOpacity>
-                </View>
+                </TouchableOpacity>
+              </View>
 
-                <Text style={styles.inputext}>Şifre Tekrar</Text>
-                <Text style={styles.textError}>
-                  {formik.errors.sifretekrari}
-                </Text>
-                <View style={styles.boxtwo}>
-                  <TextInput
-                    autoComplete="password-new"
-                    style={styles.inputtwo}
-                    placeholder="En az 6 haneli"
-                    autoCapitalize="characters"
-                    placeholderTextColor={"grey"}
-                    numberOfLines={1}
-                    onChangeText={(text) =>
-                      formik.setFieldValue("sifretekrari", text)
-                    }
-                    value={formik.values.sifretekrari}
-                    returnKeyType="done"
-                    onSubmitEditing={() => Keyboard.dismiss()}
-                    autoCorrect={false}
-                    secureTextEntry={visiblePasstwo}
+              <Text style={styles.inputext}>Şifre Tekrar</Text>
+              <Text style={styles.textError}>{formik.errors.sifretekrari}</Text>
+              <View style={styles.boxtwo}>
+                <TextInput
+                  autoComplete="password-new"
+                  style={styles.inputtwo}
+                  placeholder="En az 6 haneli"
+                  autoCapitalize="characters"
+                  placeholderTextColor={"grey"}
+                  numberOfLines={1}
+                  onChangeText={(text) =>
+                    formik.setFieldValue("sifretekrari", text)
+                  }
+                  value={formik.values.sifretekrari}
+                  returnKeyType="done"
+                  onSubmitEditing={() => Keyboard.dismiss()}
+                  autoCorrect={false}
+                  secureTextEntry={visiblePasstwo}
+                />
+                <TouchableOpacity
+                  onPress={() => setVisiblePasstwo(!visiblePasstwo)}
+                >
+                  <Image
+                    source={require("../../assets/icons/eye.png")}
+                    resizeMode="contain"
+                    style={{
+                      width: 30,
+                      height: 30,
+                      tintColor: visiblePasstwo ? "grey" : "#252525",
+                    }}
                   />
-                  <TouchableOpacity
-                    onPress={() => setVisiblePasstwo(!visiblePasstwo)}
-                  >
-                    <Image
-                      source={require("../../assets/icons/eye.png")}
-                      resizeMode="contain"
-                      style={{
-                        width: 30,
-                        height: 30,
-                        tintColor: visiblePasstwo ? "grey" : "#252525",
-                      }}
-                    />
-                  </TouchableOpacity>
-                </View>
+                </TouchableOpacity>
               </View>
-              <View style={styles.altinfo}>
-                <Text style={styles.altinfotext}>
-                  Kişisel verileriniz{" "}
-                  <Text style={{ fontWeight: "bold" }}>Aydınlatma Metni</Text>{" "}
-                  kapsamında işlenmektedir.
-                </Text>
-                <Text style={styles.altinfotext}>
-                  “Üye ol” veya “Sosyal Hesap” butonlarından birine basarak
-                </Text>
-                <Text style={styles.altinfotext}>
-                  <Text style={{ fontWeight: "bold" }}>Üyelik Sözleşmesi</Text>
-                  ’ni,
-                  <Text style={{ fontWeight: "bold" }}>
-                    Rıza Metni
-                  </Text>’ni,{" "}
-                  <Text style={{ fontWeight: "bold" }}>Çerez Politikası</Text>
-                  ’nı okuduğunuzu ve kabul ettiğinizi onaylıyorsunuz.
-                </Text>
-              </View>
-              <TouchableOpacity
-                style={styles.login}
-                onPress={formik.handleSubmit}
-              >
-                {registerisLoading ? (
-                  <ActivityIndicator size="small" color="#fff" />
-                ) : (
-                  <Text style={styles.buttontext}>Kaydol</Text>
-                )}
-              </TouchableOpacity>
-              <Text
-                style={{
-                  marginTop: 20,
-                  alignSelf: "center",
-                  color: "#5b5b5b",
-                  fontWeight: "bold",
-                  fontSize: 18,
-                }}
-              >
-                veya
+            </View>
+            <View style={styles.altinfo}>
+              <Text style={styles.altinfotext}>
+                Kişisel verileriniz{" "}
+                <Text style={{ fontWeight: "bold" }}>Aydınlatma Metni</Text>{" "}
+                kapsamında işlenmektedir.
               </Text>
-              <View style={styles.sosyalGrouptwo}>
-                <TouchableOpacity style={styles.sosyallogin}>
-                  <Image
-                    source={require("../../assets/icons/sosyal/google.png")}
-                    resizeMode="contain"
-                    style={{
-                      width: 25,
-                      height: 25,
-                      marginRight: 5,
-                    }}
-                  />
-                  <Text style={styles.sosyaltext}>Google ile giriş yap</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.sosyallogin}>
-                  <Image
-                    source={require("../../assets/icons/sosyal/apple.png")}
-                    resizeMode="contain"
-                    style={{
-                      width: 25,
-                      height: 25,
-                      marginRight: 5,
-                    }}
-                  />
-                  <Text style={styles.sosyaltext}>Apple ile giriş yap</Text>
-                </TouchableOpacity>
-              </View>
-              <View
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  marginBottom: 30,
-                }}
-              >
+              <Text style={styles.altinfotext}>
+                “Üye ol” veya “Sosyal Hesap” butonlarından birine basarak
+              </Text>
+              <Text style={styles.altinfotext}>
+                <Text style={{ fontWeight: "bold" }}>Üyelik Sözleşmesi</Text>
+                ’ni,
+                <Text style={{ fontWeight: "bold" }}>Rıza Metni</Text>’ni,{" "}
+                <Text style={{ fontWeight: "bold" }}>Çerez Politikası</Text>
+                ’nı okuduğunuzu ve kabul ettiğinizi onaylıyorsunuz.
+              </Text>
+            </View>
+            <TouchableOpacity
+              style={styles.login}
+              onPress={formik.handleSubmit}
+            >
+              {registerisLoading ? (
+                <ActivityIndicator size="small" color="#fff" />
+              ) : (
+                <Text style={styles.buttontext}>Kaydol</Text>
+              )}
+            </TouchableOpacity>
+            <Text
+              style={{
+                marginTop: 20,
+                alignSelf: "center",
+                color: "#5b5b5b",
+                fontWeight: "bold",
+                fontSize: 18,
+              }}
+            >
+              veya
+            </Text>
+            <View style={styles.sosyalGrouptwo}>
+              <TouchableOpacity style={styles.sosyallogin}>
                 <Image
-                  source={require("../../assets/icons/safe.png")}
+                  source={require("../../assets/icons/sosyal/google.png")}
                   resizeMode="contain"
                   style={{
-                    tintColor: "#2fac66",
                     width: 25,
                     height: 25,
                     marginRight: 5,
                   }}
                 />
-                <Text
+                <Text style={styles.sosyaltext}>Google ile giriş yap</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={styles.sosyallogin}>
+                <Image
+                  source={require("../../assets/icons/sosyal/apple.png")}
+                  resizeMode="contain"
                   style={{
-                    color: "#2fac66",
-                    fontSize: 16,
+                    width: 25,
+                    height: 25,
+                    marginRight: 5,
                   }}
-                >
-                  Güvenli Alışveriş
-                </Text>
-              </View>
+                />
+                <Text style={styles.sosyaltext}>Apple ile giriş yap</Text>
+              </TouchableOpacity>
             </View>
-          )}
-        </ScrollView>
-      </KeyboardAvoidingView>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "center",
+                marginBottom: 30,
+              }}
+            >
+              <Image
+                source={require("../../assets/icons/safe.png")}
+                resizeMode="contain"
+                style={{
+                  tintColor: "#2fac66",
+                  width: 25,
+                  height: 25,
+                  marginRight: 5,
+                }}
+              />
+              <Text
+                style={{
+                  color: "#2fac66",
+                  fontSize: 16,
+                }}
+              >
+                Güvenli Alışveriş
+              </Text>
+            </View>
+          </View>
+        )}
+      </ScrollView>
 
       {/* sms modalı */}
       <Modal
@@ -1157,7 +1183,7 @@ const styles = StyleSheet.create({
   input: {
     borderWidth: 1,
     fontSize: 16,
-    padding: 15,
+    padding: 10,
     borderRadius: 10,
     borderColor: "lightgrey",
     marginBottom: 10,
@@ -1165,7 +1191,7 @@ const styles = StyleSheet.create({
   modalinput: {
     borderWidth: 1,
     fontSize: 16,
-    padding: 15,
+    padding: 10,
     borderRadius: 10,
     borderColor: "lightgrey",
     marginBottom: 10,
@@ -1253,10 +1279,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     borderWidth: 1,
-    padding: 15,
+    padding: 5,
     borderRadius: 10,
     borderColor: "lightgrey",
     marginBottom: 15,
+    height: 50,
   },
   inputtwo: {
     width: "90%",
@@ -1321,7 +1348,7 @@ const styles = StyleSheet.create({
   dropinput: {
     borderWidth: 1,
     fontSize: 12,
-    padding: 15,
+    padding: 10,
     borderRadius: 10,
     borderColor: "lightgrey",
     width: "60%",
