@@ -72,40 +72,6 @@ const HarcaKazanScreen = () => {
   
   console.log(toplamPuan);
   
-
-  // puanları kupona dönüştüren post işlemi yapıyorum apiye
-  // buradaki fetch işlemini de en son satıra aldım
-  // function convertPoints() {
-  //   const customer_id = 3356;
-  //   // const toplamPuan = harcakazan.reduce((acc, curr) => {
-  //   //   return acc + parseInt(curr.point);
-  //   // }, 0);
-  //   const toplamPuan = harcakazan.reduce((acc, curr) => {
-  //     const pointAsNumber = Number(curr.point);
-  //     return acc + (isNaN(pointAsNumber) ? 0 : pointAsNumber);
-  //   }, 0);
-
-  //   const postData = {
-  //     customer_id: customer_id,
-  //     point: toplamPuan,
-  //   };
-
-  //   fetch("http://193.31.116.20/userpoint/convertpoints", {
-  //     method: "POST",
-  //     headers: {
-  //       "Content-Type": "application/json",
-  //     },
-  //     body: JSON.stringify(postData),
-  //   })
-  //     .then((response) => response.json())
-  //     .then((data) => {
-  //       console.log(data);
-  //     })
-  //     .catch((error) => {
-  //       console.error(error);
-  //     });
-  // }
-
   function convertPoints() {
     const postData = {
       customer_id: 3356,
@@ -183,25 +149,6 @@ const HarcaKazanScreen = () => {
   }
   const totalTL = sumArray(harcakazanTL);
 console.log(totalTL);
-
-  
-
-  // const calculateTL = (points) => {
-  //   return points.reduce((acc, curr) => acc + pointToTL[curr], 0);
-  // };
-  
-  // const totalTL = harcakazan.orderPoints.reduce(
-  //   (acc, curr) => acc + pointToTL[curr.point],
-  //   0
-  // );
-  // console.log(totalTL);
-  // burayı da en son yorum satırına aldım
-  // const calculateTL = (points) => {
-  //   return points.reduce((acc, curr) => acc + pointToTL[curr], 0);
-  // };
-  // const pointsArray = harcakazan.map((item) => parseInt(item.point));
-  // const totalTL = calculateTL(pointsArray);
-  // console.log(totalTL); // örneğin 16 çıktısı alınabilir
 
   return (
     <SafeAreaView style={styles.container}>

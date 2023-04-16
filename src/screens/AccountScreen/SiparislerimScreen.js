@@ -49,6 +49,11 @@ const SiparislerimScreen = () => {
   const [iptaletmpodal, setIptaletmodal] = useState(false);
   const [iptalonay, setIptalonay] = useState(false);
 
+  // detay sayfalarındaki eksik bilgileri bi önceki sayfadan almakiçin
+  const [orderdetay,setorderDetay] = useState(null);
+  
+ 
+
   // hızlı filtreleme yapmak için
    const [postStatus, setPostStatus] = useState(null);
    const handlePostStatus = async (value) => {
@@ -58,6 +63,8 @@ const SiparislerimScreen = () => {
  
   // yıldız ikonları ile oy vermek için
   const [rating, setRating] = useState(0);
+  //apiden gelen rateleri almak için 
+  const [rated,setRated] = useState(0);
 
   const handleRating = (value) => {
     setRating(value);
@@ -106,6 +113,7 @@ const SiparislerimScreen = () => {
   }, []);
 
   console.log(orderList);
+  
 
   //  orderid ye göre get işlemi
   const [orderContent, setOrderContent] = useState([]);
@@ -258,6 +266,7 @@ const SiparislerimScreen = () => {
                 onPress={() => {
                   setModalDetay(true);
                   getOrderById(order.order_id);
+                  setorderDetay(order);
                 }}
                 style={styles.card}
               >
@@ -298,6 +307,7 @@ const SiparislerimScreen = () => {
                   onPress={() => {
                     setFaturabilgi(true);
                     getOrderById(order.order_id);
+                    setorderDetay(order);
                     console.log(orderContent);
                   }}
                   style={styles.cardbutton}
@@ -546,10 +556,10 @@ const SiparislerimScreen = () => {
                             : {product.price}
                           </Text>
                           <Text style={styles.leftinfotext}>
-                            : buraya sipariş durumu eklenmeli
+                            : {orderdetay.status}
                           </Text>
                           <Text style={styles.leftinfotext}>
-                            : buraya satıcı adı eklenmeli
+                            : {orderdetay.seller_names}
                           </Text>
                         </View>
                       </View>
@@ -1734,8 +1744,7 @@ const SiparislerimScreen = () => {
               <View style={styles.ortamodaltextgroup}>
                 <Text style={styles.ortamodaltextgroupleft}>Ünvan</Text>
                 <Text style={styles.ortamodaltextgroupright}>
-                  : Yapı Sepeti Elektronik Ticaret ve Bilişim Hizmetleri Anonim
-                  Şirketi
+                  : {orderdetay.seller_names}
                 </Text>
               </View>
               <View style={styles.ortamodaltextgroup}>
