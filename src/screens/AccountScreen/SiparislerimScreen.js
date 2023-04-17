@@ -50,21 +50,33 @@ const SiparislerimScreen = () => {
   const [iptalonay, setIptalonay] = useState(false);
 
   // detay sayfalarındaki eksik bilgileri bi önceki sayfadan almakiçin
-  const [orderdetay,setorderDetay] = useState(null);
-  
- 
+  const [orderdetay, setorderDetay] = useState(null);
 
   // hızlı filtreleme yapmak için
-   const [postStatus, setPostStatus] = useState(null);
-   const handlePostStatus = async (value) => {
+  const [postStatus, setPostStatus] = useState(null);
+  const handlePostStatus = async (value) => {
     await setPostStatus(value);
-     getOrderList();
-   }
- 
+    getOrderList();
+  };
+  const [filteredData, setFilteredData] = useState([]); // Filtrelenmiş verileri tutacak
+  const handleFilter = (status) => {
+  
+    
+    // Seçilen status ye göre verileri filtreledim
+    const filtered =
+      status === 5
+        ? orderList
+        : orderList.filter((order) => order.status === status);
+
+    // Filtrelenmiş verileri filteredData state ine kaydettim
+    setFilteredData(filtered);
+    console.log(filtered)
+  };
+
   // yıldız ikonları ile oy vermek için
   const [rating, setRating] = useState(0);
-  //apiden gelen rateleri almak için 
-  const [rated,setRated] = useState(0);
+  //apiden gelen rateleri almak için
+  const [rated, setRated] = useState(0);
 
   const handleRating = (value) => {
     setRating(value);
@@ -77,7 +89,7 @@ const SiparislerimScreen = () => {
     const postData = {
       customer_id: customer_id,
       //  seller_name: "sefa",
-      
+
       // date_start: "2023-02-10",
       // date_end: "2023-02-20",
     };
@@ -101,7 +113,7 @@ const SiparislerimScreen = () => {
       .then((data) => {
         console.log();
         setOrderList(data);
-        console.log(postStatus)
+        console.log(postStatus);
       })
       .catch((error) => {
         console.error(error);
@@ -113,7 +125,6 @@ const SiparislerimScreen = () => {
   }, []);
 
   console.log(orderList);
-  
 
   //  orderid ye göre get işlemi
   const [orderContent, setOrderContent] = useState([]);
@@ -161,6 +172,7 @@ const SiparislerimScreen = () => {
       product_id: 1,
       review: text,
       rate: rating,
+      perm: isSelected ? 1 : 0,
     };
 
     fetch("http://193.31.116.20/review/addtoproduct", {
@@ -238,29 +250,210 @@ const SiparislerimScreen = () => {
           horizontal
           showsHorizontalScrollIndicator={false}
         >
-          <TouchableOpacity style={styles.hızlıfiltre} onPress = {() => {handlePostStatus(1)}} >
+          <TouchableOpacity style={styles.hızlıfiltre} onPress={() => handleFilter(0)}>
             <Text>Siparişiniz Alındı</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.hızlıfiltre} >
+          <TouchableOpacity
+            style={styles.hızlıfiltre}
+            onPress={() => handleFilter(1)}
+          >
             <Text>Hazırlanıyor</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.hızlıfiltre}>
+          <TouchableOpacity
+            style={styles.hızlıfiltre}
+            onPress={() => handleFilter(2)}
+          >
             <Text>İptal Edildi</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.hızlıfiltre}>
+          <TouchableOpacity
+            style={styles.hızlıfiltre}
+            onPress={() => handleFilter(3)}
+          >
             <Text>Teslim Edildi </Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.hızlıfiltre}>
+          <TouchableOpacity
+            style={styles.hızlıfiltre}
+            onPress={() => handleFilter(4)}
+          >
             <Text>Tamamlananlar</Text>
           </TouchableOpacity>
-          <TouchableOpacity style={styles.hızlıfiltre}>
+          <TouchableOpacity
+            style={styles.hızlıfiltre}
+            onPress={() => handleFilter(5)}
+          >
             <Text>Tümü</Text>
           </TouchableOpacity>
         </ScrollView>
       </View>
       <ScrollView style={styles.body}>
         <View>
-          {orderList.map((order) => (
+          {/* **************** */}
+          {filteredData.length > 0
+            ? filteredData.map((order) => (
+                <View key={order.order_id} style={styles.cardContainer}>
+                  <Pressable
+                    onPress={() => {
+                      setModalDetay(true);
+                      getOrderById(order.order_id);
+                      setorderDetay(order);
+                    }}
+                    style={styles.card}
+                  >
+                    <Image
+                      // source={require("../../assets/image/home/superfiyat1.jpeg")}
+                      source={{ uri: order.image }}
+                      resizeMode="stretch"
+                      style={{
+                        width: 65,
+                        height: 65,
+                        borderRadius: 10,
+                        marginRight: 2,
+                      }}
+                    />
+                    <View style={styles.cardbodyinfo}>
+                      <View style={styles.leftinfo}>
+                        <Text style={styles.leftinfotext}>Sipariş Tarihi </Text>
+                        <Text style={styles.leftinfotext}>Sipariş Durumu</Text>
+                        <Text style={styles.leftinfotext}>Sipariş Tutarı</Text>
+                      </View>
+                      <View style={styles.rightinfo}>
+                        <Text style={styles.leftinfotext}>
+                          : {order.createdat}
+                        </Text>
+                        <Text style={styles.durum}>: {order.status}</Text>
+                        <Text style={styles.leftinfotext}>
+                          : {order.total}₺
+                        </Text>
+                      </View>
+                    </View>
+                    <Image
+                      source={require("../../assets/icons/rightarrow.png")}
+                      resizeMode="stretch"
+                      style={{
+                        width: 40,
+                        height: 40,
+                      }}
+                    />
+                  </Pressable>
+                  <View style={styles.cardfooter}>
+                    <TouchableOpacity
+                      onPress={() => {
+                        setFaturabilgi(true);
+                        getOrderById(order.order_id);
+                        setorderDetay(order);
+                        console.log(orderContent);
+                      }}
+                      style={styles.cardbutton}
+                    >
+                      <Image
+                        source={require("../../assets/icons/text.png")}
+                        resizeMode="stretch"
+                        style={{
+                          width: 20,
+                          height: 20,
+                          marginRight: 5,
+                        }}
+                      />
+                      <Text style={styles.text}>Fatura Bilgileri</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity style={styles.cardbutton}>
+                      <Image
+                        source={require("../../assets/icons/pdf.png")}
+                        resizeMode="stretch"
+                        style={{
+                          width: 20,
+                          height: 20,
+                        }}
+                      />
+                      <Text style={styles.text}>Sip. Sözleşmesi</Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              ))
+            : orderList.map((order) => (
+                <View key={order.order_id} style={styles.cardContainer}>
+                  <Pressable
+                    onPress={() => {
+                      setModalDetay(true);
+                      getOrderById(order.order_id);
+                      setorderDetay(order);
+                    }}
+                    style={styles.card}
+                  >
+                    <Image
+                      // source={require("../../assets/image/home/superfiyat1.jpeg")}
+                      source={{ uri: order.image }}
+                      resizeMode="stretch"
+                      style={{
+                        width: 65,
+                        height: 65,
+                        borderRadius: 10,
+                        marginRight: 2,
+                      }}
+                    />
+                    <View style={styles.cardbodyinfo}>
+                      <View style={styles.leftinfo}>
+                        <Text style={styles.leftinfotext}>Sipariş Tarihi </Text>
+                        <Text style={styles.leftinfotext}>Sipariş Durumu</Text>
+                        <Text style={styles.leftinfotext}>Sipariş Tutarı</Text>
+                      </View>
+                      <View style={styles.rightinfo}>
+                        <Text style={styles.leftinfotext}>
+                          : {order.createdat}
+                        </Text>
+                        <Text style={styles.durum}>: {order.status}</Text>
+                        <Text style={styles.leftinfotext}>
+                          : {order.total}₺
+                        </Text>
+                      </View>
+                    </View>
+                    <Image
+                      source={require("../../assets/icons/rightarrow.png")}
+                      resizeMode="stretch"
+                      style={{
+                        width: 40,
+                        height: 40,
+                      }}
+                    />
+                  </Pressable>
+                  <View style={styles.cardfooter}>
+                    <TouchableOpacity
+                      onPress={() => {
+                        setFaturabilgi(true);
+                        getOrderById(order.order_id);
+                        setorderDetay(order);
+                        console.log(orderContent);
+                      }}
+                      style={styles.cardbutton}
+                    >
+                      <Image
+                        source={require("../../assets/icons/text.png")}
+                        resizeMode="stretch"
+                        style={{
+                          width: 20,
+                          height: 20,
+                          marginRight: 5,
+                        }}
+                      />
+                      <Text style={styles.text}>Fatura Bilgileri</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity style={styles.cardbutton}>
+                      <Image
+                        source={require("../../assets/icons/pdf.png")}
+                        resizeMode="stretch"
+                        style={{
+                          width: 20,
+                          height: 20,
+                        }}
+                      />
+                      <Text style={styles.text}>Sip. Sözleşmesi</Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              ))}
+
+          {/* ************************* */}
+          {/* {filteredData.map((order) => (
             <View key={order.order_id} style={styles.cardContainer}>
               <Pressable
                 onPress={() => {
@@ -271,8 +464,8 @@ const SiparislerimScreen = () => {
                 style={styles.card}
               >
                 <Image
-                  source={require("../../assets/image/home/superfiyat1.jpeg")}
-                  // source={{ uri: order.image }}
+                  // source={require("../../assets/image/home/superfiyat1.jpeg")}
+                  source={{ uri: order.image }}
                   resizeMode="stretch"
                   style={{
                     width: 65,
@@ -336,7 +529,7 @@ const SiparislerimScreen = () => {
                 </TouchableOpacity>
               </View>
             </View>
-          ))}
+          ))} */}
         </View>
 
         {/* 
@@ -564,7 +757,7 @@ const SiparislerimScreen = () => {
                         </View>
                       </View>
                       <Image
-                        source={{ uri: product.sku_special }}
+                        source={{ uri: product.sku_image }}
                         resizeMode="stretch"
                         style={{
                           width: 60,
@@ -748,22 +941,30 @@ const SiparislerimScreen = () => {
                 </View>
               </View> */}
               </ScrollView>
-              <View style={styles.hesaplama}>
-                <View style={styles.hesapalamaleft}>
-                  <View>
-                    <Text style={styles.hesaplamaleftText}>Ara Toplam </Text>
-                    <Text style={styles.hesaplamaleftText}>Kupon</Text>
+              {orderProduct.map((ord) => (
+                <View style={styles.hesaplama}>
+                  <View style={styles.hesapalamaleft}>
+                    <View>
+                      <Text style={styles.hesaplamaleftText}>Ara Toplam </Text>
+                      <Text style={styles.hesaplamaleftText}>Kupon</Text>
+                    </View>
+                    <View>
+                      <Text style={styles.hesaplamarightText}>
+                        : {ord.price}
+                      </Text>
+                      <Text style={styles.hesaplamarightText}>
+                        : - {ord.coupon_value}
+                      </Text>
+                    </View>
                   </View>
-                  <View>
-                    <Text style={styles.hesaplamarightText}>: 950,00</Text>
-                    <Text style={styles.hesaplamarightText}>: -100,00</Text>
+                  <View style={styles.hesapalamaleft}>
+                    <Text style={styles.hesaplamaleftText}>Toplam </Text>
+                    <Text style={styles.price}>
+                      : {order.orderInfo.total}TL
+                    </Text>
                   </View>
                 </View>
-                <View style={styles.hesapalamaleft}>
-                  <Text style={styles.hesaplamaleftText}>Toplam </Text>
-                  <Text style={styles.price}>: {order.orderInfo.total}TL</Text>
-                </View>
-              </View>
+              ))}
             </View>
           ))}
         </SafeAreaView>
