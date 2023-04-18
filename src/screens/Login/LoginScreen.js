@@ -94,8 +94,7 @@ const LoginScreen = ({ navigation }) => {
       return () => clearInterval(timer);
     }
   }, [timsestart]);
-  console.log(userInfo);
-
+ 
   const register = async (
     firstname,
     lastname,

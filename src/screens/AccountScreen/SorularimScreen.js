@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useContext } from "react";
 import {
   View,
   StyleSheet,
@@ -13,8 +13,13 @@ import {
   TextInput,
   ActivityIndicator,
   Alert,
+  FlatList,
+  KeyboardAvoidingView,
 } from "react-native";
+
 import LinearGradient from "react-native-linear-gradient";
+import io from "socket.io-client";
+import { AuthContext } from "../../context/AuthContext";
 
 const SorularimScreen = () => {
   const [filter, setFilter] = useState("answered");
@@ -22,17 +27,19 @@ const SorularimScreen = () => {
   const [modal, setModal] = useState(false);
   const [speakdetail, setSpeakdetail] = useState([]);
   const [response, setResponse] = useState([]);
-  const [message, setMessage] = useState("");
+  //  const [message, setMessage] = useState("");
   const [qaid, setQaid] = useState("");
-  const scrollViewRef = useRef(null);
-  const [isComponentReady, setIsComponentReady] = useState(false);
+  const [konusmalar, setKonusmalar] = useState([]);
 
-  const customer_id = 3356;
+  const flatListRef = useRef();
+  // const [isComponentReady, setIsComponentReady] = useState(false);
+  const [messages, setMessages] = useState([]);
+  const { userInfo } = useContext(AuthContext);
 
   const getAsk = async () => {
     try {
       const response = await fetch(
-        `http://193.31.116.20/qa?customer_id=${customer_id}&type=${control}&filter=${filter}`,
+        `http://193.31.116.20/qa?customer_id=${userInfo.customer_id}&type=${control}&filter=${filter}`,
         {
           method: "GET",
           headers: {
@@ -47,7 +54,6 @@ const SorularimScreen = () => {
       }
 
       const result = await response.json();
-      console.log(result);
       if (result) {
         setResponse(result);
       } else {
@@ -58,10 +64,13 @@ const SorularimScreen = () => {
     }
   };
 
+  // let konusmalar=[]
+
   const getSpeakinfo = async (id) => {
     try {
       const response = await fetch(
-        `http://193.31.116.20/qa/${id}?customer_id=${customer_id}`,
+        // `http://193.31.116.20/qa/${id}?customer_id=${customer_id}`,
+        `http://193.31.116.20/qa/${id}`,
         {
           method: "GET",
           headers: {
@@ -76,9 +85,11 @@ const SorularimScreen = () => {
       }
 
       const result = await response.json();
-      console.log(result);
+
       if (result) {
         setSpeakdetail(result);
+        setKonusmalar(result.qaMessages.reverse());
+        // konusmalar.push(result.qaMessages.reverse())
         setQaid(id);
       } else {
         setSpeakdetail([]);
@@ -88,56 +99,138 @@ const SorularimScreen = () => {
     }
   };
 
-  const sendMessage = async () => {
-    if (message === "") {
-      Alert.alert("Yapı Sepeti", "Mesajınızı Yazınız.!");
-    } else {
-      try {
-        const response = await fetch(`http://193.31.116.20/qa/addquestion`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify({
-            customer_id: customer_id,
-            seller_id: "2",
-            message: message,
-            product_id: "0",
-          }),
-        });
+  const sendMessagelate = async () => {
+    try {
+      const response = await fetch(`http://193.31.116.20/qa/addanswer`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          qa_id: qaid,
+          customer_id: userInfo.customer_id,
+          message: message,
+        }),
+      });
 
-        if (!response.ok) {
-          throw new Error(`Error! status: ${response.status}`);
-        }
-
-        const result = await response.json();
-        console.log(result);
-        if (result.error === false) {
-          getSpeakinfo(qaid);
-          setMessage("");
-        } else {
-          Alert.alert("Yapı Sepeti", "Mesajınız İletilemedi Tekrar deneyiniz.");
-        }
-      } catch (error) {
-        console.log("sendMessage " + error);
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
       }
+
+      const result = await response.json();
+      console.log(result);
+      if (result.error === false) {
+        getSpeakinfo(qaid);
+   
+      } else {
+        Alert.alert("Yapı Sepeti", "Mesajınız İletilemedi Tekrar deneyiniz.");
+      }
+    } catch (error) {
+      console.log("sendMessage " + error);
     }
   };
+
   useEffect(() => {
     getAsk();
   }, [control, filter]);
 
-  useEffect(() => {
-    if (isComponentReady) {
-      scrollViewRef.current.scrollToEnd();
-    }
-  }, [isComponentReady]);
 
-  const handleOnLayout = () => {
-    setIsComponentReady(true);
+  const [socket, setSocket] = useState(null);
+  const [message, setMessage] = useState("");
+  const [connected, setConnected] = useState(false);
+
+  useEffect(() => {
+   
+    // Socket.IO Client instance oluştur
+    const socketInstance = io(
+      `http://193.31.116.20:7888/?customer_id=${userInfo.customer_id}`
+    );
+
+    // socket değişkenine atama yap
+    setSocket(socketInstance);
+    socketInstance.on("answerToCustomer", (msg) => {
+      setMessages((prevMessages) => [...prevMessages, msg]);
+      getSpeakinfo();
+      console.log(msg)
+    });
+    // Socket.IO Client bağlantısının durumunu kontrol et
+    socketInstance.on("connect", () => {
+      setConnected(true);
+    });
+    socketInstance.on("disconnect", () => {
+      setConnected(false);
+    });
+
+    // Component kaldırıldığında socket bağlantısını kapat
+    return () => {
+      socketInstance.disconnect();
+    };
+  }, []);
+
+  const sendMessage = (sellerid) => {
+    if (message === "") {
+      Alert.alert("Yapı Sepeti", "Lütfen Mesaj yazınız.!");
+    } else {
+      const data = {
+        target: sellerid,
+        message: message,
+      };
+      socket.emit("answerToCustomer", data);
+      sendMessagelate();
+      setMessage("");
+      
+    }
   };
 
+ 
+  const renderSpeak = ({ item }) => (
+    <View>
+      {item.isanswer === false ? (
+        <View style={styles.rightmsj}>
+          <View style={styles.rightmsjcard}>
+            <Text style={{ fontSize: 16, marginBottom: 10 }}>
+              {item.message}
+            </Text>
+            <View style={styles.flexmsj}>
+              <Text style={{ color: "grey" }}>{item.date_added}</Text>
+              <Image
+                source={require("../../assets/icons/tick.png")}
+                resizeMode="stretch"
+                style={{
+                  width: 20,
+                  height: 20,
+                  tintColor: item.isreaded === true ? "#006a80" : "#252525",
+                  marginLeft: 20,
+                }}
+              />
+            </View>
+          </View>
+        </View>
+      ) : (
+        <View style={styles.leftmsj}>
+          <View style={styles.rightmsjcard}>
+            <Text style={{ fontSize: 16, marginBottom: 10 }}>
+              {item.message}
+            </Text>
+            <View style={styles.flexmsj}>
+              <Text style={{ color: "grey" }}>{item.date_added}</Text>
+              <Image
+                source={require("../../assets/icons/tick.png")}
+                resizeMode="stretch"
+                style={{
+                  width: 20,
+                  height: 20,
+                  tintColor: item.isreaded === true ? "#006a80" : "#252525",
+                  marginLeft: 20,
+                }}
+              />
+            </View>
+          </View>
+        </View>
+      )}
+    </View>
+  );
 
   return (
     <SafeAreaView style={styles.container}>
@@ -343,14 +436,196 @@ const SorularimScreen = () => {
         }}
       >
         <SafeAreaView style={styles.centeredView}>
-          {speakdetail && (
-            <View style={styles.modalView}>
-              {speakdetail.productInfo && (
-                <View style={styles.header}>
-                  <View style={styles.modalcardContainer}>
-                    <View style={styles.modalcard}>
+          <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+            {speakdetail && (
+              <View style={styles.modalView}>
+                {speakdetail.productInfo && (
+                  <View style={styles.header}>
+                    <View style={styles.modalcardContainer}>
+                      <View style={styles.modalcard}>
+                        <Image
+                          source={{ uri: speakdetail.productInfo.image }}
+                          resizeMode="stretch"
+                          style={{
+                            width: 65,
+                            height: 65,
+                            borderRadius: 10,
+                            marginRight: 2,
+                          }}
+                        />
+                        <View style={{ width: "75%", marginLeft: 5 }}>
+                          <Text
+                            style={{
+                              color: "#fff",
+                              fontWeight: "bold",
+                              fontSize: 16,
+                            }}
+                            numberOfLines={3}
+                          >
+                            {speakdetail.productInfo.name}
+                          </Text>
+                          <Text
+                            style={{
+                              color: "#fff",
+                              marginTop: 5,
+                              fontWeight: "bold",
+                              fontSize: 18,
+                            }}
+                          >
+                            {speakdetail.productInfo.price} ₺
+                          </Text>
+                        </View>
+                      </View>
+                      <View
+                        style={[
+                          styles.star,
+                          {
+                            alignSelf: "flex-end",
+                            alignItems: "center",
+                          },
+                        ]}
+                      >
+                        <Text
+                          style={{
+                            color: "#fff",
+                            marginTop: 5,
+                            fontWeight: "bold",
+                            fontSize: 18,
+                            marginRight: 5,
+                          }}
+                        >
+                          {speakdetail.productInfo.rating}
+                        </Text>
+                        <Image
+                          source={require("../../assets/icons/star.png")}
+                          resizeMode="stretch"
+                          style={[
+                            styles.starIcon,
+                            {
+                              tintColor:
+                                speakdetail.productInfo.total_one === "1"
+                                  ? "#FFD700"
+                                  : "grey",
+                            },
+                          ]}
+                        />
+                        <Image
+                          source={require("../../assets/icons/star.png")}
+                          resizeMode="stretch"
+                          style={[
+                            styles.starIcon,
+                            {
+                              tintColor:
+                                speakdetail.productInfo.total_two === "1"
+                                  ? "#FFD700"
+                                  : "grey",
+                            },
+                          ]}
+                        />
+                        <Image
+                          source={require("../../assets/icons/star.png")}
+                          resizeMode="stretch"
+                          style={[
+                            styles.starIcon,
+                            {
+                              tintColor:
+                                speakdetail.productInfo.total_three === "1"
+                                  ? "#FFD700"
+                                  : "grey",
+                            },
+                          ]}
+                        />
+                        <Image
+                          source={require("../../assets/icons/star.png")}
+                          resizeMode="stretch"
+                          style={[
+                            styles.starIcon,
+                            {
+                              tintColor:
+                                speakdetail.productInfo.total_four === "1"
+                                  ? "#FFD700"
+                                  : "grey",
+                            },
+                          ]}
+                        />
+                        <Image
+                          source={require("../../assets/icons/star.png")}
+                          resizeMode="stretch"
+                          style={[
+                            styles.starIcon,
+                            {
+                              tintColor:
+                                speakdetail.productInfo.total_five === "1"
+                                  ? "#FFD700"
+                                  : "grey",
+                            },
+                          ]}
+                        />
+                      </View>
+                    </View>
+                  </View>
+                )}
+                <ImageBackground
+                  source={require("../../assets/image/konusma.jpeg")}
+                  resizeMode="cover"
+                  style={styles.image}
+                >
+                  <Text
+                    style={{
+                      color: "#fff",
+                      marginTop: 5,
+                      fontWeight: "bold",
+                      fontSize: 16,
+                      marginRight: 5,
+                      marginBottom: 10,
+                    }}
+                  >
+                    Mesajlaşma kuralları hakkında{" "}
+                    <Text style={{ color: "#FFD700" }}>aydınlatma metni</Text>
+                  </Text>
+
+                  {speakdetail.qaMessages ? (
+                    <>
+                      <FlatList
+                        data={konusmalar}
+                        ref={flatListRef}
+                        // onLayout={handleOnLayout}
+                        renderItem={renderSpeak}
+                        keyExtractor={(item,index) => index}
+                        inverted={true} // yukarı doğru kaydırma özelliği
+                        onContentChange={() => {
+                          flatListRef.current.scrollToEnd({ animated: true });
+                        }}
+                      />
+                    </>
+                  ) : (
+                    <View
+                      style={{
+                        alignItems: "center",
+                        justifyContent: "center",
+                        flex: 1,
+                      }}
+                    >
+                      <ActivityIndicator size="large" color="#fff" />
+                    </View>
+                  )}
+
+                  <View style={styles.inputgroup}>
+                    <TextInput
+                      style={styles.input}
+                      placeholder=""
+                      autoCapitalize="sentences"
+                      autoCorrect={false}
+                      onChangeText={(text) => setMessage(text)}
+                      value={message}
+                    />
+                    <TouchableOpacity
+                      onPress={() =>
+                        sendMessage(speakdetail.qaMessages[0].seller_id)
+                      }
+                    >
                       <Image
-                        source={{ uri: speakdetail.productInfo.image }}
+                        source={require("../../assets/icons/send.png")}
                         resizeMode="stretch"
                         style={{
                           width: 65,
@@ -359,235 +634,12 @@ const SorularimScreen = () => {
                           marginRight: 2,
                         }}
                       />
-                      <View style={{ width: "75%", marginLeft: 5 }}>
-                        <Text
-                          style={{
-                            color: "#fff",
-                            fontWeight: "bold",
-                            fontSize: 16,
-                          }}
-                          numberOfLines={3}
-                        >
-                          {speakdetail.productInfo.name}
-                        </Text>
-                        <Text
-                          style={{
-                            color: "#fff",
-                            marginTop: 5,
-                            fontWeight: "bold",
-                            fontSize: 18,
-                          }}
-                        >
-                          {speakdetail.productInfo.price} ₺
-                        </Text>
-                      </View>
-                    </View>
-                    <View
-                      style={[
-                        styles.star,
-                        {
-                          alignSelf: "flex-end",
-                          alignItems: "center",
-                        },
-                      ]}
-                    >
-                      <Text
-                        style={{
-                          color: "#fff",
-                          marginTop: 5,
-                          fontWeight: "bold",
-                          fontSize: 18,
-                          marginRight: 5,
-                        }}
-                      >
-                        {speakdetail.productInfo.rating}
-                      </Text>
-                      <Image
-                        source={require("../../assets/icons/star.png")}
-                        resizeMode="stretch"
-                        style={[
-                          styles.starIcon,
-                          {
-                            tintColor:
-                              speakdetail.productInfo.total_one === "1"
-                                ? "#FFD700"
-                                : "grey",
-                          },
-                        ]}
-                      />
-                      <Image
-                        source={require("../../assets/icons/star.png")}
-                        resizeMode="stretch"
-                        style={[
-                          styles.starIcon,
-                          {
-                            tintColor:
-                              speakdetail.productInfo.total_two === "1"
-                                ? "#FFD700"
-                                : "grey",
-                          },
-                        ]}
-                      />
-                      <Image
-                        source={require("../../assets/icons/star.png")}
-                        resizeMode="stretch"
-                        style={[
-                          styles.starIcon,
-                          {
-                            tintColor:
-                              speakdetail.productInfo.total_three === "1"
-                                ? "#FFD700"
-                                : "grey",
-                          },
-                        ]}
-                      />
-                      <Image
-                        source={require("../../assets/icons/star.png")}
-                        resizeMode="stretch"
-                        style={[
-                          styles.starIcon,
-                          {
-                            tintColor:
-                              speakdetail.productInfo.total_four === "1"
-                                ? "#FFD700"
-                                : "grey",
-                          },
-                        ]}
-                      />
-                      <Image
-                        source={require("../../assets/icons/star.png")}
-                        resizeMode="stretch"
-                        style={[
-                          styles.starIcon,
-                          {
-                            tintColor:
-                              speakdetail.productInfo.total_five === "1"
-                                ? "#FFD700"
-                                : "grey",
-                          },
-                        ]}
-                      />
-                    </View>
+                    </TouchableOpacity>
                   </View>
-                </View>
-              )}
-              <ImageBackground
-                source={require("../../assets/image/konusma.jpeg")}
-                resizeMode="cover"
-                style={styles.image}
-              >
-                <Text
-                  style={{
-                    color: "#fff",
-                    marginTop: 5,
-                    fontWeight: "bold",
-                    fontSize: 16,
-                    marginRight: 5,
-                    marginBottom: 10,
-                  }}
-                >
-                  Mesajlaşma kuralları hakkında{" "}
-                  <Text style={{ color: "#FFD700" }}>aydınlatma metni</Text>
-                </Text>
-                {speakdetail.qaMessages ? (
-                  <ScrollView style={styles.modalbody} ref={scrollViewRef} onLayout={handleOnLayout}>
-                    {speakdetail.qaMessages.map((item, index) => (
-                      <View key={index}>
-                        {item.isanswer === false ? (
-                          <View  style={styles.rightmsj}>
-                            <View style={styles.rightmsjcard}>
-                              <Text style={{ fontSize: 16, marginBottom: 10 }}>
-                                {item.message}
-                              </Text>
-                              <View style={styles.flexmsj}>
-                                <Text style={{ color: "grey" }}>
-                                  {item.date_added}
-                                </Text>
-                                <Image
-                                  source={require("../../assets/icons/tick.png")}
-                                  resizeMode="stretch"
-                                  style={{
-                                    width: 20,
-                                    height: 20,
-                                    tintColor:
-                                      item.isreaded === "1"
-                                        ? "#006a80"
-                                        : "#252525",
-                                    marginLeft: 20,
-                                  }}
-                                />
-                              </View>
-                            </View>
-                          </View>
-                        ) : (
-                          <View style={styles.leftmsj}>
-                            <View style={styles.rightmsjcard}>
-                              <Text style={{ fontSize: 16, marginBottom: 10 }}>
-                                {item.message}
-                              </Text>
-                              <View style={styles.flexmsj}>
-                                <Text style={{ color: "grey" }}>
-                                  {item.date_added}
-                                </Text>
-                                <Image
-                                  source={require("../../assets/icons/tick.png")}
-                                  resizeMode="stretch"
-                                  style={{
-                                    width: 20,
-                                    height: 20,
-                                    tintColor:
-                                      item.isreaded === "1"
-                                        ? "#006a80"
-                                        : "#252525",
-                                    marginLeft: 20,
-                                  }}
-                                />
-                              </View>
-                            </View>
-                          </View>
-                        )}
-                      </View>
-                    ))}
-                  </ScrollView>
-                ) : (
-                  <View
-                    style={{
-                      alignItems: "center",
-                      justifyContent: "center",
-                      flex: 1,
-                    }}
-                  >
-                    <ActivityIndicator size="large" color="#fff" />
-                  </View>
-                )}
-
-                <View style={styles.inputgroup}>
-                  <TextInput
-                    style={styles.input}
-                    placeholder=""
-                    autoCapitalize="sentences"
-                    // returnKeyType="done"
-                    // onSubmitEditing={() => Keyboard.dismiss()}
-                    autoCorrect={false}
-                    onChangeText={(text) => setMessage(text)}
-                    value={message}
-                  />
-                  <TouchableOpacity onPress={sendMessage}>
-                    <Image
-                      source={require("../../assets/icons/send.png")}
-                      resizeMode="stretch"
-                      style={{
-                        width: 65,
-                        height: 65,
-                        borderRadius: 10,
-                        marginRight: 2,
-                      }}
-                    />
-                  </TouchableOpacity>
-                </View>
-              </ImageBackground>
-            </View>
-          )}
+                </ImageBackground>
+              </View>
+            )}
+          </KeyboardAvoidingView>
         </SafeAreaView>
       </Modal>
     </SafeAreaView>
@@ -595,6 +647,35 @@ const SorularimScreen = () => {
 };
 
 const styles = StyleSheet.create({
+  messageContainer: {
+    alignSelf: "flex-end",
+    alignItems: "flex-end",
+    padding: 10,
+    backgroundColor: "#1976d2",
+    borderRadius: 3,
+    marginBottom: 5,
+    flexDirection: "row",
+    maxWidth: 300,
+  },
+  messageContainerReceived: {
+    alignSelf: "flex-start",
+    alignItems: "flex-start",
+    backgroundColor: "#00796b",
+  },
+  messageText: {
+    color: "#fff",
+    fontSize: 15,
+    marginEnd: 40,
+  },
+  messageTime: {
+    color: "#fff",
+    fontSize: 12,
+    opacity: 0.7,
+    marginStart: 10,
+    position: "absolute",
+    end: 10,
+    bottom: 10,
+  },
   container: {
     flex: 1,
     backgroundColor: "#fff",

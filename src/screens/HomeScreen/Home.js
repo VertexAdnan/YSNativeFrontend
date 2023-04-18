@@ -49,7 +49,7 @@ const Home = () => {
           </View>
         </View>
       )}
-      <ScrollView style={styles.scroll} onScroll={handleScroll}>
+      <ScrollView  scrollEventThrottle={16} style={styles.scroll} onScroll={handleScroll}>
         {stickyTop < 4 && <Header />}
         <Category />
         <Slider />
