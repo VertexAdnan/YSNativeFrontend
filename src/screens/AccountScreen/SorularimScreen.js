@@ -27,12 +27,10 @@ const SorularimScreen = () => {
   const [modal, setModal] = useState(false);
   const [speakdetail, setSpeakdetail] = useState([]);
   const [response, setResponse] = useState([]);
-  //  const [message, setMessage] = useState("");
   const [qaid, setQaid] = useState("");
   const [konusmalar, setKonusmalar] = useState([]);
 
   const flatListRef = useRef();
-  // const [isComponentReady, setIsComponentReady] = useState(false);
   const [messages, setMessages] = useState([]);
   const { userInfo } = useContext(AuthContext);
 
@@ -64,21 +62,15 @@ const SorularimScreen = () => {
     }
   };
 
-  // let konusmalar=[]
-
   const getSpeakinfo = async (id) => {
     try {
-      const response = await fetch(
-        // `http://193.31.116.20/qa/${id}?customer_id=${customer_id}`,
-        `http://193.31.116.20/qa/${id}`,
-        {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-        }
-      );
+      const response = await fetch(`http://193.31.116.20/qa/${id}`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+      });
 
       if (!response.ok) {
         throw new Error(`Error! status: ${response.status}`);
@@ -89,7 +81,6 @@ const SorularimScreen = () => {
       if (result) {
         setSpeakdetail(result);
         setKonusmalar(result.qaMessages.reverse());
-        // konusmalar.push(result.qaMessages.reverse())
         setQaid(id);
       } else {
         setSpeakdetail([]);
@@ -122,7 +113,6 @@ const SorularimScreen = () => {
       console.log(result);
       if (result.error === false) {
         getSpeakinfo(qaid);
-   
       } else {
         Alert.alert("Yapı Sepeti", "Mesajınız İletilemedi Tekrar deneyiniz.");
       }
@@ -135,13 +125,11 @@ const SorularimScreen = () => {
     getAsk();
   }, [control, filter]);
 
-
   const [socket, setSocket] = useState(null);
   const [message, setMessage] = useState("");
   const [connected, setConnected] = useState(false);
 
   useEffect(() => {
-   
     // Socket.IO Client instance oluştur
     const socketInstance = io(
       `http://193.31.116.20:7888/?customer_id=${userInfo.customer_id}`
@@ -152,7 +140,7 @@ const SorularimScreen = () => {
     socketInstance.on("answerToCustomer", (msg) => {
       setMessages((prevMessages) => [...prevMessages, msg]);
       getSpeakinfo();
-      console.log(msg)
+      console.log(msg);
     });
     // Socket.IO Client bağlantısının durumunu kontrol et
     socketInstance.on("connect", () => {
@@ -179,11 +167,9 @@ const SorularimScreen = () => {
       socket.emit("answerToCustomer", data);
       sendMessagelate();
       setMessage("");
-      
     }
   };
 
- 
   const renderSpeak = ({ item }) => (
     <View>
       {item.isanswer === false ? (
@@ -589,10 +575,9 @@ const SorularimScreen = () => {
                       <FlatList
                         data={konusmalar}
                         ref={flatListRef}
-                        // onLayout={handleOnLayout}
                         renderItem={renderSpeak}
-                        keyExtractor={(item,index) => index}
-                        inverted={true} // yukarı doğru kaydırma özelliği
+                        keyExtractor={(item, index) => index}
+                        inverted={true} 
                         onContentChange={() => {
                           flatListRef.current.scrollToEnd({ animated: true });
                         }}

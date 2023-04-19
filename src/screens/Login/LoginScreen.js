@@ -210,6 +210,7 @@ const LoginScreen = ({ navigation }) => {
           navigation.navigate("Home", {
             screen: "Account",
           });
+          setTimestart(false);
         } else {
           setSmsgonderloading(false);
           setSmscontrol(true);
