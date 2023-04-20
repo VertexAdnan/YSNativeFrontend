@@ -12,6 +12,7 @@ const Slider = () => {
         {
           method: 'GET',
           headers: {
+            Accept  : 'application/json',
             'Content-Type': 'application/json',
           },
         },
@@ -71,14 +72,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     borderRadius: 8,
     marginTop: 15,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 5,
-    },
-    shadowOpacity: 0.36,
-    shadowRadius: 6.68,
-    elevation: 11,
+  
   },
   slide: {
     flex: 1,

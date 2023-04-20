@@ -94,14 +94,7 @@ const styles = StyleSheet.create({
     height: '100%',
     alignItems: 'center',
     justifyContent: 'flex-start',
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 0,
-    },
-    shadowOpacity: 0.32,
-    shadowRadius: 3.46,
-    elevation: 9,
+   
     margin: 10,
     position: 'relative',
   },
