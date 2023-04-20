@@ -1,3 +1,4 @@
+
 import * as React from "react";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import Basket from "../screens/BasketScreen/Basket";
@@ -34,12 +35,14 @@ const BasketStackScreen = () => {
         name="Sepetim"
         component={Basket}
       // options={{ headerTitle: (props) => <LogoTitle {...props} />, }}
+
       />
     </BasketStack.Navigator>
   );
 };
 
 export default BasketStackScreen;
+
 const styles = StyleSheet.create({
   linearGradient: {
     // flex: 1,
@@ -56,3 +59,4 @@ const styles = StyleSheet.create({
     backgroundColor: "transparent",
   },
 });
+

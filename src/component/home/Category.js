@@ -110,15 +110,6 @@ const styles = StyleSheet.create({
     width: '100%',
     marginTop: 10,
     marginLeft: 5,
-
-    // shadowColor: '#000',
-    // shadowOffset: {
-    //   width: 0,
-    //   height: 4,
-    // },
-    // shadowOpacity: 0.32,
-    // shadowRadius: 5.46,
-    // elevation: 9,
     height: 130,
     alignItems: 'center',
     justifyContent: 'center',
@@ -128,14 +119,7 @@ const styles = StyleSheet.create({
     height: '100%',
     alignItems: 'center',
     justifyContent: 'flex-start',
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 0,
-    },
-    shadowOpacity: 0.32,
-    shadowRadius: 3.46,
-    elevation: 9,
+ 
   },
   card1: {
     width: 70,
@@ -144,6 +128,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
+ 
   },
   categoryname: {
     textAlign: 'center',
