@@ -1,5 +1,5 @@
-/* eslint-disable react-native/no-inline-styles */
-import React, { useState,useContext } from "react";
+
+import React, { useState,useContext,useEffect } from "react";
 import {
   View,
   StyleSheet,
@@ -26,6 +26,39 @@ const Home = () => {
     const offsetY = event.nativeEvent.contentOffset.y;
     setStickyTop(Math.max(0, offsetY));
   };
+
+  const getCategoryList = async () => {
+    try {
+      const response = await fetch(
+        'https://webv2.yapisepeti.com.tr/getProducts',
+        {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+        },
+      );
+
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
+
+      if (result) {
+        setCategorylist(result.categories);
+      }
+    } catch (error) {
+      console.log('CATEGORY  ' + error);
+    }
+  };
+
+  // useEffect(() => {
+  //   getCategoryList();
+  // }, []);
+
+
+
   return (
     <SafeAreaView style={styles.container}>
       {stickyTop > 4 && (
