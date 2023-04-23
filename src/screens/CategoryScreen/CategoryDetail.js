@@ -1,4 +1,4 @@
-import React, {useRef, useState, useEffect} from 'react';
+import React, { useRef, useState, useEffect } from "react";
 import {
   View,
   StyleSheet,
@@ -9,14 +9,17 @@ import {
   TouchableOpacity,
   ScrollView,
   ActivityIndicator,
-} from 'react-native';
-import Footyer from '../../component/home/Footyer';
-import LinearGradient from 'react-native-linear-gradient';
-import RadioButtonRN from 'radio-buttons-react-native';
-import SelectMultiple from 'react-native-select-multiple';
-import Modal from 'react-native-modal';
+} from "react-native";
+import Footyer from "../../component/home/Footyer";
+import LinearGradient from "react-native-linear-gradient";
+import RadioButtonRN from "radio-buttons-react-native";
+import SelectMultiple from "react-native-select-multiple";
+import Modal from "react-native-modal";
+import Stars from "react-native-stars";
 
-const API_BASE_URL = 'https://enigma.yapisepeti.com.tr/api/category';
+// const API_BASE_URL = "https://enigma.yapisepeti.com.tr/api/category";
+
+const API_BASE_URL = "https://webv2.yapisepeti.com.tr/getProducts";
 
 const fetchProducts = async (id, page) => {
   const url = `${API_BASE_URL}?path=${id}&page=${page}`;
@@ -25,10 +28,10 @@ const fetchProducts = async (id, page) => {
   return data;
 };
 
-const CategoryDetail = ({route, navigation}) => {
+const CategoryDetail = ({ route, navigation }) => {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const scrollViewRef = useRef(null);
-  const {id, name} = route.params || {};
+  const { id, name } = route.params || {};
   const [categories, setCategories] = useState([]);
   const [modalKampanya, setModalKampanya] = useState(false);
   const [modalFiltre, setModalFiltre] = useState(false);
@@ -37,33 +40,63 @@ const CategoryDetail = ({route, navigation}) => {
   const [modalfiyataraligi, setModalfiyataraligi] = useState(false);
   const [modalsatici, setModalfSatici] = useState(false);
   const [modaldaegerlendirme, setModaldegerlendirme] = useState(false);
+  const [filterInfo, setFilterınfo] = useState([]);
 
   // const [productList, setProductlist] = useState([]);
 
   const [products, setProducts] = useState([]);
   const [page, setPage] = useState(1);
 
-  const getTopCategory = async id => {
+  // const getTopCategory = async (id) => {
+  //   try {
+  //     const response = await fetch(
+  //       `https://enigma.yapisepeti.com.tr/api/category/categoryFilter?path=${id}`,
+  //       {
+  //         method: "GET",
+  //         headers: {
+  //           "Content-Type": "application/json",
+  //         },
+  //       }
+  //     );
+
+  //     if (!response.ok) {
+  //       throw new Error(`Error! status: ${response.status}`);
+  //     }
+  //     const result = await response.json();
+  //     console.log(result)
+  //     if (result) {
+  //       setCategories(result.categories);
+  //     }
+  //   } catch (error) {
+  //     console.log("CATEGORY  " + error);
+  //   }
+  // };
+ 
+ 
+  const filterMenu = async (id) => {
     try {
       const response = await fetch(
-        `https://enigma.yapisepeti.com.tr/api/category/categoryFilter?path=${id}`,
+        `https://webv2.yapisepeti.com.tr/getFilter?path=${id}`,
         {
-          method: 'GET',
+          method: "GET",
           headers: {
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
           },
-        },
+        }
       );
 
       if (!response.ok) {
         throw new Error(`Error! status: ${response.status}`);
       }
+
       const result = await response.json();
+
       if (result) {
+        setFilterınfo(result);
         setCategories(result.categories);
       }
     } catch (error) {
-      console.log('CATEGORY  ' + error);
+      console.log("filterMenu  " + error);
     }
   };
 
@@ -71,15 +104,16 @@ const CategoryDetail = ({route, navigation}) => {
     const loadProducts = async () => {
       const data = await fetchProducts(id, page);
       if (data.products.length > 0) {
-        setProducts(prevProducts => [...prevProducts, ...data.products]);
-        setPage(prevPage => prevPage + 1);
+        setProducts((prevProducts) => [...prevProducts, ...data.products]);
+        setPage((prevPage) => prevPage + 1);
       }
     };
     loadProducts();
   }, [id, page]);
 
   useEffect(() => {
-    getTopCategory(id);
+    // getTopCategory(id);
+    filterMenu(id);
   }, [id]);
 
   const handlePrevButton = () => {
@@ -108,152 +142,154 @@ const CategoryDetail = ({route, navigation}) => {
     setProducts([]);
     const data = await fetchProducts(id, page);
     if (data.products.length > 0) {
-      setProducts(prevProducts => [...prevProducts, ...data.products]);
-      setPage(prevPage => prevPage + 1);
+      setProducts((prevProducts) => [...prevProducts, ...data.products]);
+      setPage((prevPage) => prevPage + 1);
     }
   };
 
   const altkategoridata = [
     {
-      label: 'Yedek Akü ve Şarj Cihazları',
+      label: "Yedek Akü ve Şarj Cihazları",
     },
     {
-      label: 'Akülü Matkaplar',
+      label: "Akülü Matkaplar",
     },
     {
-      label: 'Akülü Dekupaj',
+      label: "Akülü Dekupaj",
     },
     {
-      label: 'Akülü Kırıcı ve Deliciler',
+      label: "Akülü Kırıcı ve Deliciler",
     },
     {
-      label: 'Akülü Daire Testere',
+      label: "Akülü Daire Testere",
     },
     {
-      label: 'El Aletleri',
+      label: "El Aletleri",
     },
   ];
   const marka = [
     {
-      label: 'Dewalt',
-      value: '1',
+      label: "Dewalt",
+      value: "1",
     },
     {
-      label: 'Bosh',
-      value: '2',
+      label: "Bosh",
+      value: "2",
     },
     {
-      label: 'EinhSelpl',
-      value: '3',
+      label: "EinhSelpl",
+      value: "3",
     },
     {
-      label: 'Makita',
-      value: '4',
+      label: "Makita",
+      value: "4",
     },
     {
-      label: 'Stanley',
-      value: '5',
+      label: "Stanley",
+      value: "5",
     },
     {
-      label: 'AEG',
-      value: '6',
+      label: "AEG",
+      value: "6",
     },
   ];
   const fiyataraligi = [
     {
-      label: '200TL-500TL',
-      value: '1',
+      label: "200TL-500TL",
+      value: "1",
     },
     {
-      label: '500TL-1000TL',
-      value: '2',
+      label: "500TL-1000TL",
+      value: "2",
     },
     {
-      label: '1000TL-1500TL',
-      value: '3',
+      label: "1000TL-1500TL",
+      value: "3",
     },
     {
-      label: '500TL-2000TL',
-      value: '4',
+      label: "500TL-2000TL",
+      value: "4",
     },
     {
-      label: '2000TL-2500TL',
-      value: '5',
+      label: "2000TL-2500TL",
+      value: "5",
     },
     {
-      label: '2500TL - ve üzeri',
-      value: '6',
+      label: "2500TL - ve üzeri",
+      value: "6",
     },
   ];
 
   const satici = [
     {
-      label: 'Çağ Ticaret',
-      value: 'Çağ Ticaret',
+      label: "Çağ Ticaret",
+      value: "Çağ Ticaret",
     },
     {
-      label: 'Alansanlı',
-      value: 'Alansanlı',
+      label: "Alansanlı",
+      value: "Alansanlı",
     },
     {
-      label: 'Tophan Makina',
-      value: 'Tophan Makina',
+      label: "Tophan Makina",
+      value: "Tophan Makina",
     },
     {
-      label: 'Çetin Ticaret',
-      value: 'Çetin Ticaret',
+      label: "Çetin Ticaret",
+      value: "Çetin Ticaret",
     },
     {
-      label: 'AEG Yapı',
-      value: 'AEG Yapı',
+      label: "AEG Yapı",
+      value: "AEG Yapı",
     },
     {
-      label: 'Şenel Yapı',
-      value: 'Şenel Yapı',
+      label: "Şenel Yapı",
+      value: "Şenel Yapı",
     },
   ];
   const yildiz = [
     {
       label: `1 Yıldız ve Üzeri`,
-      value: '1',
+      value: "1",
     },
     {
-      label: '2 Yıldız ve Üzeri',
-      value: '2',
+      label: "2 Yıldız ve Üzeri",
+      value: "2",
     },
     {
-      label: '3 Yıldız ve Üzeri',
-      value: '3',
+      label: "3 Yıldız ve Üzeri",
+      value: "3",
     },
     {
-      label: '4 Yıldız ve Üzeri',
-      value: '4',
+      label: "4 Yıldız ve Üzeri",
+      value: "4",
     },
   ];
 
-  const animationIn = 'slideInLeft';
-  const animationOut = 'slideOutLeft';
+  const animationIn = "slideInLeft";
+  const animationOut = "slideOutLeft";
+
 
   return (
     <SafeAreaView style={styles.container}>
       <LinearGradient
-        colors={['#fda13d', '#ff3d4e']}
+        colors={["#fda13d", "#ff3d4e"]}
         style={styles.gradient}
-        start={{x: 0, y: 0.5}}
-        end={{x: 1, y: 0.5}}>
+        start={{ x: 0, y: 0.5 }}
+        end={{ x: 1, y: 0.5 }}
+      >
         <Text></Text>
-        <Text style={{color: '#fff', fontSize: 18, fontWeight: '700'}}>
+        <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>
           {name}({id})
         </Text>
         <TouchableOpacity onPress={handlePrevButton}>
           <Image
-            source={require('../../assets/icons/paylas2.png')}
+            source={require("../../assets/icons/paylas2.png")}
             resizeMode="contain"
             style={{
               width: 22,
               height: 22,
               // marginRight:15,
-              tintColor: '#fff',
+              tintColor: "#fff",
             }}
           />
         </TouchableOpacity>
@@ -262,7 +298,7 @@ const CategoryDetail = ({route, navigation}) => {
         <View style={styles.headerbody1}>
           <View style={styles.boxtwo}>
             <Image
-              source={require('../../assets/icons/home/search.png')}
+              source={require("../../assets/icons/home/search.png")}
               resizeMode="contain"
               style={{
                 width: 30,
@@ -273,7 +309,7 @@ const CategoryDetail = ({route, navigation}) => {
               style={styles.input}
               placeholder="Ürün,Kategori veya Mağaza ara"
               autoCapitalize="characters"
-              placeholderTextColor={'grey'}
+              placeholderTextColor={"grey"}
               numberOfLines={1}
             />
           </View>
@@ -281,9 +317,10 @@ const CategoryDetail = ({route, navigation}) => {
         <View style={styles.headerbody2}>
           <TouchableOpacity
             onPress={() => setModalFiltre(true)}
-            style={styles.icongroup}>
+            style={styles.icongroup}
+          >
             <Image
-              source={require('../../assets/icons/filter.png')}
+              source={require("../../assets/icons/filter.png")}
               resizeMode="contain"
               style={{
                 width: 17,
@@ -297,15 +334,16 @@ const CategoryDetail = ({route, navigation}) => {
             style={{
               borderWidth: 1,
               width: 1,
-              height: '70%',
-              borderColor: 'lightgrey',
+              height: "70%",
+              borderColor: "lightgrey",
             }}
           />
           <TouchableOpacity
             onPress={() => setModalKampanya(true)}
-            style={styles.icongroup}>
+            style={styles.icongroup}
+          >
             <Image
-              source={require('../../assets/icons/sirala.png')}
+              source={require("../../assets/icons/sirala.png")}
               resizeMode="contain"
               style={{
                 width: 17,
@@ -322,22 +360,24 @@ const CategoryDetail = ({route, navigation}) => {
         // animationType="slide"
         transparent={true}
         isVisible={modalKampanya}
-        style={{margin:0}}
+        style={{ margin: 0 }}
         animationIn={animationIn}
         animationOut={animationOut}
         onRequestClose={() => {
           setModalKampanya(!modalKampanya);
-        }}>
+        }}
+      >
         <SafeAreaView style={styles.centeredView}>
           <View style={styles.modalView}>
             <TouchableOpacity onPress={() => setModalKampanya(!modalKampanya)}>
               <Text
                 style={{
-                  fontWeight: 'bold',
+                  fontWeight: "bold",
                   fontSize: 16,
-                  color: '#ff6000',
-                  alignSelf: 'flex-end',
-                }}>
+                  color: "#ff6000",
+                  alignSelf: "flex-end",
+                }}
+              >
                 Kapat
               </Text>
             </TouchableOpacity>
@@ -351,22 +391,22 @@ const CategoryDetail = ({route, navigation}) => {
               <Text style={styles.modalbodytext}>Ücretsiz Kargo</Text>
               <View style={styles.cizgi} />
               <Image
-                source={require('../../assets/image/category/avantajliodeme.png')}
+                source={require("../../assets/image/category/avantajliodeme.png")}
                 resizeMode="stretch"
                 style={styles.modalimage}
               />
               <Image
-                source={require('../../assets/image/category/hizlikargo.png')}
+                source={require("../../assets/image/category/hizlikargo.png")}
                 resizeMode="stretch"
                 style={styles.modalimage}
               />
               <Image
-                source={require('../../assets/image/category/superindirim.png')}
+                source={require("../../assets/image/category/superindirim.png")}
                 resizeMode="stretch"
                 style={styles.modalimage}
               />
               <Image
-                source={require('../../assets/image/category/6aytaksit.png')}
+                source={require("../../assets/image/category/6aytaksit.png")}
                 resizeMode="stretch"
                 style={styles.modalimage}
               />
@@ -382,27 +422,29 @@ const CategoryDetail = ({route, navigation}) => {
         isVisible={modalFiltre}
         animationIn={animationIn}
         animationOut={animationOut}
-        style={{margin:0}}
+        style={{ margin: 0 }}
         onBackdropPress={() => {
           setModalFiltre(!modalFiltre);
-        }}>
+        }}
+      >
         <SafeAreaView style={styles.centeredView}>
           <View style={styles.modalView}>
             <ScrollView>
               <TouchableOpacity onPress={() => setModalFiltre(!modalFiltre)}>
                 <Text
                   style={{
-                    fontWeight: 'bold',
+                    fontWeight: "bold",
                     fontSize: 16,
-                    color: '#ff6000',
-                    alignSelf: 'flex-end',
-                  }}>
+                    color: "#ff6000",
+                    alignSelf: "flex-end",
+                  }}
+                >
                   Kapat
                 </Text>
               </TouchableOpacity>
               <View style={styles.modalinputCard}>
                 <Image
-                  source={require('../../assets/icons/home/search.png')}
+                  source={require("../../assets/icons/home/search.png")}
                   resizeMode="contain"
                   style={{
                     width: 30,
@@ -413,7 +455,7 @@ const CategoryDetail = ({route, navigation}) => {
                   style={styles.modalinput}
                   placeholder="Sonuclarda Ara"
                   autoCapitalize="characters"
-                  placeholderTextColor={'grey'}
+                  placeholderTextColor={"grey"}
                   numberOfLines={1}
                 />
               </View>
@@ -421,10 +463,11 @@ const CategoryDetail = ({route, navigation}) => {
               <View style={styles.modalbody}>
                 <TouchableOpacity
                   onPress={() => stModalaltcategory(!modalaltcategory)}
-                  style={styles.modalbuttongroup}>
+                  style={styles.modalbuttongroup}
+                >
                   <Text style={styles.modalkategoritext}>Alt Kategoriler</Text>
                   <Image
-                    source={require('../../assets/icons/bottomarrow.png')}
+                    source={require("../../assets/icons/bottomarrow.png")}
                     resizeMode="contain"
                     style={{
                       width: 15,
@@ -437,7 +480,7 @@ const CategoryDetail = ({route, navigation}) => {
                   <View>
                     <View style={styles.modalinputCard}>
                       <Image
-                        source={require('../../assets/icons/home/search.png')}
+                        source={require("../../assets/icons/home/search.png")}
                         resizeMode="contain"
                         style={{
                           width: 30,
@@ -448,18 +491,18 @@ const CategoryDetail = ({route, navigation}) => {
                         style={styles.modalinput}
                         placeholder="Kategori Ara"
                         autoCapitalize="characters"
-                        placeholderTextColor={'grey'}
+                        placeholderTextColor={"grey"}
                         numberOfLines={1}
                       />
                     </View>
-                    <ScrollView style={{marginTop: 5}}>
+                    <ScrollView style={{ marginTop: 5 }}>
                       <RadioButtonRN
                         data={altkategoridata}
                         box={false}
                         initial={0}
                         circleSize={14}
-                        activeColor={'#ff6000'}
-                        textColor={'#252525'}
+                        activeColor={"#ff6000"}
+                        textColor={"#252525"}
                       />
                     </ScrollView>
                   </View>
@@ -467,10 +510,11 @@ const CategoryDetail = ({route, navigation}) => {
                 <View style={styles.cizgi} />
                 <TouchableOpacity
                   onPress={() => setModalmarka(!modalmarka)}
-                  style={styles.modalbuttongroup}>
+                  style={styles.modalbuttongroup}
+                >
                   <Text style={styles.modalkategoritext}>Marka</Text>
                   <Image
-                    source={require('../../assets/icons/bottomarrow.png')}
+                    source={require("../../assets/icons/bottomarrow.png")}
                     resizeMode="contain"
                     style={{
                       width: 15,
@@ -483,7 +527,7 @@ const CategoryDetail = ({route, navigation}) => {
                   <View>
                     <View style={styles.modalinputCard}>
                       <Image
-                        source={require('../../assets/icons/home/search.png')}
+                        source={require("../../assets/icons/home/search.png")}
                         resizeMode="contain"
                         style={{
                           width: 30,
@@ -494,13 +538,13 @@ const CategoryDetail = ({route, navigation}) => {
                         style={styles.modalinput}
                         placeholder="Markalarda Ara"
                         autoCapitalize="characters"
-                        placeholderTextColor={'grey'}
+                        placeholderTextColor={"grey"}
                         numberOfLines={1}
                       />
                     </View>
 
                     <SelectMultiple
-                      rowStyle={{padding: 5, borderBottomWidth: 0}}
+                      rowStyle={{ padding: 5, borderBottomWidth: 0 }}
                       items={marka}
                     />
                   </View>
@@ -509,10 +553,11 @@ const CategoryDetail = ({route, navigation}) => {
 
                 <TouchableOpacity
                   onPress={() => setModalfiyataraligi(!modalfiyataraligi)}
-                  style={styles.modalbuttongroup}>
+                  style={styles.modalbuttongroup}
+                >
                   <Text style={styles.modalkategoritext}>Fiyat Aralığı</Text>
                   <Image
-                    source={require('../../assets/icons/bottomarrow.png')}
+                    source={require("../../assets/icons/bottomarrow.png")}
                     resizeMode="contain"
                     style={{
                       width: 15,
@@ -525,24 +570,26 @@ const CategoryDetail = ({route, navigation}) => {
                   <View>
                     <View
                       style={{
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                      }}>
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                      }}
+                    >
                       <View
                         style={[
                           styles.modalinputCard,
                           {
                             height: 40,
                             borderWidth: 1,
-                            borderColor: 'lightgrey',
+                            borderColor: "lightgrey",
                           },
-                        ]}>
+                        ]}
+                      >
                         <TextInput
-                          style={[styles.modalinput, {width: 70}]}
+                          style={[styles.modalinput, { width: 70 }]}
                           placeholder="En az"
                           autoCapitalize="characters"
-                          placeholderTextColor={'grey'}
+                          placeholderTextColor={"grey"}
                           numberOfLines={1}
                         />
                       </View>
@@ -552,21 +599,22 @@ const CategoryDetail = ({route, navigation}) => {
                           {
                             height: 40,
                             borderWidth: 1,
-                            borderColor: 'lightgrey',
+                            borderColor: "lightgrey",
                           },
-                        ]}>
+                        ]}
+                      >
                         <TextInput
-                          style={[styles.modalinput, {width: 70}]}
+                          style={[styles.modalinput, { width: 70 }]}
                           placeholder="En Fazla"
                           autoCapitalize="characters"
-                          placeholderTextColor={'grey'}
+                          placeholderTextColor={"grey"}
                           numberOfLines={1}
                         />
                       </View>
                       <View
                         style={{
-                          backgroundColor: '#fff',
-                          shadowColor: '#000',
+                          backgroundColor: "#fff",
+                          shadowColor: "#000",
                           shadowOffset: {
                             width: 0,
                             height: 2,
@@ -575,12 +623,13 @@ const CategoryDetail = ({route, navigation}) => {
                           shadowRadius: 3.84,
                           elevation: 5,
                           height: 40,
-                          alignItems: 'center',
-                          justifyContent: 'center',
+                          alignItems: "center",
+                          justifyContent: "center",
                           width: 40,
-                        }}>
+                        }}
+                      >
                         <Image
-                          source={require('../../assets/icons/home/search.png')}
+                          source={require("../../assets/icons/home/search.png")}
                           resizeMode="contain"
                           style={{
                             width: 30,
@@ -591,7 +640,7 @@ const CategoryDetail = ({route, navigation}) => {
                     </View>
 
                     <SelectMultiple
-                      rowStyle={{padding: 5, borderBottomWidth: 0}}
+                      rowStyle={{ padding: 5, borderBottomWidth: 0 }}
                       items={fiyataraligi}
                     />
                   </View>
@@ -600,10 +649,11 @@ const CategoryDetail = ({route, navigation}) => {
 
                 <TouchableOpacity
                   onPress={() => setModalfSatici(!modalsatici)}
-                  style={styles.modalbuttongroup}>
+                  style={styles.modalbuttongroup}
+                >
                   <Text style={styles.modalkategoritext}>Satıcı</Text>
                   <Image
-                    source={require('../../assets/icons/bottomarrow.png')}
+                    source={require("../../assets/icons/bottomarrow.png")}
                     resizeMode="contain"
                     style={{
                       width: 15,
@@ -616,7 +666,7 @@ const CategoryDetail = ({route, navigation}) => {
                   <View>
                     <View style={styles.modalinputCard}>
                       <Image
-                        source={require('../../assets/icons/home/search.png')}
+                        source={require("../../assets/icons/home/search.png")}
                         resizeMode="contain"
                         style={{
                           width: 30,
@@ -627,12 +677,12 @@ const CategoryDetail = ({route, navigation}) => {
                         style={styles.modalinput}
                         placeholder="Satıcı Ara"
                         autoCapitalize="characters"
-                        placeholderTextColor={'grey'}
+                        placeholderTextColor={"grey"}
                         numberOfLines={1}
                       />
                     </View>
                     <SelectMultiple
-                      rowStyle={{padding: 5, borderBottomWidth: 0}}
+                      rowStyle={{ padding: 5, borderBottomWidth: 0 }}
                       items={satici}
                     />
                   </View>
@@ -640,12 +690,13 @@ const CategoryDetail = ({route, navigation}) => {
                 <View style={styles.cizgi} />
                 <TouchableOpacity
                   onPress={() => setModaldegerlendirme(!modaldaegerlendirme)}
-                  style={styles.modalbuttongroup}>
+                  style={styles.modalbuttongroup}
+                >
                   <Text style={styles.modalkategoritext}>
                     Değerlendirme Puanı
                   </Text>
                   <Image
-                    source={require('../../assets/icons/bottomarrow.png')}
+                    source={require("../../assets/icons/bottomarrow.png")}
                     resizeMode="contain"
                     style={{
                       width: 15,
@@ -655,25 +706,26 @@ const CategoryDetail = ({route, navigation}) => {
                   />
                 </TouchableOpacity>
                 {modaldaegerlendirme && (
-                  <View style={{marginTop: 10}}>
+                  <View style={{ marginTop: 10 }}>
                     <SelectMultiple
-                      rowStyle={{padding: 5, borderBottomWidth: 0}}
+                      rowStyle={{ padding: 5, borderBottomWidth: 0 }}
                       items={yildiz}
-                      renderLabel={item => (
-                        <View style={{flexDirection: 'row'}}>
+                      renderLabel={(item) => (
+                        <View style={{ flexDirection: "row" }}>
                           <Image
-                            source={require('../../assets/icons/star.png')}
+                            source={require("../../assets/icons/star.png")}
                             resizeMode="contain"
                             style={{
                               width: 18,
                               height: 18,
-                              tintColor: '#ffd700',
+                              tintColor: "#ffd700",
                               marginRight: 5,
                             }}
                           />
                           <Text>{item}</Text>
                         </View>
-                      )}></SelectMultiple>
+                      )}
+                    ></SelectMultiple>
                   </View>
                 )}
               </View>
@@ -686,7 +738,7 @@ const CategoryDetail = ({route, navigation}) => {
           <View style={styles.ickategori}>
             <TouchableOpacity onPress={handlePrevButton}>
               <Image
-                source={require('../../assets/icons/back.png')}
+                source={require("../../assets/icons/back.png")}
                 resizeMode="contain"
                 style={{
                   width: 25,
@@ -699,19 +751,21 @@ const CategoryDetail = ({route, navigation}) => {
               pagingEnabled={false}
               horizontal
               ref={scrollViewRef}
-              showsHorizontalScrollIndicator={false}>
+              showsHorizontalScrollIndicator={false}
+            >
               {categories.map((category, index) => (
                 <TouchableOpacity
                   onPress={() => filtered(category.category_id, 1)}
                   key={index}
-                  style={styles.ickategoricard}>
+                  style={styles.ickategoricard}
+                >
                   <Text>{category.name}</Text>
                 </TouchableOpacity>
               ))}
             </ScrollView>
             <TouchableOpacity onPress={handleNextButton}>
               <Image
-                source={require('../../assets/icons/next.png')}
+                source={require("../../assets/icons/next.png")}
                 resizeMode="contain"
                 style={{
                   width: 25,
@@ -726,16 +780,17 @@ const CategoryDetail = ({route, navigation}) => {
               <TouchableOpacity
                 key={index}
                 onPress={() =>
-                  navigation.navigate('Category', {
-                    screen: 'Urun Detayı',
+                  navigation.navigate("Category", {
+                    screen: "Urun Detayı",
                     params: {
-                      id: 1,
+                      id: item.product_id,
                     },
                   })
                 }
-                style={styles.productcard}>
+                style={styles.productcard}
+              >
                 <Image
-                  source={{uri: item.thumb}}
+                  source={{ uri: item.image }}
                   resizeMode="stretch"
                   style={styles.productImage}
                 />
@@ -743,32 +798,28 @@ const CategoryDetail = ({route, navigation}) => {
                   {item.name}
                 </Text>
                 <View style={styles.star}>
-                  <Image
-                    source={require('../../assets/icons/star.png')}
-                    resizeMode="stretch"
-                    style={styles.starIcon}
+                  <Stars
+                    default={item.rating}
+                    count={5}
+                    half={false}
+                    starSize={50}
+                    disabled={true}
+                    fullStar={
+                      <Image
+                        source={require("../../assets/icons/star.png")}
+                        resizeMode="stretch"
+                        style={[styles.starIcon, { tintColor: "#FFD700" }]}
+                      />
+                    }
+                    emptyStar={
+                      <Image
+                        source={require("../../assets/icons/star.png")}
+                        resizeMode="stretch"
+                        style={styles.starIcon}
+                      />
+                    }
                   />
-                  <Image
-                    source={require('../../assets/icons/star.png')}
-                    resizeMode="stretch"
-                    style={styles.starIcon}
-                  />
-                  <Image
-                    source={require('../../assets/icons/star.png')}
-                    resizeMode="stretch"
-                    style={styles.starIcon}
-                  />
-                  <Image
-                    source={require('../../assets/icons/star.png')}
-                    resizeMode="stretch"
-                    style={styles.starIcon}
-                  />
-                  <Image
-                    source={require('../../assets/icons/star.png')}
-                    resizeMode="stretch"
-                    style={styles.starIcon}
-                  />
-                  <Text>(0)</Text>
+                  <Text>{item.ratingCount}</Text>
                 </View>
                 {item.discounted === true ? (
                   <>
@@ -778,7 +829,7 @@ const CategoryDetail = ({route, navigation}) => {
                         %{item.discountRate}
                       </Text>
                     </View>
-                    <Text style={[styles.price, {color: '#008000'}]}>
+                    <Text style={[styles.price, { color: "#008000" }]}>
                       {item.special}
                     </Text>
                   </>
@@ -791,7 +842,7 @@ const CategoryDetail = ({route, navigation}) => {
                 </TouchableOpacity>
                 <TouchableOpacity style={styles.favoritebuton}>
                   <Image
-                    source={require('../../assets/icons/favorite.png')}
+                    source={require("../../assets/icons/favorite.png")}
                     resizeMode="contain"
                     style={{
                       width: 20,
@@ -801,7 +852,7 @@ const CategoryDetail = ({route, navigation}) => {
                 </TouchableOpacity>
                 <TouchableOpacity style={styles.sharebuton}>
                   <Image
-                    source={require('../../assets/icons/share.png')}
+                    source={require("../../assets/icons/share.png")}
                     resizeMode="contain"
                     style={{
                       width: 20,
@@ -812,17 +863,18 @@ const CategoryDetail = ({route, navigation}) => {
               </TouchableOpacity>
             ))}
 
-            <Footyer visible={true}/>
+            <Footyer visible={true} />
           </View>
         </ScrollView>
       ) : (
         <View
           style={{
-            width: '100%',
-            height: '50%',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}>
+            width: "100%",
+            height: "50%",
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
           <ActivityIndicator size="large" color="#ff6000" />
         </View>
       )}
@@ -833,36 +885,36 @@ const CategoryDetail = ({route, navigation}) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: "#fff",
   },
   gradient: {
-    width: '100%',
+    width: "100%",
     height: 50,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     padding: 15,
   },
 
   header: {
-    width: '100%',
+    width: "100%",
     height: 120,
   },
   headerbody1: {
-    width: '100%',
-    flexDirection: 'row',
-    height: '60%',
-    alignItems: 'center',
-    justifyContent: 'center',
+    width: "100%",
+    flexDirection: "row",
+    height: "60%",
+    alignItems: "center",
+    justifyContent: "center",
     padding: 5,
   },
   boxtwo: {
-    backgroundColor: '#fff',
+    backgroundColor: "#fff",
     padding: 5,
     margin: 10,
     borderRadius: 5,
-    flexDirection: 'row',
-    shadowColor: '#000',
+    flexDirection: "row",
+    shadowColor: "#000",
     shadowOffset: {
       width: 0,
       height: 1,
@@ -870,21 +922,21 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.22,
     shadowRadius: 2.22,
     elevation: 3,
-    alignItems: 'center',
+    alignItems: "center",
     marginTop: 10,
   },
   input: {
-    width: '90%',
+    width: "90%",
     fontSize: 16,
-    height: '100%',
+    height: "100%",
   },
   headerbody2: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-around',
-    height: '40%',
-    width: '90%',
-    shadowColor: '#000',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-around",
+    height: "40%",
+    width: "90%",
+    shadowColor: "#000",
     shadowOffset: {
       width: 0,
       height: 1,
@@ -892,33 +944,33 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.22,
     shadowRadius: 2.22,
     elevation: 3,
-    backgroundColor: '#fff',
-    alignSelf: 'center',
+    backgroundColor: "#fff",
+    alignSelf: "center",
     borderRadius: 5,
   },
   icongroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
   },
   icontext: {
-    color: '#5b5b5b',
+    color: "#5b5b5b",
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: "600",
   },
   body: {
     flex: 1,
   },
   ickategori: {
     marginTop: 20,
-    width: '100%',
+    width: "100%",
     height: 70,
-    backgroundColor: '#fff',
+    backgroundColor: "#fff",
     padding: 10,
-    alignItems: 'center',
-    justifyContent: 'space-around',
-    flexDirection: 'row',
-    shadowColor: '#000',
+    alignItems: "center",
+    justifyContent: "space-around",
+    flexDirection: "row",
+    shadowColor: "#000",
     shadowOffset: {
       width: 0,
       height: 1,
@@ -929,59 +981,60 @@ const styles = StyleSheet.create({
     elevation: 3,
   },
   box: {
-    borderColor: 'lightgrey',
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderColor: "lightgrey",
+    alignItems: "center",
+    justifyContent: "center",
     padding: 5,
   },
   ickategoricard: {
-    width: 150,
-    height: '100%',
-    alignItems: 'center',
-    justifyContent: 'center',
+    // width: 150,
+    height: "100%",
+    alignItems: "center",
+    justifyContent: "center",
     borderWidth: 1,
-    borderColor: 'lightgrey',
+    borderColor: "lightgrey",
     borderRadius: 10,
     marginRight: 10,
+    padding: 10,
   },
   productBody: {
-    width: '100%',
-    height: '100%',
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'center',
+    width: "100%",
+    height: "100%",
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    justifyContent: "center",
     padding: 10,
     marginBottom: 100,
   },
   productcard: {
-    width: '44%',
+    width: "44%",
     height: 350,
-    alignItems: 'flex-start',
-    justifyContent: 'space-around',
+    alignItems: "flex-start",
+    justifyContent: "space-around",
     margin: 10,
-    position: 'relative',
+    position: "relative",
     // marginBottom: 20,
   },
   productImage: {
     height: 180,
-    width: '90%',
+    width: "90%",
     margin: 10,
   },
   price: {
     fontSize: 16,
-    color: '#252525',
-    fontWeight: '600',
+    color: "#252525",
+    fontWeight: "600",
     marginLeft: 10,
     marginTop: 10,
   },
   addBasket: {
-    alignSelf: 'center',
+    alignSelf: "center",
     marginTop: 10,
     borderWidth: 1,
     padding: 5,
-    width: '100%',
-    alignItems: 'center',
+    width: "100%",
+    alignItems: "center",
     borderRadius: 5,
   },
   productname: {
@@ -989,23 +1042,23 @@ const styles = StyleSheet.create({
     marginLeft: 10,
   },
   star: {
-    flexDirection: 'row',
+    flexDirection: "row",
     marginLeft: 10,
   },
   starIcon: {
-    tintColor: 'darkgrey',
+    tintColor: "darkgrey",
     width: 15,
     height: 15,
     marginRight: 5,
   },
   favoritebuton: {
-    position: 'absolute',
+    position: "absolute",
     top: 10,
     right: 10,
-    backgroundColor: '#fff',
+    backgroundColor: "#fff",
     padding: 5,
     borderRadius: 100,
-    shadowColor: '#000',
+    shadowColor: "#000",
     shadowOffset: {
       width: 0,
       height: 2,
@@ -1016,13 +1069,13 @@ const styles = StyleSheet.create({
     elevation: 5,
   },
   sharebuton: {
-    position: 'absolute',
+    position: "absolute",
     top: 10,
     left: 10,
-    backgroundColor: '#fff',
+    backgroundColor: "#fff",
     padding: 5,
     borderRadius: 100,
-    shadowColor: '#000',
+    shadowColor: "#000",
     shadowOffset: {
       width: 0,
       height: 2,
@@ -1033,38 +1086,37 @@ const styles = StyleSheet.create({
     elevation: 5,
   },
   discount: {
-    flexDirection: 'row',
+    flexDirection: "row",
     marginTop: 10,
     marginLeft: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   firstDiscountext: {
-    color: 'darkgrey',
+    color: "darkgrey",
     marginRight: 10,
-    color: 'darkgrey',
-    textDecorationLine: 'line-through',
+    color: "darkgrey",
+    textDecorationLine: "line-through",
     fontSize: 16,
   },
   secondDiscountext: {
     fontSize: 16,
-    color: '#008000',
-    fontWeight: '600',
+    color: "#008000",
+    fontWeight: "600",
   },
   centeredView: {
     flex: 1,
-    justifyContent: 'flex-start',
-    alignItems: 'flex-start',
+    justifyContent: "flex-start",
+    alignItems: "flex-start",
     // marginTop: 22,
-    height: '80%',
- 
+    height: "80%",
   },
   modalView: {
     // margin: 20,
-    backgroundColor: 'white',
+    backgroundColor: "white",
     padding: 20,
     // alignItems: 'center',
-    shadowColor: '#000',
+    shadowColor: "#000",
     shadowOffset: {
       width: 0,
       height: 2,
@@ -1072,10 +1124,10 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.25,
     shadowRadius: 4,
     elevation: 5,
-    height: '91%',
+    height: "91%",
   },
   modalbody: {
-    height: '100%',
+    height: "100%",
     width: 230,
     padding: 10,
     marginTop: 5,
@@ -1083,36 +1135,36 @@ const styles = StyleSheet.create({
   modalbodyheadertext: {
     marginTop: 20,
     fontSize: 14,
-    color: '#252525',
-    fontWeight: '700',
+    color: "#252525",
+    fontWeight: "700",
   },
   modalbodytext: {
     marginBottom: 5,
-    color: '#252525',
+    color: "#252525",
   },
   cizgi: {
     borderWidth: 1,
-    borderColor: 'lightgrey',
+    borderColor: "lightgrey",
     marginTop: 10,
     marginBottom: 20,
   },
   modalimage: {
-    width: '100%',
+    width: "100%",
     height: 100,
     marginBottom: 10,
   },
   modalbuttongroup: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'flex-start',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "flex-start",
   },
   modalinputCard: {
-    backgroundColor: '#fff',
+    backgroundColor: "#fff",
     padding: 5,
     marginBottom: 10,
     borderRadius: 5,
-    flexDirection: 'row',
-    shadowColor: '#000',
+    flexDirection: "row",
+    shadowColor: "#000",
     shadowOffset: {
       width: 0,
       height: 1,
@@ -1120,18 +1172,18 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.22,
     shadowRadius: 2.22,
     elevation: 3,
-    alignItems: 'center',
+    alignItems: "center",
     marginTop: 10,
   },
   modalinput: {
     // width: '90%',
     fontSize: 16,
-    height: '100%',
+    height: "100%",
   },
   modalkategoritext: {
     fontSize: 14,
-    color: '#252525',
-    fontWeight: '700',
+    color: "#252525",
+    fontWeight: "700",
   },
 });
 

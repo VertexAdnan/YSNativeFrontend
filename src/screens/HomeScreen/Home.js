@@ -1,5 +1,4 @@
-
-import React, { useState,useContext,useEffect } from "react";
+import React, { useState, useContext, useEffect } from "react";
 import {
   View,
   StyleSheet,
@@ -27,37 +26,7 @@ const Home = () => {
     setStickyTop(Math.max(0, offsetY));
   };
 
-  const getCategoryList = async () => {
-    try {
-      const response = await fetch(
-        'https://webv2.yapisepeti.com.tr/getProducts',
-        {
-          method: 'GET',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-        },
-      );
-
-      if (!response.ok) {
-        throw new Error(`Error! status: ${response.status}`);
-      }
-
-      const result = await response.json();
-
-      if (result) {
-        setCategorylist(result.categories);
-      }
-    } catch (error) {
-      console.log('CATEGORY  ' + error);
-    }
-  };
-
-  // useEffect(() => {
-  //   getCategoryList();
-  // }, []);
-
-
+  // discounted,topsold,mostviewed
 
   return (
     <SafeAreaView style={styles.container}>
@@ -82,17 +51,29 @@ const Home = () => {
           </View>
         </View>
       )}
-      <ScrollView  scrollEventThrottle={16} style={styles.scroll} onScroll={handleScroll}>
+      <ScrollView
+        scrollEventThrottle={16}
+        style={styles.scroll}
+        onScroll={handleScroll}
+      >
         {stickyTop < 4 && <Header />}
         <Category />
         <Slider />
         <Slider2 />
-        <Offer title="Süper Fiyat" secondScroll={false} />
+        <Offer title="Süper Fiyat" type="topsold" secondScroll={false} />
         <Reklam />
-        <Offer title="İndirimli Ürünler" secondScroll={false} />
-        <Offer title="İlgini Çekebilecek Ürünler" econdScroll={false} />
+        <Offer
+          title="İndirimli Ürünler"
+          type="discounted"
+          secondScroll={false}
+        />
+        <Offer
+          title="İlgini Çekebilecek Ürünler"
+          type="mostviewed"
+          secondScroll={false}
+        />
         <Teknolojik />
-        <Offer title="Keşfetmeye Başla" secondScroll={true} />
+        <Offer title="Keşfetmeye Başla" type="" secondScroll={false} />
         <CategoryOffer
           image={require("../../assets/image/home/category1.webp")}
         />

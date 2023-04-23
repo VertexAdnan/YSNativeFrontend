@@ -125,6 +125,7 @@ const YorumlarimScreen = () => {
         }
       } else {
         setIsloading(true);
+
         try {
           const response = await fetch(
             `https://webv1.yapisepeti.com.tr/review/addtoseller/?customer_id=3356`,
@@ -444,7 +445,7 @@ const YorumlarimScreen = () => {
               <View key={index}>
                 <View style={styles.cardone}>
                   <Image
-                   source={{ uri: item.image }}
+                    source={{ uri: item.image }}
                     // source={require("../../assets/image/home/superfiyat1.jpeg")}
                     resizeMode="stretch"
                     style={{
@@ -1018,7 +1019,7 @@ const YorumlarimScreen = () => {
                 <View style={[styles.flex, { width: "80%" }]}>
                   <Image
                     // source={require("../../assets/image/home/superfiyat1.jpeg")}
-                   source={{ uri:modalItem&& modalItem.image }}
+                    source={{ uri: modalItem && modalItem.image }}
                     resizeMode="stretch"
                     style={{
                       width: 85,

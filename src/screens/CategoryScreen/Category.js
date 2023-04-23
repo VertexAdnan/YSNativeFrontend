@@ -1,4 +1,4 @@
-import React, {useState, useEffect} from 'react';
+import React, { useState, useEffect } from "react";
 import {
   SafeAreaView,
   StyleSheet,
@@ -8,23 +8,52 @@ import {
   ScrollView,
   TouchableOpacity,
   ActivityIndicator,
-} from 'react-native';
+} from "react-native";
 
-const Category = ({navigation}) => {
-  const [number, setNumber] = useState(1073);
+const Category = ({ navigation }) => {
+  const [number, setNumber] = useState();
   const [categoryList, setCategorylist] = useState([]);
   const [category, setCategory] = useState();
+  const [anacategory, setAnacategoryname] = useState("");
+
+  const [allcategorys, setAllcategorys] = useState([]);
+
+  const getAllcategories = async () => {
+    try {
+      const response = await fetch(
+        `https://webv2.yapisepeti.com.tr/getCategoriesMain`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
+      // console.log(result);
+      if (result) {
+        setAllcategorys(result);
+      }
+    } catch (error) {
+      console.log("CATEGORY  " + error);
+    }
+  };
 
   const getCategoryList = async () => {
     try {
       const response = await fetch(
-        'https://enigma.yapisepeti.com.tr/api/Mainmenu',
+        "https://enigma.yapisepeti.com.tr/api/Mainmenu",
         {
-          method: 'GET',
+          method: "GET",
           headers: {
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
           },
-        },
+        }
       );
 
       if (!response.ok) {
@@ -37,220 +66,98 @@ const Category = ({navigation}) => {
         setCategorylist(result.categories);
       }
     } catch (error) {
-      console.log('CATEGORY  ' + error);
+      console.log("CATEGORY  " + error);
     }
   };
 
   useEffect(() => {
+    getAllcategories();
     getCategoryList();
   }, []);
 
   useEffect(() => {
-    const firstCategories = categoryList.find(
-      category => category.category_id === '1073',
-    );
-    setCategory(firstCategories);
-  }, [categoryList]);
+    const firstcategory = allcategorys.find((item) => item);
+    if (firstcategory !== undefined) {
+      filterCategory(firstcategory.category_id);
+    }
+  }, [allcategorys]);
 
-  const filterCategory = async number => {
-    const categorys = categoryList.find(item => {
+  const filterCategory = async (number, anacategoryname) => {
+    const categorys = categoryList.find((item) => {
       return item.category_id == number;
     });
     setCategory(categorys);
     setNumber(number);
+    setAnacategoryname(anacategoryname);
   };
 
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView style={styles.boxLeft}>
-        <TouchableOpacity
-          onPress={() => filterCategory(1073)}
-          style={[
-            styles.card,
-            {borderWidth: 1, borderColor: number === 1073 ? '#ff6000' : '#fff'},
-          ]}>
-          <Image
-            source={require('../../assets/icons/home/yapi_malzemeleri.png')}
-            resizeMode="contain"
-            style={{
-              width: 35,
-              height: 35,
-              tintColor: number === 1073 ? '#ff6000' : '#252525',
-            }}
-          />
-          <Text
-            style={[
-              styles.categoryname,
-              {color: number === 1073 ? '#ff6000' : '#252525'},
-            ]}>
-            Yapı Malzemeleri
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => filterCategory(1069)}
-          style={[
-            styles.card,
-            {borderWidth: 1, borderColor: number === 1069 ? '#ff6000' : '#fff'},
-          ]}>
-          <Image
-            source={require('../../assets/icons/home/ev_yasam.png')}
-            resizeMode="contain"
-            style={{
-              width: 35,
-              height: 35,
-              tintColor: number === 1069 ? '#ff6000' : '#252525',
-            }}
-          />
-          <Text
-            style={[
-              styles.categoryname,
-              {color: number === 1069 ? '#ff6000' : '#252525'},
-            ]}>
-            Ev Yaşam
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => filterCategory(1071)}
-          style={[
-            styles.card,
-            {borderWidth: 1, borderColor: number === 1071 ? '#ff6000' : '#fff'},
-          ]}>
-          <Image
-            source={require('../../assets/icons/home/elektronik_beyaz_esya.png')}
-            resizeMode="contain"
-            style={{
-              width: 35,
-              height: 35,
-              tintColor: number === 1071 ? '#ff6000' : '#252525',
-            }}
-          />
-          <Text
-            style={[
-              styles.categoryname,
-              {color: number === 1071 ? '#ff6000' : '#252525'},
-            ]}>
-            Elektronik Beyaz Eşya
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => filterCategory(1072)}
-          style={[
-            styles.card,
-            {borderWidth: 1, borderColor: number === 1072 ? '#ff6000' : '#fff'},
-          ]}>
-          <Image
-            source={require('../../assets/icons/home/aydinlatma_elektrik.png')}
-            resizeMode="contain"
-            style={{
-              width: 35,
-              height: 35,
-              tintColor: number === 1072 ? '#ff6000' : '#252525',
-            }}
-          />
-          <Text
-            style={[
-              styles.categoryname,
-              {color: number === 1072 ? '#ff6000' : '#252525'},
-            ]}>
-            Aydınlatma Elektirik
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => filterCategory(1074)}
-          style={[
-            styles.card,
-            {borderWidth: 1, borderColor: number === 1074 ? '#ff6000' : '#fff'},
-          ]}>
-          <Image
-            source={require('../../assets/icons/home/hirdavat_oto.png')}
-            resizeMode="contain"
-            style={{
-              width: 35,
-              height: 35,
-              tintColor: number === 1074 ? '#ff6000' : '#252525',
-            }}
-          />
-          <Text
-            style={[
-              styles.categoryname,
-              {color: number === 1074 ? '#ff6000' : '#252525'},
-            ]}>
-            Hırdavat Otomotiv
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => filterCategory(1067)}
-          style={[
-            styles.card,
-            {borderWidth: 1, borderColor: number === 1067 ? '#ff6000' : '#fff'},
-          ]}>
-          <Image
-            source={require('../../assets/icons/home/bahce_petshop.png')}
-            resizeMode="contain"
-            style={{
-              width: 35,
-              height: 35,
-              tintColor: number === 1067 ? '#ff6000' : '#252525',
-            }}
-          />
-          <Text
-            style={[
-              styles.categoryname,
-              {color: number === 1067 ? '#ff6000' : '#252525'},
-            ]}>
-            Bahçe Pet Shop
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => filterCategory(3508)}
-          style={[
-            styles.card,
-            {borderWidth: 1, borderColor: number === 3508 ? '#ff6000' : '#fff'},
-          ]}>
-          <Image
-            source={require('../../assets/icons/home/spor_outdoor.png')}
-            resizeMode="contain"
-            style={{
-              width: 35,
-              height: 35,
-              tintColor: number === 3508 ? '#ff6000' : '#252525',
-            }}
-          />
-          <Text
-            style={[
-              styles.categoryname,
-              {color: number === 3508 ? '#ff6000' : '#252525'},
-            ]}>
-            Spor Outdoor
-          </Text>
-        </TouchableOpacity>
+        {allcategorys &&
+          allcategorys.map((item, index) => (
+            <TouchableOpacity
+              key={index}
+              onPress={() => filterCategory(item.category_id, item.name)}
+              style={[
+                styles.card,
+                {
+                  borderWidth: 1,
+                  borderColor: number === item.category_id ? "#ff6000" : "#fff",
+                },
+              ]}
+            >
+              <Image
+                source={require("../../assets/icons/home/yapi_malzemeleri.png")}
+                resizeMode="contain"
+                style={{
+                  width: 35,
+                  height: 35,
+                  tintColor:
+                    number === item.category_id ? "#ff6000" : "#252525",
+                }}
+              />
+              <Text
+                style={[
+                  styles.categoryname,
+                  {
+                    color: number === item.category_id ? "#ff6000" : "#252525",
+                  },
+                ]}
+              >
+                {item.name}
+              </Text>
+            </TouchableOpacity>
+          ))}
       </ScrollView>
 
       <View style={styles.boxRight}>
         {category ? (
-          <ScrollView style={{flex: 1}}>
+          <ScrollView style={{ flex: 1 }}>
             <View
               style={{
-                flexDirection: 'row',
-                flexWrap: 'wrap',
+                flexDirection: "row",
+                flexWrap: "wrap",
                 marginBottom: 20,
-              }}>
+              }}
+            >
               {category.parents.map((item, index) => (
                 <TouchableOpacity
                   key={index}
                   onPress={() =>
-                    navigation.navigate('Category', {
-                      screen: 'Kategori Detayı',
+                    navigation.navigate("Category", {
+                      screen: "Kategori Detayı",
                       params: {
                         id: item.category_id,
                         name: item.name,
                       },
                     })
                   }
-                  style={styles.cardContainer}>
+                  style={styles.cardContainer}
+                >
                   <View style={styles.card1}>
                     <Image
-                      source={{uri: item.image}}
+                      source={{ uri: item.image }}
                       resizeMode="stretch"
                       style={styles.image}
                     />
@@ -260,25 +167,38 @@ const Category = ({navigation}) => {
               ))}
             </View>
             <TouchableOpacity
+              style={styles.allproductbuton}
               onPress={() =>
-                navigation.navigate('Category', {
-                  screen: 'Kategori Detayı',
+                navigation.navigate("Category", {
+                  screen: "Kategori Detayı",
                   params: {
-                    id: 1,
+                    id: number,
+                    name: anacategory,
                   },
                 })
-              }>
-              <Text style={styles.alttext}>Tümünü Gör</Text>
+              }
+            >
+              <Text style={styles.alttext}>Tüm Ürünleri Gör</Text>
+              <Image
+                source={require("../../assets/icons/right.png")}
+                resizeMode="contain"
+                style={{
+                  width: 25,
+                  height: 25,
+                  tintColor: "#ff6000",
+                }}
+              />
             </TouchableOpacity>
           </ScrollView>
         ) : (
           <View
             style={{
-              width: '100%',
-              height: '100%',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}>
+              width: "100%",
+              height: "100%",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
             <ActivityIndicator size="large" color="#ff6000" />
           </View>
         )}
@@ -290,26 +210,26 @@ const Category = ({navigation}) => {
 const styles = StyleSheet.create({
   container: {
     flex: 4,
-    backgroundColor: '#fff',
-    flexDirection: 'row',
+    backgroundColor: "#fff",
+    flexDirection: "row",
   },
   boxLeft: {
     flex: 1,
     padding: 10,
     marginBottom: 0,
-    backgroundColor:"#c0c0c0"
+    backgroundColor: "#c0c0c0",
   },
   boxRight: {
     flex: 3,
-    backgroundColor: '#fff',
-    backgroundColor:"#e6e6e6"
+    backgroundColor: "#fff",
+    backgroundColor: "#e6e6e6",
   },
   card: {
     width: 90,
     height: 80,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#000',
+    alignItems: "center",
+    justifyContent: "center",
+    shadowColor: "#000",
     shadowOffset: {
       width: 0,
       height: 0,
@@ -317,25 +237,25 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.32,
     shadowRadius: 3.46,
     elevation: 9,
-    backgroundColor: '#fff',
+    backgroundColor: "#fff",
     borderRadius: 10,
     marginBottom: 15,
     padding: 5,
   },
   categoryname: {
     marginTop: 10,
-    textAlign: 'center',
+    textAlign: "center",
     fontSize: 10,
-    color: '#252525',
-    fontWeight: 'bold',
+    color: "#252525",
+    fontWeight: "bold",
   },
- 
+
   cardContainer: {
     width: 70,
     height: 70,
-    alignItems: 'center',
-    justifyContent: 'flex-start',
-    shadowColor: '#000',
+    alignItems: "center",
+    justifyContent: "flex-start",
+    shadowColor: "#000",
     shadowOffset: {
       width: 0,
       height: 0,
@@ -347,27 +267,39 @@ const styles = StyleSheet.create({
     marginBottom: 60,
   },
   card1: {
-    width: '100%',
-    height: '100%',
+    width: "100%",
+    height: "100%",
     margin: 10,
     borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#fff',
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#fff",
   },
   alttext: {
-    marginTop: 20,
-    alignSelf: 'center',
-    marginBottom: 20,
+    alignSelf: "center",
+
     fontSize: 16,
-    fontWeight: '600',
-    color: '#ff6000',
-    textDecorationLine: 'underline',
+    fontWeight: "600",
+    color: "#ff6000",
+    // textDecorationLine: "underline",
   },
   image: {
-    width: '100%',
-    height: '100%',
+    width: "100%",
+    height: "100%",
     borderRadius: 10,
+  },
+  allproductbuton: {
+    borderWidth: 1,
+    alignSelf: "center",
+    padding: 10,
+    marginBottom: 20,
+    marginTop: 20,
+    borderColor: "#ff6000",
+    backgroundColor: "#fff",
+    borderRadius: 10,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
   },
 });
 
