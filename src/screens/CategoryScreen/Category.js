@@ -76,10 +76,12 @@ const Category = ({ navigation }) => {
   }, []);
 
   useEffect(() => {
-    const firstcategory = allcategorys.find((item) => item);
+    const firstcategory = allcategorys.find((item) => item.category_id);
+    // console.log(allcategorys[0].category_id)
     if (firstcategory !== undefined) {
       filterCategory(firstcategory.category_id);
     }
+  
   }, [allcategorys]);
 
   const filterCategory = async (number, anacategoryname) => {

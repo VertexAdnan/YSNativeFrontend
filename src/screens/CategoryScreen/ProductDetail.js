@@ -13,10 +13,11 @@ import Recommended from "../../component/category/Recommended";
 import LinearGradient from "react-native-linear-gradient";
 import Evaluate from "../ProductDetailScreen/Evaluate";
 import Stars from "react-native-stars";
+import Swiper from "react-native-swiper";
 
 const ProductDetail = ({ navigation, route }) => {
   const { id } = route.params || {};
-  const [productInfo, setProductinfo] = useState([]);
+  const [productInfo, setProductinfo] = useState(null);
   // Q olanlar soru sora ait
   const [modalVisible, setModalVisible] = useState(false);
 
@@ -86,7 +87,6 @@ const ProductDetail = ({ navigation, route }) => {
     setAksesuarIndex(index);
   };
 
-  console.log(productInfo);
   return (
     <SafeAreaView style={{ backgroundColor: "white" }}>
       <ScrollView style={{ height: "100%" }}>
@@ -116,10 +116,33 @@ const ProductDetail = ({ navigation, route }) => {
               />
             </TouchableOpacity>
           </View>
-          <Image
-            source={{ uri: productInfo.image }}
-            style={styles.productImage}
-          />
+
+          <Swiper
+            style={styles.wrapper}
+            showsPagination={true}
+            showsButtons={false}
+            loop={false}
+            activeDotColor="#ff6000"
+          >
+            <View style={{ flex: 1, justifyContent: "center" }}>
+              <Image
+                source={{ uri: productInfo?.image }}
+                style={styles.productImage}
+                resizeMode="contain"
+              />
+            </View>
+            {productInfo &&
+              productInfo.images[0] !== undefined &&
+              productInfo.images.map((item, index) => (
+                <View style={{ flex: 1, justifyContent: "center" }} key={index}>
+                  <Image
+                    source={{ uri: item.image }}
+                    style={styles.productImage}
+                    resizeMode="contain"
+                  />
+                </View>
+              ))}
+          </Swiper>
         </View>
         {productInfo && (
           <View style={styles.container}>
@@ -175,7 +198,7 @@ const ProductDetail = ({ navigation, route }) => {
                 <Text style={styles.score}>{productInfo.quantity}+ </Text>
               </View>
               <Text style={{ flex: 1, textAlign: "right", color: "#5b5b5b" }}>
-                {productInfo.seller_href}
+                {productInfo.sku}
               </Text>
             </View>
             <View style={styles.shop}>
@@ -192,87 +215,89 @@ const ProductDetail = ({ navigation, route }) => {
                 <Text style={styles.question}>Soru Sor?</Text>
               </View>
             </View>
-            <View style={styles.size_container}>
-              <View style={styles.size_text_container}>
-                <Text style={styles.size_t}>Beden</Text>
-              </View>
-              <ScrollView
-                horizontal={true}
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                }}
-              >
-                {sizeData.map((item, index) => (
-                  <TouchableOpacity
-                    key={index}
-                    onPress={() => handlePressSize(index)}
-                    style={[
-                      styles.size_button,
-                      sizeIndex === index && styles.active_size_button,
-                    ]}
-                  >
-                    <Text>{item}</Text>
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
-            </View>
 
-            <View style={styles.size_container}>
-              <View style={styles.size_text_container}>
-                <Text style={styles.size_t}>Renk</Text>
-              </View>
-              <ScrollView
-                horizontal={true}
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                }}
-              >
-                {colorData.map((item, index) => (
-                  <TouchableOpacity
-                    key={index}
-                    onPress={() => handlePressColor(index)}
-                    style={[
-                      styles.size_button,
-                      colorIndex === index && styles.active_size_button,
-                    ]}
+            {productInfo && productInfo.options[0] !== undefined && (
+              <>
+                <View style={styles.size_container}>
+                  <View style={styles.size_text_container}>
+                    <Text style={styles.size_t}>Beden</Text>
+                  </View>
+                  <ScrollView
+                    horizontal={true}
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                    }}
                   >
-                    <Text>{item}</Text>
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
-            </View>
-
-            <View style={styles.size_container}>
-              <View style={styles.size_text_container}>
-                <Text style={styles.size_t}>Aksesuar</Text>
-              </View>
-              <ScrollView
-                horizontal={true}
-                showsHorizontalScrollIndicator={false}
-                contentContainerStyle={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                }}
-              >
-                {aksesuarData.map((item, index) => (
-                  <TouchableOpacity
-                    key={index}
-                    onPress={() => handlePressAksesuar(index)}
-                    style={[
-                      styles.size_button,
-                      aksesuarIndex === index && styles.active_size_button,
-                    ]}
+                    {sizeData.map((item, index) => (
+                      <TouchableOpacity
+                        key={index}
+                        onPress={() => handlePressSize(index)}
+                        style={[
+                          styles.size_button,
+                          sizeIndex === index && styles.active_size_button,
+                        ]}
+                      >
+                        <Text>{item}</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </ScrollView>
+                </View>
+                <View style={styles.size_container}>
+                  <View style={styles.size_text_container}>
+                    <Text style={styles.size_t}>Renk</Text>
+                  </View>
+                  <ScrollView
+                    horizontal={true}
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                    }}
                   >
-                    <Text>{item}</Text>
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
-            </View>
-
+                    {colorData.map((item, index) => (
+                      <TouchableOpacity
+                        key={index}
+                        onPress={() => handlePressColor(index)}
+                        style={[
+                          styles.size_button,
+                          colorIndex === index && styles.active_size_button,
+                        ]}
+                      >
+                        <Text>{item}</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </ScrollView>
+                </View>
+                <View style={styles.size_container}>
+                  <View style={styles.size_text_container}>
+                    <Text style={styles.size_t}>Aksesuar</Text>
+                  </View>
+                  <ScrollView
+                    horizontal={true}
+                    showsHorizontalScrollIndicator={false}
+                    contentContainerStyle={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                    }}
+                  >
+                    {aksesuarData.map((item, index) => (
+                      <TouchableOpacity
+                        key={index}
+                        onPress={() => handlePressAksesuar(index)}
+                        style={[
+                          styles.size_button,
+                          aksesuarIndex === index && styles.active_size_button,
+                        ]}
+                      >
+                        <Text>{item}</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </ScrollView>
+                </View>
+              </>
+            )}
             <View style={styles.modal_container}>
               <TouchableOpacity
                 style={styles.modal_row}
@@ -414,16 +439,21 @@ const ProductDetail = ({ navigation, route }) => {
           <Text
             style={{ textDecorationLine: "line-through", fontWeight: "700" }}
           >
-            1690,00 TL
+            {productInfo && productInfo.price}TL
           </Text>
-          <Text style={styles.priceText}>1490,00 TL</Text>
+          <Text style={styles.priceText}>
+            {productInfo && productInfo.special} TL
+          </Text>
         </View>
+
         <View style={{ marginTop: -20 }}>
-          <Image
-            source={require("../../assets/icons/sepet/freeCargo2.png")}
-            resizeMode="contain"
-            style={styles.kargoIcon}
-          />
+          {productInfo && productInfo.mpn === "1" && (
+            <Image
+              source={require("../../assets/icons/sepet/freeCargo2.png")}
+              resizeMode="contain"
+              style={styles.kargoIcon}
+            />
+          )}
         </View>
         <LinearGradient
           colors={["#fda13d", "#ff3d4e"]}
@@ -441,10 +471,18 @@ const ProductDetail = ({ navigation, route }) => {
 };
 
 const styles = StyleSheet.create({
-  productImage: {
+  slide1: {
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#9DD6EB",
+  },
+  wrapper: {
     height: 250,
     width: "100%",
-    resizeMode: "cover",
+  },
+  productImage: {
+    height: "100%",
+    width: "100%",
   },
   container: {
     margin: 10,

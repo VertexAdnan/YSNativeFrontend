@@ -1,13 +1,13 @@
-import React, {useState} from 'react';
-import {View, StyleSheet, TouchableOpacity, Text, Image} from 'react-native';
+import React, { useState } from "react";
+import { View, StyleSheet, TouchableOpacity, Text, Image } from "react-native";
 
-const Footyer = ({visible}) => {
+const Footyer = ({ visible }) => {
   const [secret, setSecret] = useState(false);
 
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        {visible && (
+        {/* {visible && (
           <View>
             <Text style={styles.headertext}>En Çok Arananlar</Text>
             <View style={styles.buttonGroup}>
@@ -43,7 +43,7 @@ const Footyer = ({visible}) => {
               </TouchableOpacity>
             </View>
           </View>
-        )}
+        )} */}
 
         <View style={styles.infoContainer}>
           <Text style={styles.infoHedaertext}>
@@ -57,22 +57,6 @@ const Footyer = ({visible}) => {
             şekilde çalışmalarına yön vererek müşterilerine; kolay ulaşım, hızlı
             teslimat ve güvenli bir hizmet sunmaktadır.
           </Text>
-          <Text style={styles.infoHedaertext}>
-            Yapı Malzemelerinemi İhtiyacınız Var?
-          </Text>
-          <Text>
-            Yaşam alanlarınızın görünümünü kendi tarzınıza uygun olarak
-            tasarlarken kullandığınız araç ve gereçler yapı malzemeleri adı
-            altında toplanır. Yapı malzemeleri, iç ve dış dizaynın yanı sıra ev
-            ve iş yerlerinin bina yapısını onarmak ve güçlendirmek için tercih
-            edilen ürünleri kapsar. Dekorasyon ve tasarım anlamında yaşam
-            alanını güçlendirmek için gereksinim duyduğunuz tüm ürünlere yapı
-            malzemeleri kategorisi altında bulabilirsiniz. Sıhhi tesisat,
-            sayaçlar, iç cephe boyaları, yalıtım boyaları, fayans, pvc zemin
-            kaplamaları, eviyeler, duş setleri, dekoratif sıvılar, kapı
-            aksesuarları gibi ihtiyacınız olan tüm ürünlere tek tıkla kolayca
-            ulaşabilirsiniz.
-          </Text>
           {!secret && (
             <TouchableOpacity onPress={() => setSecret(true)}>
               <Text>...Devamını Göster</Text>
@@ -80,6 +64,23 @@ const Footyer = ({visible}) => {
           )}
           {secret && (
             <View>
+              <Text style={styles.infoHedaertext}>
+                Yapı Malzemelerinemi İhtiyacınız Var?
+              </Text>
+              <Text>
+                Yaşam alanlarınızın görünümünü kendi tarzınıza uygun olarak
+                tasarlarken kullandığınız araç ve gereçler yapı malzemeleri adı
+                altında toplanır. Yapı malzemeleri, iç ve dış dizaynın yanı sıra
+                ev ve iş yerlerinin bina yapısını onarmak ve güçlendirmek için
+                tercih edilen ürünleri kapsar. Dekorasyon ve tasarım anlamında
+                yaşam alanını güçlendirmek için gereksinim duyduğunuz tüm
+                ürünlere yapı malzemeleri kategorisi altında bulabilirsiniz.
+                Sıhhi tesisat, sayaçlar, iç cephe boyaları, yalıtım boyaları,
+                fayans, pvc zemin kaplamaları, eviyeler, duş setleri, dekoratif
+                sıvılar, kapı aksesuarları gibi ihtiyacınız olan tüm ürünlere
+                tek tıkla kolayca ulaşabilirsiniz.
+              </Text>
+
               <Text style={styles.infoHedaertext}>
                 Ev Dekorasyonunuzu Modern Hale Getirin
               </Text>
@@ -249,10 +250,10 @@ const Footyer = ({visible}) => {
           )}
         </View>
         <View style={styles.cizgi} />
-        <View style={styles.destekContainer}>
+        {/* <View style={styles.destekContainer}>
           <View style={styles.iconGroup}>
             <Image
-              source={require('../../assets/icons/home/icons1.webp')}
+              source={require("../../assets/icons/home/icons1.webp")}
               resizeMode="stretch"
               style={styles.icon}
               size={200}
@@ -261,7 +262,7 @@ const Footyer = ({visible}) => {
           </View>
           <View style={styles.iconGroup}>
             <Image
-              source={require('../../assets/icons/home/icons2.webp')}
+              source={require("../../assets/icons/home/icons2.webp")}
               resizeMode="stretch"
               style={styles.icon}
               size={200}
@@ -270,7 +271,7 @@ const Footyer = ({visible}) => {
           </View>
           <View style={styles.iconGroup}>
             <Image
-              source={require('../../assets/icons/home/icons3.webp')}
+              source={require("../../assets/icons/home/icons3.webp")}
               resizeMode="stretch"
               style={styles.icon}
               size={200}
@@ -280,7 +281,7 @@ const Footyer = ({visible}) => {
           </View>
           <View style={styles.iconGroup}>
             <Image
-              source={require('../../assets/icons/home/icons5.webp')}
+              source={require("../../assets/icons/home/icons5.webp")}
               resizeMode="stretch"
               style={styles.icon}
               size={200}
@@ -295,72 +296,229 @@ const Footyer = ({visible}) => {
           </TouchableOpacity>
           <View style={styles.veya}>
             <View style={styles.cizgi2} />
-            <Text style={{fontSize: 20, color: 'darkgrey'}}>veya</Text>
+            <Text style={{ fontSize: 20, color: "darkgrey" }}>veya</Text>
             <View style={styles.cizgi2} />
           </View>
-          <Text style={{marginTop: 10}}>Çağrı Merkezimizi Arayın</Text>
-          <Text style={{marginTop: 15, fontSize: 22, fontWeight: 'bold'}}>
+          <Text style={{ marginTop: 10 }}>Çağrı Merkezimizi Arayın</Text>
+          <Text style={{ marginTop: 15, fontSize: 22, fontWeight: "bold" }}>
             0850 259 59 95
           </Text>
+        </View> */}
+        <View style={styles.populerContainer}>
+          <Text style={styles.infoHedaertext}>Mağazalar</Text>
+          <View style={styles.populerTextGroup}>
+            <Text style={styles.populertext}>Mağaza Giriş</Text>
+            <Text style={styles.populertext}>Yapı Sepeti'nde Satıcı Ol</Text>
+          </View>
         </View>
         <View style={styles.populerContainer}>
-          <Text style={styles.infoHedaertext}>Popüler Kategoriler</Text>
+          <Text style={styles.infoHedaertext}>Kampanyalar</Text>
           <View style={styles.populerTextGroup}>
-            <Text style={styles.populertext}>Tesisat Malzemeleri</Text>
-            <Text style={styles.populertext}>Pvc Borular</Text>
-            <Text style={styles.populertext}>Boya ve Boyacı Malzem...</Text>
-            <Text style={styles.populertext}>Yatak ve Baza</Text>
-            <Text style={styles.populertext}>Temizlik ve Bakım Ürünl...</Text>
-            <Text style={styles.populertext}>Duş Setleri ve Panelleri</Text>
-            <Text style={styles.populertext}>Duş Setleri ve Panelleri</Text>
-            <Text style={styles.populertext}>Ankastre Setler</Text>
-            <Text style={styles.populertext}>Nalburiye Ürünleri</Text>
-            <Text style={styles.populertext}>Bahçe El Aletleri</Text>
-            <Text style={styles.populertext}>Kamp Malzemeleri</Text>
-            <Text style={styles.populertext}>Modern Avize</Text>
-            <Text style={styles.populertext}>Bahçe Mobilyaları</Text>
+            <Text style={styles.populertext}>Harca Kazan</Text>
+            <Text style={styles.populertext}>Banka Kampanyaları</Text>
+            <Text style={styles.populertext}>Ödeme Seçenekleri</Text>
           </View>
         </View>
         <View style={styles.populerContainer}>
           <Text style={styles.infoHedaertext}>Kurumsal</Text>
           <View style={styles.populerTextGroup}>
-            <Text style={styles.populertext}>Mağaza Girişi</Text>
-            <Text style={styles.populertext}>Yapı Sepetinde Satıcı Ol</Text>
-            <Text style={styles.populertext}>KVKK ve Gizlilik Politikası</Text>
+            <Text style={styles.populertext}>Yapı Sepeti Hakkında</Text>
+            <Text style={styles.populertext}>Haberler</Text>
             <Text style={styles.populertext}>İletişim</Text>
-            <Text style={styles.populertext}>Çerez Politikası</Text>
-            <Text style={styles.populertext}>Yasaklı Ürünler</Text>
           </View>
         </View>
-        <View style={styles.sosyalcontainer}>
-          <Text style={styles.infoHedaertext}>Bizi Takip Edin</Text>
-          <View style={styles.sosyalicon}>
+        <View style={styles.populerContainer}>
+          <Text style={styles.infoHedaertext}>Kurumsal</Text>
+          <View style={styles.populerTextGroup}>
+            <Text style={styles.populertext}>Yapı Sepeti Hakkında</Text>
+            <Text style={styles.populertext}>Haberler</Text>
+            <Text style={styles.populertext}>İletişim</Text>
+          </View>
+        </View>
+        <View style={styles.populerContainer}>
+          <Text style={styles.infoHedaertext}>Başlıca Kategoriler</Text>
+          <View style={styles.populerTextGroup}>
+            <Text style={styles.populertext}>
+              Yapı Malzemeleri / Ev Yaşam / Mobilya / Ev Tekstili / Medikal /
+              Müzik Aletleri / Kırtsiye / Endüstriyel Ürünler / Halı / Hediyelik
+              Eşya / Züccaciye / Ev Gereçler / Temizlik Ürünleri / Kişisel Bakım
+              / Ofis Mobilya / Isıtma Soğutma / Beyaz Eşya / Ofis Elektroniği /
+              Tablet Telefon / Küçük Ev Aletleri / Güvenlik / Bilgisayar /
+              Network / Aydınlatma / Elektirik Ürünleri / Hırdavat / İş
+              Güvenliği / El Aletleri / Nalburiye / Oto Bakım / Ölçü Aletleri /
+              Oto Yedek Parça / Motosiklet Yedek Parça / Bahçe Mobilya / Bahçe
+              Tekstil / Bahçe Ürünleri / Petshop / Spor / Kamp / Outdoor Giyim /
+              Bisiklet / Bisiklet Yedek Parça / Bisiklet Bakım
+            </Text>
+          </View>
+        </View>
+        <View style={styles.populerContainer}>
+          <Text style={styles.infoHedaertext}>Politikalar</Text>
+          <View style={styles.populerTextGroup}>
+            <Text style={styles.populertext}>Çerez Politikası</Text>
+            <Text style={styles.populertext}>Kvkk ve Gizlilik Politikası</Text>
+            <Text style={styles.populertext}>Yasaklı Ürünler</Text>
+            <Text style={styles.populertext}>Güvenli Ödeme</Text>
+            <Text style={styles.populertext}>Sipariş Politikası</Text>
+            <Text style={styles.populertext}>İade Politikası</Text>
+            <Text style={styles.populertext}>Soru-Cevap Politikası</Text>
+            <Text style={styles.populertext}>Değerlendirme Politikası</Text>
+          </View>
+        </View>
+        <View style={styles.populerContainer}>
+          <Text style={styles.infoHedaertext}>Sosyal Medya</Text>
+          <View style={styles.populerTextGroup}>
+            <View style={styles.sosyalicon}>
+              <Image
+                source={require("../../assets/icons/sosyal/facebook.png")}
+                resizeMode="stretch"
+                style={styles.sosyalicons}
+              />
+              <Text style={styles.icontext}>Facebook</Text>
+            </View>
+            <View style={styles.sosyalicon}>
+              <Image
+                source={require("../../assets/icons/sosyal/twitter.png")}
+                resizeMode="stretch"
+                style={styles.sosyalicons}
+              />
+              <Text style={styles.icontext}>Twitter</Text>
+            </View>
+            <View style={styles.sosyalicon}>
+              <Image
+                source={require("../../assets/icons/sosyal/pinterest.png")}
+                resizeMode="stretch"
+                style={styles.sosyalicons}
+              />
+              <Text style={styles.icontext}>Pinterest</Text>
+            </View>
+
+            <View style={styles.sosyalicon}>
+              <Image
+                source={require("../../assets/icons/sosyal/linkedin.png")}
+                resizeMode="stretch"
+                style={styles.sosyalicons}
+              />
+              <Text style={styles.icontext}>Linkedin</Text>
+            </View>
+            <View style={styles.sosyalicon}>
+              <Image
+                source={require("../../assets/icons/sosyal/instagram.png")}
+                resizeMode="stretch"
+                style={styles.sosyalicons}
+              />
+              <Text style={styles.icontext}>İnstagram</Text>
+            </View>
+            <View style={styles.sosyalicon}>
+              <Image
+                source={require("../../assets/icons/sosyal/tiktok.png")}
+                resizeMode="stretch"
+                style={styles.sosyalicons}
+              />
+              <Text style={styles.icontext}>TikTok</Text>
+            </View>
+            <View style={styles.sosyalicon}>
+              <Image
+                source={require("../../assets/icons/sosyal/youtube.png")}
+                resizeMode="stretch"
+                style={styles.sosyalicons}
+              />
+              <Text style={styles.icontext}>Youtube</Text>
+            </View>
+          </View>
+        </View>
+        <View style={styles.helpContainer}>
+          <Text style={styles.infoHedaertext}>Yardım ve Destek</Text>
+          <TouchableOpacity style={styles.canlibutton}>
+            <Text>Bıdı'ya Sor?</Text>
+          </TouchableOpacity>
+          <View style={styles.veya}>
+            <View style={styles.cizgi2} />
+            <Text style={{ fontSize: 20, color: "darkgrey" }}>veya</Text>
+            <View style={styles.cizgi2} />
+          </View>
+          <Text style={{ marginTop: 15, fontSize: 22, fontWeight: "bold" }}>
+            0850 259 59 95
+          </Text>
+        </View>
+        <View style={styles.helpContainer}>
+          <Text style={styles.infoHedaertext}>Mobil Uygulamalar</Text>
+          <Text style={styles.icontext}>Alışveriş</Text>
+          <View style={{ flexDirection: "row", alignItems: "center" }}>
             <Image
-              source={require('../../assets/icons/sosyal/facebook.png')}
+              source={require("../../assets/icons/sosyal/appstore.png")}
               resizeMode="stretch"
-              style={styles.sosyalicon}
+              style={{ width: 150, height: 50 }}
             />
             <Image
-              source={require('../../assets/icons/sosyal/instagram.png')}
+              source={require("../../assets/icons/sosyal/googleplay.png")}
               resizeMode="stretch"
-              style={styles.sosyalicon}
-            />
-            <Image
-              source={require('../../assets/icons/sosyal/twitter.png')}
-              resizeMode="stretch"
-              style={styles.sosyalicon}
-            />
-            <Image
-              source={require('../../assets/icons/sosyal/linkedin.png')}
-              resizeMode="stretch"
-              style={styles.sosyalicon}
-            />
-            <Image
-              source={require('../../assets/icons/sosyal/youtube.png')}
-              resizeMode="stretch"
-              style={styles.sosyalicon}
+              style={{ width: 170, height: 75 }}
             />
           </View>
+          <Text style={styles.icontext}>Partner</Text>
+          <View style={{ flexDirection: "row", alignItems: "center" }}>
+            <Image
+              source={require("../../assets/icons/sosyal/appstore.png")}
+              resizeMode="stretch"
+              style={{ width: 150, height: 50 }}
+            />
+            <Image
+              source={require("../../assets/icons/sosyal/googleplay.png")}
+              resizeMode="stretch"
+              style={{ width: 170, height: 75 }}
+            />
+          </View>
+        </View>
+        <View style={styles.moneycard}>
+          <Image
+            source={require("../../assets/icons/sosyal/go.webp")}
+            resizeMode="stretch"
+            style={styles.isoicons}
+          />
+          <Image
+            source={require("../../assets/icons/sosyal/etbis.webp")}
+            resizeMode="stretch"
+            style={styles.isoicons}
+          />
+          <Image
+            source={require("../../assets/icons/sosyal/iso.webp")}
+            resizeMode="stretch"
+            style={styles.isoicons}
+          />
+        </View>
+        <View style={styles.moneycard}>
+          <Image
+            source={require("../../assets/icons/maximum.png")}
+            resizeMode="stretch"
+            style={styles.bankicons}
+          />
+          <Image
+            source={require("../../assets/icons/yapikredi.png")}
+            resizeMode="stretch"
+            style={styles.bankicons}
+          />
+          <Image
+            source={require("../../assets/icons/paraf.png")}
+            resizeMode="stretch"
+            style={styles.bankicons}
+          />
+          <Image
+            source={require("../../assets/icons/finasnbank.png")}
+            resizeMode="stretch"
+            style={styles.bankicons}
+          />
+          <Image
+            source={require("../../assets/icons/axess.png")}
+            resizeMode="stretch"
+            style={styles.bankicons}
+          />
+        </View>
+        <View style={styles.moneycard}>
+          <Text style={{fontSize:11,textAlign:"center",color:"#424242"}}>
+            Türkiye’nin Mutlu Alışveriş Platformu © Copyright 2023 Yapı Sepeti
+            Elektronik Ticaret ve Bilişim Hizmetleri A.Ş. Her Hakkı Saklıdır.
+          </Text>
         </View>
       </View>
     </View>
@@ -369,63 +527,63 @@ const Footyer = ({visible}) => {
 
 const styles = StyleSheet.create({
   container: {
-    width: '100%',
-    margin: 15,
+    width: "100%",
+    //  margin: 15,
   },
   headertext: {
     fontSize: 22,
-    fontWeight: 'bold',
+    fontWeight: "bold",
     marginLeft: 15,
     marginBottom: 20,
   },
   buttonGroup: {
-    flexDirection: 'row',
-    width: '70%',
+    flexDirection: "row",
+    width: "70%",
     marginLeft: 15,
-    flexWrap: 'wrap',
+    flexWrap: "wrap",
     marginBottom: 50,
   },
   button: {
-    alignSelf: 'center',
+    alignSelf: "center",
     marginTop: 5,
     borderWidth: 1,
     padding: 10,
-    alignItems: 'center',
+    alignItems: "center",
     borderRadius: 15,
-    borderColor: 'darkgrey',
+    borderColor: "darkgrey",
     marginRight: 8,
     height: 40,
   },
   infoContainer: {
-    width: '85%',
+    width: "85%",
     marginLeft: 15,
     marginBottom: 10,
   },
   infoHedaertext: {
     fontSize: 15,
-    fontWeight: 'bold',
+    fontWeight: "bold",
     marginBottom: 10,
     marginTop: 10,
   },
   cizgi: {
     borderBottomWidth: 1,
-    borderColor: 'darkgrey',
+    borderColor: "darkgrey",
     margin: 20,
-    width: '85%',
+    width: "85%",
   },
   destekContainer: {
-    flexDirection: 'row',
-    width: '90%',
+    flexDirection: "row",
+    width: "90%",
     marginLeft: 10,
-    flexWrap: 'wrap',
+    flexWrap: "wrap",
     marginBottom: 30,
 
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    alignItems: "center",
+    justifyContent: "space-between",
   },
   iconGroup: {
-    width: '50%',
-    alignItems: 'center',
+    width: "50%",
+    alignItems: "center",
     marginBottom: 25,
   },
   icon: {
@@ -433,66 +591,98 @@ const styles = StyleSheet.create({
     height: 80,
   },
   icontext: {
-    marginTop: 10,
-    fontWeight: 'bold',
+    // marginTop: 10,
+    fontWeight: "600",
     fontSize: 15,
+    marginLeft: 5,
+    color: "grey",
   },
   icontext2: {
-    fontWeight: 'bold',
+    fontWeight: "bold",
     fontSize: 15,
   },
   helpContainer: {
-    width: '95%',
-    alignItems: 'center',
-    justifyContent: 'center',
+    width: "95%",
+    alignItems: "center",
+    justifyContent: "center",
     marginBottom: 30,
   },
   canlibutton: {
-    alignSelf: 'center',
+    alignSelf: "center",
     marginTop: 10,
     borderWidth: 1,
     padding: 10,
-    alignItems: 'center',
-    borderRadius: 10,
+    alignItems: "center",
+    borderRadius: 5,
+    width: 150,
+    borderColor: "grey",
   },
   veya: {
-    flexDirection: 'row',
+    flexDirection: "row",
     marginTop: 20,
   },
   cizgi2: {
     borderTopWidth: 1,
-    borderColor: 'darkgrey',
+    borderColor: "darkgrey",
     width: 60,
     margin: 15,
   },
   populerContainer: {
-    width: '85%',
+    width: "85%",
     marginLeft: 15,
     marginBottom: 10,
   },
   populerTextGroup: {
-    flexDirection: 'row',
-    width: '100%',
-    flexWrap: 'wrap',
-    marginBottom: 20,
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    // flexDirection: "row",
+    width: "100%",
+    flexWrap: "wrap",
+    marginBottom: 10,
+    alignItems: "center",
+    justifyContent: "space-between",
+    // backgroundColor:"yellow"
   },
   populertext: {
-    width: '50%',
-    marginBottom: 15,
-    fontSize: 12,
-    color: 'grey',
+    width: "100%",
+    marginBottom: 10,
+    fontSize: 14,
+    color: "#252525",
   },
   sosyalcontainer: {
-    width: '95%',
-    alignItems: 'center',
+    width: "95%",
+    alignItems: "center",
     marginBottom: 30,
   },
   sosyalicon: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "flex-start",
+    width: "100%",
+  },
+  sosyalicons: {
+    width: 40,
+    height: 40,
+    marginBottom: 5,
+  },
+  storeicon: {
+    width: 150,
+    height: 80,
+  },
+  moneycard: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#dcdcdc",
+    padding: 10,
+  },
+  isoicons: {
+    width: 60,
+    height: 60,
+    margin: 5,
+  },
+  bankicons: {
+    width: 60,
+    height: 40,
+    margin: 5,
   },
 });
 
