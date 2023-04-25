@@ -71,8 +71,8 @@ const CategoryDetail = ({ route, navigation }) => {
   //     console.log("CATEGORY  " + error);
   //   }
   // };
- 
- 
+
+  console.log(id)
   const filterMenu = async (id) => {
     try {
       const response = await fetch(
@@ -267,7 +267,6 @@ const CategoryDetail = ({ route, navigation }) => {
 
   const animationIn = "slideInLeft";
   const animationOut = "slideOutLeft";
-
 
   return (
     <SafeAreaView style={styles.container}>

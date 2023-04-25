@@ -56,7 +56,7 @@ const ProductDetail = ({ navigation, route }) => {
       }
 
       const result = await response.json();
-
+      console.log(result);
       if (result) {
         setProductinfo(result.response);
       }
@@ -216,7 +216,7 @@ const ProductDetail = ({ navigation, route }) => {
               </View>
             </View>
 
-            {productInfo && productInfo.options[0] !== undefined && (
+            {productInfo &&  (
               <>
                 <View style={styles.size_container}>
                   <View style={styles.size_text_container}>
