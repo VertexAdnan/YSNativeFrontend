@@ -66,7 +66,7 @@ const SiparislerimScreen = () => {
     const filtered =
       status === 5
         ? orderList
-        : orderList.filter((order) => order.status === status);
+        : orderList.filter((order) => order.status == status);
 
     // Filtrelenmiş verileri filteredData state ine kaydettim
     setFilteredData(filtered);
