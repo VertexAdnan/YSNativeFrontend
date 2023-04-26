@@ -20,6 +20,8 @@ const ProductDetail = ({ navigation, route }) => {
   const [productInfo, setProductinfo] = useState(null);
   // Q olanlar soru sora ait
   const [modalVisible, setModalVisible] = useState(false);
+  const [similars, setSimilars] = useState([]);
+  const [offered, setOffered] = useState([]);
 
   const handleOpenModal = () => {
     setModalVisible(true);
@@ -56,7 +58,7 @@ const ProductDetail = ({ navigation, route }) => {
       }
 
       const result = await response.json();
-      console.log(result);
+
       if (result) {
         setProductinfo(result.response);
       }
@@ -65,8 +67,64 @@ const ProductDetail = ({ navigation, route }) => {
     }
   };
 
+  const getSimilars = async (id) => {
+    try {
+      const response = await fetch(
+        `https://enigma.yapisepeti.com.tr/api/product/getSimilars/${id}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
+
+      if (result) {
+        setSimilars(result.products);
+      }
+    } catch (error) {
+      console.log("getSimilars  " + error);
+    }
+  };
+
+  // https://webv1.yapisepeti.com.tr/product/getOffered/5000 Önerilen ürünler
+
+  const getOffered = async (id) => {
+    try {
+      const response = await fetch(
+        `https://webv1.yapisepeti.com.tr/product/getOffered/${id}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
+
+      if (result) {
+        setOffered(result.products);
+      }
+    } catch (error) {
+      console.log("getOffered  " + error);
+    }
+  };
+
   useEffect(() => {
     getProductdetail(id);
+    getSimilars(id);
+    getOffered(id);
   }, [id]);
 
   const sizeData = ["38", "39", "40", "41", "42", "43"];
@@ -87,6 +145,7 @@ const ProductDetail = ({ navigation, route }) => {
     setAksesuarIndex(index);
   };
 
+  console.log(similars);
   return (
     <SafeAreaView style={{ backgroundColor: "white" }}>
       <ScrollView style={{ height: "100%" }}>
@@ -216,7 +275,7 @@ const ProductDetail = ({ navigation, route }) => {
               </View>
             </View>
 
-            {productInfo &&  (
+            {productInfo && (
               <>
                 <View style={styles.size_container}>
                   <View style={styles.size_text_container}>
@@ -298,12 +357,19 @@ const ProductDetail = ({ navigation, route }) => {
                 </View>
               </>
             )}
+
             <View style={styles.modal_container}>
               <TouchableOpacity
                 style={styles.modal_row}
                 onPress={() => {
                   toggleTab("description");
-                  navigation.navigate("Urun Icerigi");
+                  // navigation.navigate("Urun Icerigi");
+                  navigation.navigate("Category", {
+                    screen: "Urun Icerigi",
+                    params: {
+                      description: productInfo.description,
+                    },
+                  });
                 }}
               >
                 <Text style={styles.modal_text}>Ürün Açıklaması</Text>
@@ -396,11 +462,11 @@ const ProductDetail = ({ navigation, route }) => {
               >
                 Benzer Ürünler
               </Text>
-              <ScrollView horizontal style={{}}>
-                <Recommended />
-                <Recommended />
-                <Recommended />
-                <Recommended />
+              <ScrollView horizontal>
+                {similars &&
+                  similars.map((item, index) => (
+                    <Recommended key={index} data={item} />
+                  ))}
               </ScrollView>
             </View>
 
@@ -416,10 +482,10 @@ const ProductDetail = ({ navigation, route }) => {
                 Önerilenler
               </Text>
               <ScrollView horizontal style={{}}>
-                <Recommended />
-                <Recommended />
-                <Recommended />
-                <Recommended />
+                {offered &&
+                  offered.map((item, index) => (
+                    <Recommended key={index} data={item} />
+                  ))}
               </ScrollView>
             </View>
 

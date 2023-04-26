@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from "react";
+import React, { useRef, useState, useEffect, useContext } from "react";
 import {
   View,
   StyleSheet,
@@ -9,6 +9,7 @@ import {
   TouchableOpacity,
   ScrollView,
   ActivityIndicator,
+  FlatList,
 } from "react-native";
 import Footyer from "../../component/home/Footyer";
 import LinearGradient from "react-native-linear-gradient";
@@ -16,6 +17,7 @@ import RadioButtonRN from "radio-buttons-react-native";
 import SelectMultiple from "react-native-select-multiple";
 import Modal from "react-native-modal";
 import Stars from "react-native-stars";
+import { AuthContext } from "../../context/AuthContext";
 
 // const API_BASE_URL = "https://enigma.yapisepeti.com.tr/api/category";
 
@@ -23,6 +25,13 @@ const API_BASE_URL = "https://webv2.yapisepeti.com.tr/getProducts";
 
 const fetchProducts = async (id, page) => {
   const url = `${API_BASE_URL}?path=${id}&page=${page}`;
+  const response = await fetch(url);
+  const data = await response.json();
+  return data;
+};
+
+const filterProducts = async (path, seller, fc, fm, page) => {
+  const url = `${API_BASE_URL}?path=${id}&seller=${seller}&fc=${fc}&fm=${fm}&page=${page}`;
   const response = await fetch(url);
   const data = await response.json();
   return data;
@@ -41,40 +50,19 @@ const CategoryDetail = ({ route, navigation }) => {
   const [modalsatici, setModalfSatici] = useState(false);
   const [modaldaegerlendirme, setModaldegerlendirme] = useState(false);
   const [filterInfo, setFilterınfo] = useState([]);
+  const [hasMore, setHasMore] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const [filterloading, setFilterloading] = useState(false);
+  const { userInfo } = useContext(AuthContext);
 
   // const [productList, setProductlist] = useState([]);
 
   const [products, setProducts] = useState([]);
   const [page, setPage] = useState(1);
 
-  // const getTopCategory = async (id) => {
-  //   try {
-  //     const response = await fetch(
-  //       `https://enigma.yapisepeti.com.tr/api/category/categoryFilter?path=${id}`,
-  //       {
-  //         method: "GET",
-  //         headers: {
-  //           "Content-Type": "application/json",
-  //         },
-  //       }
-  //     );
-
-  //     if (!response.ok) {
-  //       throw new Error(`Error! status: ${response.status}`);
-  //     }
-  //     const result = await response.json();
-  //     console.log(result)
-  //     if (result) {
-  //       setCategories(result.categories);
-  //     }
-  //   } catch (error) {
-  //     console.log("CATEGORY  " + error);
-  //   }
-  // };
-
-  console.log(id)
   const filterMenu = async (id) => {
     try {
+      setFilterloading(true);
       const response = await fetch(
         `https://webv2.yapisepeti.com.tr/getFilter?path=${id}`,
         {
@@ -94,25 +82,33 @@ const CategoryDetail = ({ route, navigation }) => {
       if (result) {
         setFilterınfo(result);
         setCategories(result.categories);
+        setFilterloading(false);
       }
     } catch (error) {
       console.log("filterMenu  " + error);
+      setFilterloading(false);
     }
   };
 
-  useEffect(() => {
-    const loadProducts = async () => {
+  const fetchMoreProducts = async (id, page) => {
+    try {
+      setLoading(true);
       const data = await fetchProducts(id, page);
       if (data.products.length > 0) {
-        setProducts((prevProducts) => [...prevProducts, ...data.products]);
-        setPage((prevPage) => prevPage + 1);
+        setProducts([...products, ...data.products]);
+        setPage(page + 1);
       }
-    };
-    loadProducts();
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+  useEffect(() => {
+    fetchMoreProducts(id, page);
   }, [id, page]);
 
   useEffect(() => {
-    // getTopCategory(id);
     filterMenu(id);
   }, [id]);
 
@@ -140,112 +136,116 @@ const CategoryDetail = ({ route, navigation }) => {
 
   const filtered = async (id, page) => {
     setProducts([]);
-    const data = await fetchProducts(id, page);
-    if (data.products.length > 0) {
-      setProducts((prevProducts) => [...prevProducts, ...data.products]);
-      setPage((prevPage) => prevPage + 1);
+    try {
+      setLoading(true);
+      const data = await fetchProducts(id, page);
+      if (data.products.length > 0) {
+        setProducts((prevProducts) => [...prevProducts, ...data.products]);
+        setPage((prevPage) => prevPage + 1);
+      }
+    } catch (error) {
+      setLoading(false);
+      console.log(error);
     }
   };
 
-  const altkategoridata = [
-    {
-      label: "Yedek Akü ve Şarj Cihazları",
-    },
-    {
-      label: "Akülü Matkaplar",
-    },
-    {
-      label: "Akülü Dekupaj",
-    },
-    {
-      label: "Akülü Kırıcı ve Deliciler",
-    },
-    {
-      label: "Akülü Daire Testere",
-    },
-    {
-      label: "El Aletleri",
-    },
-  ];
-  const marka = [
-    {
-      label: "Dewalt",
-      value: "1",
-    },
-    {
-      label: "Bosh",
-      value: "2",
-    },
-    {
-      label: "EinhSelpl",
-      value: "3",
-    },
-    {
-      label: "Makita",
-      value: "4",
-    },
-    {
-      label: "Stanley",
-      value: "5",
-    },
-    {
-      label: "AEG",
-      value: "6",
-    },
-  ];
-  const fiyataraligi = [
-    {
-      label: "200TL-500TL",
-      value: "1",
-    },
-    {
-      label: "500TL-1000TL",
-      value: "2",
-    },
-    {
-      label: "1000TL-1500TL",
-      value: "3",
-    },
-    {
-      label: "500TL-2000TL",
-      value: "4",
-    },
-    {
-      label: "2000TL-2500TL",
-      value: "5",
-    },
-    {
-      label: "2500TL - ve üzeri",
-      value: "6",
-    },
-  ];
+  const addFavorite = async (id) => {
+    try {
+      setFilterloading(true);
+      const response = await fetch(
+        `https://webv1.yapisepeti.com.tr/customer/addToWishlist/`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            customer_id: userInfo?.customer_id,
+            product_id: id,
+          }),
+        }
+      );
 
-  const satici = [
-    {
-      label: "Çağ Ticaret",
-      value: "Çağ Ticaret",
-    },
-    {
-      label: "Alansanlı",
-      value: "Alansanlı",
-    },
-    {
-      label: "Tophan Makina",
-      value: "Tophan Makina",
-    },
-    {
-      label: "Çetin Ticaret",
-      value: "Çetin Ticaret",
-    },
-    {
-      label: "AEG Yapı",
-      value: "AEG Yapı",
-    },
-    {
-      label: "Şenel Yapı",
-      value: "Şenel Yapı",
-    },
-  ];
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
+      console.log(result);
+    } catch (error) {
+      console.log("addFavorite  " + error);
+    }
+  };
+
+  const addBasket = async (id) => {
+    //     https://webv1.yapisepeti.com.tr/cart/addToCart/{product_id}  *sepete ekle
+
+    // tip: POST
+    // Parametreler:
+    // quantity,
+    // customer_id (eğer giriş yapmışsa)
+    // option seçilmişse eğer sku_id
+    try {
+      setFilterloading(true);
+      const response = await fetch(
+        `https://webv1.yapisepeti.com.tr/cart/addToCart/${id}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            customer_id: userInfo?.customer_id,
+            option:"",
+            quantity:""
+          }),
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
+      console.log(result);
+    } catch (error) {
+      console.log("addBasket  " + error);
+    }
+  };
+
+  const altkategoridata = [];
+  for (let index = 0; index < filterInfo?.categories?.length; index++) {
+    altkategoridata.push({
+      label: filterInfo?.categories[index].name,
+      value: filterInfo?.categories[index].category_id,
+    });
+  }
+
+  const marka = [];
+  for (let index = 0; index < filterInfo?.manufacturers?.length; index++) {
+    marka.push({
+      label: filterInfo?.categories[index].name,
+      value: filterInfo?.categories[index].manufacturer_id,
+    });
+  }
+
+  const fiyataraligi = [];
+  for (let index = 0; index < filterInfo?.prices?.length; index++) {
+    fiyataraligi.push({
+      label:
+        filterInfo?.prices[index].min + "-" + filterInfo?.prices[index].max,
+      value: filterInfo?.prices[index].min,
+    });
+  }
+
+  const satici = [];
+  for (let index = 0; index < filterInfo?.sellers?.length; index++) {
+    satici.push({
+      label: filterInfo?.sellers[index].company,
+      value: filterInfo?.sellers[index].seller_id,
+    });
+  }
+
   const yildiz = [
     {
       label: `1 Yıldız ve Üzeri`,
@@ -267,6 +267,101 @@ const CategoryDetail = ({ route, navigation }) => {
 
   const animationIn = "slideInLeft";
   const animationOut = "slideOutLeft";
+
+  const renderItem = ({ item }) => (
+    <TouchableOpacity
+      key={item.product_id}
+      onPress={() =>
+        navigation.navigate("Category", {
+          screen: "Urun Detayı",
+          params: {
+            id: item.product_id,
+          },
+        })
+      }
+      style={styles.productcard}
+    >
+      <Image
+        source={{ uri: item.image }}
+        resizeMode="stretch"
+        style={styles.productImage}
+      />
+      <Text numberOfLines={2} style={styles.productname}>
+        {item.name}
+      </Text>
+      <View style={styles.star}>
+        <Stars
+          default={item.rating}
+          count={5}
+          half={false}
+          starSize={50}
+          disabled={true}
+          fullStar={
+            <Image
+              source={require("../../assets/icons/star.png")}
+              resizeMode="stretch"
+              style={[styles.starIcon, { tintColor: "#FFD700" }]}
+            />
+          }
+          emptyStar={
+            <Image
+              source={require("../../assets/icons/star.png")}
+              resizeMode="stretch"
+              style={styles.starIcon}
+            />
+          }
+        />
+        <Text>{item.ratingCount}</Text>
+      </View>
+      {item.discounted === true ? (
+        <>
+          <View style={styles.discount}>
+            <Text style={styles.firstDiscountext}>{item.price}</Text>
+            <Text style={styles.secondDiscountext}>%{item.discountRate}</Text>
+          </View>
+          <Text style={[styles.price, { color: "#008000" }]}>
+            {item.special}
+          </Text>
+        </>
+      ) : (
+        <Text style={styles.price}>{item.price}</Text>
+      )}
+
+      <TouchableOpacity style={styles.addBasket}>
+        <Text>SEPETE EKLE</Text>
+      </TouchableOpacity>
+      <TouchableOpacity
+        onPress={() => addFavorite(item.product_id)}
+        style={styles.favoritebuton}
+      >
+        <Image
+          source={require("../../assets/icons/favorite.png")}
+          resizeMode="contain"
+          style={{
+            width: 20,
+            height: 20,
+          }}
+        />
+      </TouchableOpacity>
+      <TouchableOpacity style={styles.sharebuton}>
+        <Image
+          source={require("../../assets/icons/share.png")}
+          resizeMode="contain"
+          style={{
+            width: 20,
+            height: 20,
+          }}
+        />
+      </TouchableOpacity>
+    </TouchableOpacity>
+  );
+
+  const renderFooter = () => {
+    if (loading || filterloading) {
+      return <ActivityIndicator size="large" color="#ff6000" />;
+    }
+    return <Footyer visible={true} />;
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -495,13 +590,9 @@ const CategoryDetail = ({ route, navigation }) => {
                       />
                     </View>
                     <ScrollView style={{ marginTop: 5 }}>
-                      <RadioButtonRN
-                        data={altkategoridata}
-                        box={false}
-                        initial={0}
-                        circleSize={14}
-                        activeColor={"#ff6000"}
-                        textColor={"#252525"}
+                      <SelectMultiple
+                        rowStyle={{ padding: 5, borderBottomWidth: 0 }}
+                        items={altkategoridata}
                       />
                     </ScrollView>
                   </View>
@@ -733,7 +824,7 @@ const CategoryDetail = ({ route, navigation }) => {
         </SafeAreaView>
       </Modal>
       {products ? (
-        <ScrollView style={styles.body}>
+        <View style={styles.body}>
           <View style={styles.ickategori}>
             <TouchableOpacity onPress={handlePrevButton}>
               <Image
@@ -775,96 +866,17 @@ const CategoryDetail = ({ route, navigation }) => {
             </TouchableOpacity>
           </View>
           <View style={styles.productBody}>
-            {products.map((item, index) => (
-              <TouchableOpacity
-                key={index}
-                onPress={() =>
-                  navigation.navigate("Category", {
-                    screen: "Urun Detayı",
-                    params: {
-                      id: item.product_id,
-                    },
-                  })
-                }
-                style={styles.productcard}
-              >
-                <Image
-                  source={{ uri: item.image }}
-                  resizeMode="stretch"
-                  style={styles.productImage}
-                />
-                <Text numberOfLines={2} style={styles.productname}>
-                  {item.name}
-                </Text>
-                <View style={styles.star}>
-                  <Stars
-                    default={item.rating}
-                    count={5}
-                    half={false}
-                    starSize={50}
-                    disabled={true}
-                    fullStar={
-                      <Image
-                        source={require("../../assets/icons/star.png")}
-                        resizeMode="stretch"
-                        style={[styles.starIcon, { tintColor: "#FFD700" }]}
-                      />
-                    }
-                    emptyStar={
-                      <Image
-                        source={require("../../assets/icons/star.png")}
-                        resizeMode="stretch"
-                        style={styles.starIcon}
-                      />
-                    }
-                  />
-                  <Text>{item.ratingCount}</Text>
-                </View>
-                {item.discounted === true ? (
-                  <>
-                    <View style={styles.discount}>
-                      <Text style={styles.firstDiscountext}>{item.price}</Text>
-                      <Text style={styles.secondDiscountext}>
-                        %{item.discountRate}
-                      </Text>
-                    </View>
-                    <Text style={[styles.price, { color: "#008000" }]}>
-                      {item.special}
-                    </Text>
-                  </>
-                ) : (
-                  <Text style={styles.price}>{item.price}</Text>
-                )}
-
-                <TouchableOpacity style={styles.addBasket}>
-                  <Text>SEPETE EKLE</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.favoritebuton}>
-                  <Image
-                    source={require("../../assets/icons/favorite.png")}
-                    resizeMode="contain"
-                    style={{
-                      width: 20,
-                      height: 20,
-                    }}
-                  />
-                </TouchableOpacity>
-                <TouchableOpacity style={styles.sharebuton}>
-                  <Image
-                    source={require("../../assets/icons/share.png")}
-                    resizeMode="contain"
-                    style={{
-                      width: 20,
-                      height: 20,
-                    }}
-                  />
-                </TouchableOpacity>
-              </TouchableOpacity>
-            ))}
-
-            <Footyer visible={true} />
+            <FlatList
+              data={products}
+              renderItem={renderItem}
+              keyExtractor={(item) => item.product_id.toString()}
+              ListFooterComponent={renderFooter}
+              onEndReachedThreshold={0.5}
+              // onEndReached={fetchMoreProducts}
+              numColumns={2}
+            />
           </View>
-        </ScrollView>
+        </View>
       ) : (
         <View
           style={{
@@ -1006,6 +1018,7 @@ const styles = StyleSheet.create({
     padding: 10,
     marginBottom: 100,
   },
+
   productcard: {
     width: "44%",
     height: 350,
