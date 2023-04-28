@@ -2,8 +2,36 @@ import react from "react";
 import { View, Text, StyleSheet, Image, TouchableOpacity } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 
-const Recommended = ({ data }) => {
+const Recommended = ({ data, userInfo }) => {
   const navigation = useNavigation();
+
+  const addBasket = async (id) => {
+    try {
+      const response = await fetch(
+        `https://webv1.yapisepeti.com.tr/cart/addToCart/${id}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            customer_id: userInfo ? userInfo.customer_id : "",
+            option: "",
+            quantity: 1,
+          }),
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
+      console.log(result);
+    } catch (error) {
+      console.log("addBasket  " + error);
+    }
+  };
 
   return (
     <View>
@@ -45,7 +73,10 @@ const Recommended = ({ data }) => {
           <Text numberOfLines={1} style={styles.price}>
             {data.special} TL
           </Text>
-          <TouchableOpacity style={styles.addBasket}>
+          <TouchableOpacity
+            onPress={() => addBasket(data.product_id)}
+            style={styles.addBasket}
+          >
             <Text>SEPETE EKLE</Text>
           </TouchableOpacity>
         </TouchableOpacity>

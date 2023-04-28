@@ -370,7 +370,7 @@ const Footyer = ({ visible }) => {
           <View style={styles.populerTextGroup}>
             <View style={styles.sosyalicon}>
               <Image
-                source={require("../../assets/icons/sosyal/facebook.png")}
+                source={require("../../assets/icons/sosyal/facebookdark.png")}
                 resizeMode="stretch"
                 style={styles.sosyalicons}
               />
@@ -378,7 +378,7 @@ const Footyer = ({ visible }) => {
             </View>
             <View style={styles.sosyalicon}>
               <Image
-                source={require("../../assets/icons/sosyal/twitter.png")}
+                source={require("../../assets/icons/sosyal/twittergrey.png")}
                 resizeMode="stretch"
                 style={styles.sosyalicons}
               />
@@ -386,7 +386,7 @@ const Footyer = ({ visible }) => {
             </View>
             <View style={styles.sosyalicon}>
               <Image
-                source={require("../../assets/icons/sosyal/pinterest.png")}
+                source={require("../../assets/icons/sosyal/pineterestgrey.png")}
                 resizeMode="stretch"
                 style={styles.sosyalicons}
               />
@@ -395,7 +395,7 @@ const Footyer = ({ visible }) => {
 
             <View style={styles.sosyalicon}>
               <Image
-                source={require("../../assets/icons/sosyal/linkedin.png")}
+                source={require("../../assets/icons/sosyal/linkedingrey.png")}
                 resizeMode="stretch"
                 style={styles.sosyalicons}
               />
@@ -403,7 +403,7 @@ const Footyer = ({ visible }) => {
             </View>
             <View style={styles.sosyalicon}>
               <Image
-                source={require("../../assets/icons/sosyal/instagram.png")}
+                source={require("../../assets/icons/sosyal/instagramgrey.png")}
                 resizeMode="stretch"
                 style={styles.sosyalicons}
               />
@@ -419,7 +419,7 @@ const Footyer = ({ visible }) => {
             </View>
             <View style={styles.sosyalicon}>
               <Image
-                source={require("../../assets/icons/sosyal/youtube.png")}
+                source={require("../../assets/icons/sosyal/youtubegrey.png")}
                 resizeMode="stretch"
                 style={styles.sosyalicons}
               />
@@ -444,7 +444,14 @@ const Footyer = ({ visible }) => {
         <View style={styles.helpContainer}>
           <Text style={styles.infoHedaertext}>Mobil Uygulamalar</Text>
           <Text style={styles.icontext}>Alışveriş</Text>
-          <View style={{ flexDirection: "row", alignItems: "center" }}>
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              width: "100%",
+              justifyContent: "center",
+            }}
+          >
             <Image
               source={require("../../assets/icons/sosyal/appstore.png")}
               resizeMode="stretch"
@@ -457,7 +464,14 @@ const Footyer = ({ visible }) => {
             />
           </View>
           <Text style={styles.icontext}>Partner</Text>
-          <View style={{ flexDirection: "row", alignItems: "center" }}>
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              width: "100%",
+              justifyContent: "center",
+            }}
+          >
             <Image
               source={require("../../assets/icons/sosyal/appstore.png")}
               resizeMode="stretch"
@@ -515,7 +529,7 @@ const Footyer = ({ visible }) => {
           />
         </View>
         <View style={styles.moneycard}>
-          <Text style={{fontSize:11,textAlign:"center",color:"#424242"}}>
+          <Text style={{ fontSize: 11, textAlign: "center", color: "#424242" }}>
             Türkiye’nin Mutlu Alışveriş Platformu © Copyright 2023 Yapı Sepeti
             Elektronik Ticaret ve Bilişim Hizmetleri A.Ş. Her Hakkı Saklıdır.
           </Text>
@@ -602,7 +616,7 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
   helpContainer: {
-    width: "95%",
+    width: "100%",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 30,
@@ -662,6 +676,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     marginBottom: 5,
+    tintColor: "grey",
   },
   storeicon: {
     width: 150,

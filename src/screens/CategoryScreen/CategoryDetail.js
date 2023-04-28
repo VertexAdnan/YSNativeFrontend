@@ -10,6 +10,7 @@ import {
   ScrollView,
   ActivityIndicator,
   FlatList,
+  Alert,
 } from "react-native";
 import Footyer from "../../component/home/Footyer";
 import LinearGradient from "react-native-linear-gradient";
@@ -150,43 +151,44 @@ const CategoryDetail = ({ route, navigation }) => {
   };
 
   const addFavorite = async (id) => {
-    try {
-      setFilterloading(true);
-      const response = await fetch(
-        `https://webv1.yapisepeti.com.tr/customer/addToWishlist/`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            customer_id: userInfo?.customer_id,
-            product_id: id,
-          }),
-        }
+    if (!userInfo) {
+      Alert.alert(
+        "Yapı Sepeti",
+        "Uygulamaya Giriş yapmadan favorilere ekleyemezsiniz."
       );
+    } else {
+      try {
+        
+        const response = await fetch(
+          `https://webv1.yapisepeti.com.tr/customer/addToWishlist/`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              customer_id: userInfo?.customer_id,
+              product_id: id,
+            }),
+          }
+        );
 
-      if (!response.ok) {
-        throw new Error(`Error! status: ${response.status}`);
+        if (!response.ok) {
+          throw new Error(`Error! status: ${response.status}`);
+        }
+
+        const result = await response.json();
+        console.log(result);
+      } catch (error) {
+        console.log("addFavorite  " + error);
       }
-
-      const result = await response.json();
-      console.log(result);
-    } catch (error) {
-      console.log("addFavorite  " + error);
     }
   };
 
   const addBasket = async (id) => {
-    //     https://webv1.yapisepeti.com.tr/cart/addToCart/{product_id}  *sepete ekle
-
-    // tip: POST
-    // Parametreler:
-    // quantity,
-    // customer_id (eğer giriş yapmışsa)
-    // option seçilmişse eğer sku_id
+    console.log(id);
     try {
-      setFilterloading(true);
+
       const response = await fetch(
         `https://webv1.yapisepeti.com.tr/cart/addToCart/${id}`,
         {
@@ -196,8 +198,8 @@ const CategoryDetail = ({ route, navigation }) => {
           },
           body: JSON.stringify({
             customer_id: userInfo?.customer_id,
-            option:"",
-            quantity:""
+            sku_id: "",
+            quantity: 1,
           }),
         }
       );
@@ -324,10 +326,13 @@ const CategoryDetail = ({ route, navigation }) => {
           </Text>
         </>
       ) : (
-        <Text style={styles.price}>{item.price}</Text>
+        <Text style={styles.price}>{item.price} TL</Text>
       )}
 
-      <TouchableOpacity style={styles.addBasket}>
+      <TouchableOpacity
+        onPress={() => addBasket(item.product_id)}
+        style={styles.addBasket}
+      >
         <Text>SEPETE EKLE</Text>
       </TouchableOpacity>
       <TouchableOpacity

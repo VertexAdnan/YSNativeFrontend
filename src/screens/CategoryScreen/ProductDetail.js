@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import {
   View,
   StyleSheet,
@@ -8,12 +8,14 @@ import {
   ScrollView,
   TouchableOpacity,
   Modal,
+  ActivityIndicator,
 } from "react-native";
 import Recommended from "../../component/category/Recommended";
 import LinearGradient from "react-native-linear-gradient";
 import Evaluate from "../ProductDetailScreen/Evaluate";
 import Stars from "react-native-stars";
 import Swiper from "react-native-swiper";
+import { AuthContext } from "../../context/AuthContext";
 
 const ProductDetail = ({ navigation, route }) => {
   const { id } = route.params || {};
@@ -22,6 +24,10 @@ const ProductDetail = ({ navigation, route }) => {
   const [modalVisible, setModalVisible] = useState(false);
   const [similars, setSimilars] = useState([]);
   const [offered, setOffered] = useState([]);
+  const [isLoading, setIsloading] = useState(false);
+
+  const [option, setOption] = useState("");
+  const { userInfo } = useContext(AuthContext);
 
   const handleOpenModal = () => {
     setModalVisible(true);
@@ -145,10 +151,47 @@ const ProductDetail = ({ navigation, route }) => {
     setAksesuarIndex(index);
   };
 
-  console.log(similars);
+  const addBasket = async (id) => {
+    //     https://webv1.yapisepeti.com.tr/cart/addToCart/{product_id}  *sepete ekle
+
+    // tip: POST
+    // Parametreler:
+    // quantity,
+    // customer_id (eğer giriş yapmışsa)
+    // option seçilmişse eğer sku_id
+    try {
+      setIsloading(true);
+      const response = await fetch(
+        `https://webv1.yapisepeti.com.tr/cart/addToCart/${id}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            customer_id:  userInfo?.customer_id,
+            option: option,
+            quantity: 1,
+          }),
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
+      console.log(result);
+      setIsloading(false);
+    } catch (error) {
+      console.log("addBasket  " + error);
+      setIsloading(false);
+    }
+  };
+
   return (
-    <SafeAreaView style={{ backgroundColor: "white" }}>
-      <ScrollView style={{ height: "100%" }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: "white" }}>
+      <ScrollView style={{ flex: 1, height: "100%" }}>
         <View style={{ position: "relative" }}>
           <View
             style={{
@@ -175,33 +218,50 @@ const ProductDetail = ({ navigation, route }) => {
               />
             </TouchableOpacity>
           </View>
+          <View style={styles.sliderContainer}>
+            <Swiper
+              showsPagination={true}
+              showsButtons={false}
+              loop
+              activeDotColor="#ff6000"
+              paginationStyle={{ position: "absolute", bottom: 1 }}
+            >
+              <View
+                style={{
+                  flex: 1,
+                  justifyContent: "center",
+                  alignItems: "center",
+                }}
+              >
+                <Image
+                  source={{ uri: productInfo?.image }}
+                  style={styles.productImage}
+                  resizeMode="stretch"
+                  size={200}
+                />
+              </View>
 
-          <Swiper
-            style={styles.wrapper}
-            showsPagination={true}
-            showsButtons={false}
-            loop={false}
-            activeDotColor="#ff6000"
-          >
-            <View style={{ flex: 1, justifyContent: "center" }}>
-              <Image
-                source={{ uri: productInfo?.image }}
-                style={styles.productImage}
-                resizeMode="contain"
-              />
-            </View>
-            {productInfo &&
-              productInfo.images[0] !== undefined &&
-              productInfo.images.map((item, index) => (
-                <View style={{ flex: 1, justifyContent: "center" }} key={index}>
-                  <Image
-                    source={{ uri: item.image }}
-                    style={styles.productImage}
-                    resizeMode="contain"
-                  />
-                </View>
-              ))}
-          </Swiper>
+              {productInfo &&
+                productInfo.images[0] !== undefined &&
+                productInfo.images.map((item, index) => (
+                  <View
+                    style={{
+                      flex: 1,
+                      justifyContent: "center",
+                      alignItems: "center",
+                    }}
+                    key={index}
+                  >
+                    <Image
+                      source={{ uri: item.image }}
+                      style={styles.productImage}
+                      resizeMode="stretch"
+                      size={200}
+                    />
+                  </View>
+                ))}
+            </Swiper>
+          </View>
         </View>
         {productInfo && (
           <View style={styles.container}>
@@ -274,12 +334,13 @@ const ProductDetail = ({ navigation, route }) => {
                 <Text style={styles.question}>Soru Sor?</Text>
               </View>
             </View>
-
-            {productInfo && (
-              <>
-                <View style={styles.size_container}>
+            {/* option kısmı */}
+            {productInfo &&
+              productInfo.options[0] !== undefined &&
+              productInfo.option.map((item, index) => (
+                <View key={index} style={styles.size_container}>
                   <View style={styles.size_text_container}>
-                    <Text style={styles.size_t}>Beden</Text>
+                    <Text style={styles.size_t}>{item.name}</Text>
                   </View>
                   <ScrollView
                     horizontal={true}
@@ -289,7 +350,17 @@ const ProductDetail = ({ navigation, route }) => {
                       alignItems: "center",
                     }}
                   >
-                    {sizeData.map((item, index) => (
+                    <TouchableOpacity
+                      key={index}
+                      onPress={() => setOption(item.sku)}
+                      style={[
+                        styles.size_button,
+                        sizeIndex === index && styles.active_size_button,
+                      ]}
+                    >
+                      <Text>{item.option_value}</Text>
+                    </TouchableOpacity>
+                    {/* {sizeData.map((item, index) => (
                       <TouchableOpacity
                         key={index}
                         onPress={() => handlePressSize(index)}
@@ -300,63 +371,10 @@ const ProductDetail = ({ navigation, route }) => {
                       >
                         <Text>{item}</Text>
                       </TouchableOpacity>
-                    ))}
+                    ))} */}
                   </ScrollView>
                 </View>
-                <View style={styles.size_container}>
-                  <View style={styles.size_text_container}>
-                    <Text style={styles.size_t}>Renk</Text>
-                  </View>
-                  <ScrollView
-                    horizontal={true}
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={{
-                      flexDirection: "row",
-                      alignItems: "center",
-                    }}
-                  >
-                    {colorData.map((item, index) => (
-                      <TouchableOpacity
-                        key={index}
-                        onPress={() => handlePressColor(index)}
-                        style={[
-                          styles.size_button,
-                          colorIndex === index && styles.active_size_button,
-                        ]}
-                      >
-                        <Text>{item}</Text>
-                      </TouchableOpacity>
-                    ))}
-                  </ScrollView>
-                </View>
-                <View style={styles.size_container}>
-                  <View style={styles.size_text_container}>
-                    <Text style={styles.size_t}>Aksesuar</Text>
-                  </View>
-                  <ScrollView
-                    horizontal={true}
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={{
-                      flexDirection: "row",
-                      alignItems: "center",
-                    }}
-                  >
-                    {aksesuarData.map((item, index) => (
-                      <TouchableOpacity
-                        key={index}
-                        onPress={() => handlePressAksesuar(index)}
-                        style={[
-                          styles.size_button,
-                          aksesuarIndex === index && styles.active_size_button,
-                        ]}
-                      >
-                        <Text>{item}</Text>
-                      </TouchableOpacity>
-                    ))}
-                  </ScrollView>
-                </View>
-              </>
-            )}
+              ))}
 
             <View style={styles.modal_container}>
               <TouchableOpacity
@@ -448,7 +466,11 @@ const ProductDetail = ({ navigation, route }) => {
                   backgroundColor: "rgba(0, 0, 0, 0.5)",
                 }}
               >
-                <Evaluate setModalVisible2={setModalVisible} />
+                <Evaluate
+                  userInfo={userInfo}
+                  setModalVisible2={setModalVisible}
+                  productInfo={productInfo}
+                />
               </View>
             </Modal>
             <View style={{ flex: 1 }}>
@@ -465,7 +487,12 @@ const ProductDetail = ({ navigation, route }) => {
               <ScrollView horizontal>
                 {similars &&
                   similars.map((item, index) => (
-                    <Recommended key={index} data={item} />
+                    <Recommended
+                      userInfo={userInfo}
+                      productInfo={productInfo}
+                      key={index}
+                      data={item}
+                    />
                   ))}
               </ScrollView>
             </View>
@@ -484,7 +511,7 @@ const ProductDetail = ({ navigation, route }) => {
               <ScrollView horizontal style={{}}>
                 {offered &&
                   offered.map((item, index) => (
-                    <Recommended key={index} data={item} />
+                    <Recommended userInfo={userInfo} key={index} data={item} />
                   ))}
               </ScrollView>
             </View>
@@ -527,8 +554,12 @@ const ProductDetail = ({ navigation, route }) => {
           end={{ x: 1, y: 0 }}
           style={styles.button}
         >
-          <TouchableOpacity onPress={() => navigation.navigate("Sepetim")}>
-            <Text style={styles.buttonText}>Sepete Ekle</Text>
+          <TouchableOpacity onPress={() => addBasket(productInfo.product_id)}>
+            {isLoading ? (
+              <ActivityIndicator size="small" color="#fff" />
+            ) : (
+              <Text style={styles.buttonText}>Sepete Ekle</Text>
+            )}
           </TouchableOpacity>
         </LinearGradient>
       </View>
@@ -537,18 +568,19 @@ const ProductDetail = ({ navigation, route }) => {
 };
 
 const styles = StyleSheet.create({
-  slide1: {
-    justifyContent: "center",
-    alignItems: "center",
-    backgroundColor: "#9DD6EB",
-  },
-  wrapper: {
+  sliderContainer: {
     height: 250,
     width: "100%",
+    justifyContent: "center",
+    alignSelf: "center",
+    borderRadius: 8,
+    marginTop: 15,
   },
   productImage: {
     height: "100%",
     width: "100%",
+    alignSelf: "center",
+    flex: 1,
   },
   container: {
     margin: 10,
@@ -815,6 +847,7 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     //  flex:1,
     marginVertical: 10,
+    width: 140,
   },
   buttonText: {
     color: "#fff",
