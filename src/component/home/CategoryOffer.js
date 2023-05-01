@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useContext } from "react";
 import {
   Image,
   StyleSheet,
@@ -6,229 +6,107 @@ import {
   Text,
   ScrollView,
   TouchableOpacity,
-} from 'react-native';
+} from "react-native";
+import Stars from "react-native-stars";
+import { AuthContext } from "../../context/AuthContext";
 
-const CategoryOffer = ({image}) => {
+const CategoryOffer = ({ image, products }) => {
+  const { userInfo } = useContext(AuthContext);
+
+  const addBasket = async (id) => {
+    console.log(id);
+    try {
+      const response = await fetch(
+        `https://webv1.yapisepeti.com.tr/cart/addToCart/${id}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            customer_id: userInfo?.customer_id,
+            sku_id: "",
+            quantity: 1,
+          }),
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
+      console.log(result);
+    } catch (error) {
+      console.log("addBasket  " + error);
+    }
+  };
+
   return (
     <View style={styles.sliderContainer}>
-         <Image
-            source={image}
-            resizeMode="stretch"
-            style={styles.categoryImage}
-          />
+      <Image source={image} resizeMode="stretch" style={styles.categoryImage} />
       <ScrollView
         pagingEnabled={false}
         horizontal
-        style={{marginRight: 20, marginTop: 20}}
-        showsHorizontalScrollIndicator={false}>
-        <View style={styles.slide}>
-          <Image
-            source={require('../../assets/image/home/superfiyat1.jpeg')}
-            resizeMode="stretch"
-            style={styles.sliderImage}
-          />
-          <Text style={styles.productname}>Ürün İsmi</Text>
-          <View style={styles.star}>
-            <Image
-              source={require('../../assets/icons/star.png')}
-              resizeMode="stretch"
-              style={styles.starIcon}
-            />
-            <Image
-              source={require('../../assets/icons/star.png')}
-              resizeMode="stretch"
-              style={styles.starIcon}
-            />
-            <Image
-              source={require('../../assets/icons/star.png')}
-              resizeMode="stretch"
-              style={styles.starIcon}
-            />
-            <Image
-              source={require('../../assets/icons/star.png')}
-              resizeMode="stretch"
-              style={styles.starIcon}
-            />
-            <Image
-              source={require('../../assets/icons/star.png')}
-              resizeMode="stretch"
-              style={styles.starIcon}
-            />
-            <Text>(0)</Text>
-          </View>
-          <View style={styles.discount}>
-            <Text style={styles.firstDiscountext}>649,00 TL </Text>
-            <Text style={styles.secondDiscountext}>
-              %34{' '}
+        style={{ marginRight: 20, marginTop: 20 }}
+        showsHorizontalScrollIndicator={false}
+      >
+        {products &&
+          products.map((item, index) => (
+            <View key={index} style={styles.slide}>
               <Image
-                source={require('../../assets/icons/bottomarrow.png')}
+                source={{ uri: item.image }}
                 resizeMode="stretch"
-                style={styles.bottomarrow}
+                style={styles.sliderImage}
               />
-            </Text>
-          </View>
+              <Text numberOfLines={2} style={styles.productname}>
+                {item.name}
+              </Text>
+              <View style={styles.star}>
+                <Stars
+                  default={item.rating}
+                  count={5}
+                  half={false}
+                  starSize={50}
+                  disabled={true}
+                  fullStar={
+                    <Image
+                      source={require("../../assets/icons/star.png")}
+                      resizeMode="stretch"
+                      style={[styles.starIcon, { tintColor: "#FFD700" }]}
+                    />
+                  }
+                  emptyStar={
+                    <Image
+                      source={require("../../assets/icons/star.png")}
+                      resizeMode="stretch"
+                      style={styles.starIcon}
+                    />
+                  }
+                />
+                <Text>({item.ratingCount})</Text>
+              </View>
+              <View style={styles.discount}>
+                <Text style={styles.firstDiscountext}>{item.price} TL </Text>
+                <Text style={styles.secondDiscountext}>
+                  %{item.discountRate}{" "}
+                  <Image
+                    source={require("../../assets/icons/bottomarrow.png")}
+                    resizeMode="stretch"
+                    style={styles.bottomarrow}
+                  />
+                </Text>
+              </View>
 
-          <Text style={styles.price}>425.40 TL</Text>
-          <TouchableOpacity style={styles.addBasket}>
-            <Text>SEPETE EKLE</Text>
-          </TouchableOpacity>
-        </View>
-        <View style={styles.slide}>
-          <Image
-            source={require('../../assets/image/home/superfiyat2.jpeg')}
-            resizeMode="stretch"
-            style={styles.sliderImage}
-          />
-          <Text style={styles.productname}>Ürün İsmi</Text>
-          <View style={styles.star}>
-            <Image
-              source={require('../../assets/icons/star.png')}
-              resizeMode="stretch"
-              style={styles.starIcon}
-            />
-            <Image
-              source={require('../../assets/icons/star.png')}
-              resizeMode="stretch"
-              style={styles.starIcon}
-            />
-            <Image
-              source={require('../../assets/icons/star.png')}
-              resizeMode="stretch"
-              style={styles.starIcon}
-            />
-            <Image
-              source={require('../../assets/icons/star.png')}
-              resizeMode="stretch"
-              style={styles.starIcon}
-            />
-            <Image
-              source={require('../../assets/icons/star.png')}
-              resizeMode="stretch"
-              style={styles.starIcon}
-            />
-            <Text>(0)</Text>
-          </View>
-          <View style={styles.discount}>
-            <Text style={styles.firstDiscountext}>649,00 TL </Text>
-            <Text style={styles.secondDiscountext}>
-              %34{' '}
-              <Image
-                source={require('../../assets/icons/bottomarrow.png')}
-                resizeMode="stretch"
-                style={styles.bottomarrow}
-              />
-            </Text>
-          </View>
-
-          <Text style={styles.price}>425.40 TL</Text>
-          <TouchableOpacity style={styles.addBasket}>
-            <Text>SEPETE EKLE</Text>
-          </TouchableOpacity>
-        </View>
-        <View style={styles.slide}>
-          <Image
-            source={require('../../assets/image/home/superfiyat5.jpeg')}
-            resizeMode="stretch"
-            style={styles.sliderImage}
-          />
-          <Text style={styles.productname}>Ürün İsmi</Text>
-          <View style={styles.star}>
-            <Image
-              source={require('../../assets/icons/star.png')}
-              resizeMode="stretch"
-              style={styles.starIcon}
-            />
-            <Image
-              source={require('../../assets/icons/star.png')}
-              resizeMode="stretch"
-              style={styles.starIcon}
-            />
-            <Image
-              source={require('../../assets/icons/star.png')}
-              resizeMode="stretch"
-              style={styles.starIcon}
-            />
-            <Image
-              source={require('../../assets/icons/star.png')}
-              resizeMode="stretch"
-              style={styles.starIcon}
-            />
-            <Image
-              source={require('../../assets/icons/star.png')}
-              resizeMode="stretch"
-              style={styles.starIcon}
-            />
-            <Text>(0)</Text>
-          </View>
-          <View style={styles.discount}>
-            <Text style={styles.firstDiscountext}>649,00 TL </Text>
-            <Text style={styles.secondDiscountext}>
-              %34{' '}
-              <Image
-                source={require('../../assets/icons/bottomarrow.png')}
-                resizeMode="stretch"
-                style={styles.bottomarrow}
-              />
-            </Text>
-          </View>
-
-          <Text style={styles.price}>425.40 TL</Text>
-          <TouchableOpacity style={styles.addBasket}>
-            <Text>SEPETE EKLE</Text>
-          </TouchableOpacity>
-        </View>
-        <View style={styles.slide}>
-          <Image
-            source={require('../../assets/image/home/superfiyat4.jpeg')}
-            resizeMode="stretch"
-            style={styles.sliderImage}
-          />
-          <Text style={styles.productname}>Ürün İsmi</Text>
-          <View style={styles.star}>
-            <Image
-              source={require('../../assets/icons/star.png')}
-              resizeMode="stretch"
-              style={styles.starIcon}
-            />
-            <Image
-              source={require('../../assets/icons/star.png')}
-              resizeMode="stretch"
-              style={styles.starIcon}
-            />
-            <Image
-              source={require('../../assets/icons/star.png')}
-              resizeMode="stretch"
-              style={styles.starIcon}
-            />
-            <Image
-              source={require('../../assets/icons/star.png')}
-              resizeMode="stretch"
-              style={styles.starIcon}
-            />
-            <Image
-              source={require('../../assets/icons/star.png')}
-              resizeMode="stretch"
-              style={styles.starIcon}
-            />
-            <Text>(0)</Text>
-          </View>
-          <View style={styles.discount}>
-            <Text style={styles.firstDiscountext}>649,00 TL </Text>
-            <Text style={styles.secondDiscountext}>
-              %34{' '}
-              <Image
-                source={require('../../assets/icons/bottomarrow.png')}
-                resizeMode="stretch"
-                style={styles.bottomarrow}
-              />
-            </Text>
-          </View>
-
-          <Text style={styles.price}>425.40 TL</Text>
-          <TouchableOpacity style={styles.addBasket}>
-            <Text>SEPETE EKLE</Text>
-          </TouchableOpacity>
-        </View>
+              <Text style={styles.price}>{item.special} TL</Text>
+              <TouchableOpacity
+                onPress={() => addBasket(item.product_id)}
+                style={styles.addBasket}
+              >
+                <Text>SEPETE EKLE</Text>
+              </TouchableOpacity>
+            </View>
+          ))}
       </ScrollView>
     </View>
   );
@@ -236,26 +114,27 @@ const CategoryOffer = ({image}) => {
 
 const styles = StyleSheet.create({
   sliderContainer: {
-    width: '100%',
+    width: "100%",
     marginTop: 20,
-    justifyContent: 'center',
+    justifyContent: "center",
   },
   slide: {
     width: 150,
-    height: '100%',
-    alignItems: 'flex-start',
-    justifyContent: 'flex-start',
+    minHeight: 130,
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+
     margin: 10,
   },
   sliderImage: {
     height: 100,
-    width: '100%',
+    width: "100%",
     margin: 10,
     marginBottom: 40,
   },
   headertext: {
     fontSize: 22,
-    fontWeight: 'bold',
+    fontWeight: "bold",
     marginLeft: 15,
     marginBottom: 20,
   },
@@ -264,56 +143,56 @@ const styles = StyleSheet.create({
     marginLeft: 10,
   },
   star: {
-    flexDirection: 'row',
+    flexDirection: "row",
     marginLeft: 10,
   },
   starIcon: {
-    tintColor: 'darkgrey',
+    tintColor: "darkgrey",
     width: 15,
     height: 15,
     marginRight: 5,
   },
   discount: {
-    flexDirection: 'row',
+    flexDirection: "row",
     marginTop: 10,
     marginLeft: 10,
   },
   firstDiscountext: {
-    color: 'darkgrey',
+    color: "darkgrey",
     marginRight: 10,
-    color: 'darkgrey',
-    textDecorationLine: 'line-through',
+    color: "darkgrey",
+    textDecorationLine: "line-through",
     fontSize: 16,
   },
   bottomarrow: {
     width: 10,
     height: 10,
-    tintColor: '#008000',
+    tintColor: "#008000",
   },
   secondDiscountext: {
     fontSize: 16,
-    color: '#008000',
-    fontWeight: '600',
+    color: "#008000",
+    fontWeight: "600",
   },
   price: {
     fontSize: 16,
-    color: '#008000',
-    fontWeight: '600',
+    color: "#008000",
+    fontWeight: "600",
     marginLeft: 10,
     marginTop: 10,
   },
   addBasket: {
-    alignSelf: 'center',
+    alignSelf: "center",
     marginTop: 10,
     borderWidth: 1,
     padding: 5,
-    width: '100%',
-    alignItems: 'center',
+    width: "100%",
+    alignItems: "center",
   },
-  categoryImage:{
-    width:"100%",
-    height:100
-  }
+  categoryImage: {
+    width: "100%",
+    height: 100,
+  },
 });
 
 export default CategoryOffer;

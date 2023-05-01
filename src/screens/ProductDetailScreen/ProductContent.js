@@ -19,10 +19,11 @@ import ProductReview from "./ProductReview";
 import { WebView } from "react-native-webview";
 
 const ProductContent = ({ navigation, route }) => {
-  const { description } = route.params || {};
+  const { description,id } = route.params || {};
   // Q olanlar soru sora ait
   const [modalVisible, setModalVisible] = useState(false);
   const [modalVisibleQ, setModalVisibleQ] = useState(false);
+  const [productInfo, setProductinfo] = useState(null);
 
   const handleOpenModal = () => {
     setModalVisible(true);
@@ -37,6 +38,156 @@ const ProductContent = ({ navigation, route }) => {
   const handleCloseModalQ = () => {
     setModalVisibleQ(false);
   };
+  const getProductdetail = async (id) => {
+    try {
+      const response = await fetch(
+        `https://webv2.yapisepeti.com.tr/getProduct/${id}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
+      console.log(result);
+      if (result) {
+        setProductinfo(result.response);
+      }
+    } catch (error) {
+      console.log("getProductdetail  " + error);
+    }
+  };
+  useEffect(() => {
+    getProductdetail(id);
+  }, [id]);
+  console.log("*************************************************************************");
+  console.log(productInfo);
+  console.log("*************************************************************************");
+
+  //////////////////////////////////////////////////////taksitlendirme bölümü için
+  const [installment, setInstallment] = useState([]);
+  const getInstallment = async () => {
+    const id = 558032;
+    try {
+      const response = await fetch(
+        `https://webv1.yapisepeti.com.tr/system/getInstallment/${id}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
+      setInstallment(result);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+  useEffect(() => {
+    getInstallment();
+  }, []);
+  console.log(installment);
+
+  const bankalarArray = Object.values(installment);
+  // mapleyebilmekiçin
+
+  // consolede tüm installments objelerinin içeriğini görmek için
+  const bankalar = Object.values(installment);
+  let allInstallments = [];
+
+  bankalar.forEach((bank) => {
+    const installments = bank.installments;
+    allInstallments = allInstallments.concat(installments);
+  });
+  console.log(allInstallments); // allInstallments  döngü dışında kullanılabilir
+
+  //////////////////////////////////////////soru cevap bölümü için
+  const [ansques, setAnsques] = useState([]);
+  const getAnsques = async (id) => {
+    // const product_id = 1;
+    try {
+      const response = await fetch(
+        `https://webv2.yapisepeti.com.tr/product/getQuestions/${id}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
+      setAnsques(result);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+  useEffect(() => {
+    getAnsques(id);
+  }, [id]);
+  console.log(ansques);
+  /////////////////////////////////////////////////////////////değerlendirme bölümü için
+
+  const [review, setReview] = useState([]);
+  const getReviews = async (id) => {
+    // const product_id = 1;
+    try {
+      const response = await fetch(
+        `https://webv2.yapisepeti.com.tr/product/reviews/${id}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
+      setReview(result);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+  useEffect(() => {
+   getReviews(id);
+  }, [id]);
+  console.log("-------------------------------------------------------------------------------------")
+  console.log(review);
+
+  ////////değerlendirme bölümünde rate oranları için 
+  const count1 = review.filter(review => review.rate == "1").length;
+  console.log(count1);
+  const count2 = review.filter(review => review.rate == "2").length;
+  console.log(count2);
+  const count3 = review.filter(review => review.rate == "3").length;
+  console.log(count3);
+  const count4 = review.filter(review => review.rate == "4").length;
+  console.log(count4);
+  const count5 = review.filter(review => review.rate == "5").length;
+  console.log(count5);
 
   const PAGE_LAYOUTS = [
     {
@@ -47,256 +198,58 @@ const ProductContent = ({ navigation, route }) => {
           originWhitelist={["*"]}
           source={{ html: `${description}` }}
         />
-        // <View style={{ flex: 1 }}>
-        //   <Text style={{ marginVertical: 20, fontWeight: "700", fontSize: 16 }}>
-        //     Overguard Gl 110 s2 iş botu için ürün özellikleri
-        //   </Text>
-        //   <View style={{ flexDirection: "row" }}>
-        //     <Text
-        //       style={{
-        //         flex: 1,
-        //         borderWidth: 1,
-        //         paddingHorizontal: 5,
-        //         borderColor: "#e6e6e6",
-        //         fontWeight: "600",
-        //         color: "black",
-        //         fontSize: 16,
-        //       }}
-        //     >
-        //       marka
-        //     </Text>
-        //     <Text
-        //       style={{
-        //         flex: 3,
-        //         borderWidth: 1,
-        //         paddingHorizontal: 5,
-        //         borderColor: "#e6e6e6",
-        //         color: "black",
-        //       }}
-        //     >
-        //       Visam
-        //     </Text>
-        //   </View>
-        //   <View style={{ flexDirection: "row" }}>
-        //     <Text
-        //       style={{
-        //         flex: 1,
-        //         borderWidth: 1,
-        //         paddingHorizontal: 5,
-        //         borderColor: "#e6e6e6",
-        //         fontWeight: "600",
-        //         color: "black",
-        //         fontSize: 16,
-        //       }}
-        //     >
-        //       stok sayısı
-        //     </Text>
-        //     <Text
-        //       style={{
-        //         flex: 3,
-        //         borderWidth: 1,
-        //         paddingHorizontal: 5,
-        //         borderColor: "#e6e6e6",
-        //         color: "black",
-        //       }}
-        //     >
-        //       20+
-        //     </Text>
-        //   </View>
-        //   <View style={{ flexDirection: "row" }}>
-        //     <Text
-        //       style={{
-        //         flex: 1,
-        //         borderWidth: 1,
-        //         paddingHorizontal: 5,
-        //         borderColor: "#e6e6e6",
-        //         fontWeight: "600",
-        //         color: "black",
-        //         fontSize: 16,
-        //       }}
-        //     >
-        //       renk
-        //     </Text>
-        //     <Text
-        //       style={{
-        //         flex: 3,
-        //         borderWidth: 1,
-        //         paddingHorizontal: 5,
-        //         borderColor: "#e6e6e6",
-        //         color: "black",
-        //       }}
-        //     >
-        //       Beyaz
-        //     </Text>
-        //   </View>
-        //   <View style={{ flexDirection: "row" }}>
-        //     <Text
-        //       style={{
-        //         flex: 1,
-        //         borderWidth: 1,
-        //         paddingHorizontal: 5,
-        //         borderColor: "#e6e6e6",
-        //         fontWeight: "600",
-        //         color: "black",
-        //         fontSize: 16,
-        //       }}
-        //     >
-        //       ebat
-        //     </Text>
-        //     <Text
-        //       style={{
-        //         flex: 3,
-        //         borderWidth: 1,
-        //         paddingHorizontal: 5,
-        //         borderColor: "#e6e6e6",
-        //         color: "black",
-        //       }}
-        //     >
-        //       120x180
-        //     </Text>
-        //   </View>
-        //   <View
-        //     style={{
-        //       justifyContent: "center",
-        //       alignItems: "center",
-        //       margin: 20,
-        //     }}
-        //   >
-        //     <Text style={{ marginBottom: 5, color: "#4d4d4d" }}>
-        //       Overguard GL 110 İş Botu
-        //     </Text>
-        //     <Text style={{ marginBottom: 5, color: "#4d4d4d" }}>
-        //       EN 20345:2013 S2
-        //     </Text>
-        //     <Text style={{ marginBottom: 5, color: "#4d4d4d" }}>
-        //       1,80 - 2,00 mm Baskılı Deri ( su & yağ dayanımı)
-        //     </Text>
-        //     <Text style={{ marginBottom: 5, color: "#4d4d4d" }}>
-        //       Çelik Burun Koruyucu
-        //     </Text>
-        //     <Text style={{ marginBottom: 5, color: "#4d4d4d" }}>
-        //       Pu Enjeksiyon Taban
-        //     </Text>
-        //     <Text style={{ marginBottom: 5, color: "#4d4d4d" }}>
-        //       Antistatik
-        //     </Text>
-        //     <Text style={{ marginBottom: 5, color: "#5b5b5b" }}>
-        //       Antibakteriyel
-        //     </Text>
-        //     <Text style={{ marginBottom: 5, color: "#5b5b5b" }}>
-        //       Şok Emici Topuk Bölgesi
-        //     </Text>
-        //     <Text style={{ marginBottom: 5, color: "#5b5b5b" }}>
-        //       Kaymaya Dayanıklı Taban
-        //     </Text>
-        //   </View>
-        // </View>
       ),
     },
     {
       title: "Taksit",
       content: (
         <ScrollView style={{ height: 2000 }}>
-          <Text style={{ textAlign: "center", margin: 10 }}>Banka Logo</Text>
-          <View>
-            <View style={styles.pay_container}>
-              <Text style={styles.pay_text1}></Text>
-              <Text style={styles.pay_text1}>Taksit Tutarı</Text>
-              <Text style={styles.pay_text1}>Toplam Tutar</Text>
-            </View>
-            <View style={styles.pay_container2}>
-              <Text style={styles.pay_text2}>Peşin</Text>
-              <Text style={styles.pay_text2}>10.900,00 TL</Text>
-              <Text style={styles.pay_text2}>10.900,00 TL</Text>
-            </View>
-            <View style={styles.pay_container3}>
-              <Text style={styles.pay_text3}>2</Text>
-              <Text style={styles.pay_text3}>5.450,00 TL</Text>
-              <Text style={styles.pay_text3}>10.900,00 TL</Text>
-            </View>
-            <View style={styles.pay_container2}>
-              <Text style={styles.pay_text2}>3</Text>
-              <Text style={styles.pay_text2}>3.633,33 TL</Text>
-              <Text style={styles.pay_text2}>10.900,00 TL</Text>
-            </View>
-            <View style={styles.pay_container3}>
-              <Text style={styles.pay_text3}>2+2</Text>
-              <Text style={styles.pay_text3}>2.725,00 TL</Text>
-              <Text style={styles.pay_text3}>10.900,00 TL</Text>
-            </View>
-            <View style={styles.pay_container2}>
-              <Text style={styles.pay_text2}>3+2</Text>
-              <Text style={styles.pay_text2}>2.180,00 TL</Text>
-              <Text style={styles.pay_text2}>10.900,00 TL</Text>
-            </View>
-          </View>
-          <Text style={{ textAlign: "center", margin: 10 }}>Banka Logo</Text>
-          <View>
-            <View style={styles.pay_container}>
-              <Text style={styles.pay_text1}></Text>
-              <Text style={styles.pay_text1}>Taksit Tutarı</Text>
-              <Text style={styles.pay_text1}>Toplam Tutar</Text>
-            </View>
-            <View style={styles.pay_container2}>
-              <Text style={styles.pay_text2}>Peşin</Text>
-              <Text style={styles.pay_text2}>10.900,00 TL</Text>
-              <Text style={styles.pay_text2}>10.900,00 TL</Text>
-            </View>
-            <View style={styles.pay_container3}>
-              <Text style={styles.pay_text3}>2</Text>
-              <Text style={styles.pay_text3}>5.450,00 TL</Text>
-              <Text style={styles.pay_text3}>10.900,00 TL</Text>
-            </View>
-            <View style={styles.pay_container2}>
-              <Text style={styles.pay_text2}>3</Text>
-              <Text style={styles.pay_text2}>3.633,33 TL</Text>
-              <Text style={styles.pay_text2}>10.900,00 TL</Text>
-            </View>
-            <View style={styles.pay_container3}>
-              <Text style={styles.pay_text3}>2+2</Text>
-              <Text style={styles.pay_text3}>2.725,00 TL</Text>
-              <Text style={styles.pay_text3}>10.900,00 TL</Text>
-            </View>
-            <View style={styles.pay_container2}>
-              <Text style={styles.pay_text2}>3+2</Text>
-              <Text style={styles.pay_text2}>2.180,00 TL</Text>
-              <Text style={styles.pay_text2}>10.900,00 TL</Text>
-            </View>
-          </View>
-          <Text style={{ textAlign: "center", margin: 10 }}>Banka Logo</Text>
-          <View>
-            <View style={styles.pay_container}>
-              <Text style={styles.pay_text1}></Text>
-              <Text style={styles.pay_text1}>Taksit Tutarı</Text>
-              <Text style={styles.pay_text1}>Toplam Tutar</Text>
-            </View>
-            <View style={styles.pay_container2}>
-              <Text style={styles.pay_text2}>Peşin</Text>
-              <Text style={styles.pay_text2}>10.900,00 TL</Text>
-              <Text style={styles.pay_text2}>10.900,00 TL</Text>
-            </View>
-            <View style={styles.pay_container3}>
-              <Text style={styles.pay_text3}>2</Text>
-              <Text style={styles.pay_text3}>5.450,00 TL</Text>
-              <Text style={styles.pay_text3}>10.900,00 TL</Text>
-            </View>
-            <View style={styles.pay_container2}>
-              <Text style={styles.pay_text2}>3</Text>
-              <Text style={styles.pay_text2}>3.633,33 TL</Text>
-              <Text style={styles.pay_text2}>10.900,00 TL</Text>
-            </View>
-            <View style={styles.pay_container3}>
-              <Text style={styles.pay_text3}>2+2</Text>
-              <Text style={styles.pay_text3}>2.725,00 TL</Text>
-              <Text style={styles.pay_text3}>10.900,00 TL</Text>
-            </View>
-            <View style={styles.pay_container2}>
-              <Text style={styles.pay_text2}>3+2</Text>
-              <Text style={styles.pay_text2}>2.180,00 TL</Text>
-              <Text style={styles.pay_text2}>10.900,00 TL</Text>
-            </View>
-          </View>
-        </ScrollView>
+        <View>
+          {bankalarArray &&
+            bankalarArray.map((install, index) => (
+              <View key={index} style={styles.container}>
+                {/* Banka logosu */}
+                <Image
+                  source={{ uri: install.logo }}
+                  style={{
+                    resizeMode: "contain",
+                    width: 300,
+                    height: 50,
+                    alignSelf: "center",
+                  }}
+                />
+
+                <View>
+                  <View style={styles.pay_container}>
+                    <Text style={styles.pay_text1}></Text>
+                    <Text style={styles.pay_text1}>Taksit Tutarı</Text>
+                    <Text style={styles.pay_text1}>Toplam Tutar</Text>
+                  </View>
+
+                  {/* Taksit verilerini mapleme */}
+                  {install.installments.map((taksit, index) => (
+                    <View
+                      key={index}
+                      style={
+                        index % 2 === 0
+                          ? styles.pay_container2
+                          : styles.pay_container3
+                      }
+                    >
+                      <Text style={styles.pay_text2}>
+                        {taksit.installment}
+                      </Text>
+                      <Text style={styles.pay_text2}>{taksit.price}</Text>
+                      <Text style={styles.pay_text2}>
+                        {taksit.price_main}
+                      </Text>
+                    </View>
+                  ))}
+                </View>
+              </View>
+            ))}
+        </View>
+      </ScrollView>
       ),
     },
     {
@@ -314,7 +267,7 @@ const ProductContent = ({ navigation, route }) => {
             }}
           >
             <Text style={styles.product_question_text}>
-              Ürüne Toplam (47) Soru Soruldu
+              Ürüne Toplam ({ansques.length}) Soru Soruldu
             </Text>
             <TouchableOpacity
               style={styles.question_buton_container}
@@ -345,674 +298,478 @@ const ProductContent = ({ navigation, route }) => {
                   backgroundColor: "rgba(0, 0, 0, 0.5)",
                 }}
               >
-                <ProductReview setModalVisibleQ={setModalVisibleQ} />
+                <ProductReview setModalVisibleQ={setModalVisibleQ} p_id={productInfo?.product_id} name={productInfo?.name} image={productInfo?.image} rate={productInfo?.rate} price={productInfo?.price} seller_id={productInfo?.seller_id}/>
               </View>
             </Modal>
           </View>
-          <View style={{ marginVertical: 10 }}>
-            <View style={{ marginVertical: 5 }}>
-              <Text
-                style={{
-                  marginLeft: 10,
-                  color: "#4d4d4d",
-                  fontSize: 16,
-                  fontWeight: "700",
-                }}
-              >
-                C**** Y****
-              </Text>
-              <Text
-                style={{
-                  marginLeft: 10,
-                  color: "#4d4d4d",
-                  fontSize: 16,
-                  fontWeight: "700",
-                }}
-              >
-                Bu ürün kaç günde kargoya verilir?
-              </Text>
-            </View>
-            <View style={{ marginVertical: 5 }}>
-              <Text
-                style={{
-                  marginLeft: 10,
-                  color: "#006a80",
-                  fontSize: 16,
-                  fontWeight: "500",
-                }}
-              >
-                Satıcı
-              </Text>
-              <Text
-                style={{
-                  paddingLeft: 10,
-                  color: "#4d4d4d",
-                  fontSize: 14,
-                  backgroundColor: "#e6e6e6",
-                  borderRadius: 5,
-                  padding: 10,
-                }}
-              >
-                Bu ürün en geç 3 iş günü olan Cumartesi günü akşam 15:00 de
-                kargoya verilecektir.
-              </Text>
-            </View>
-          </View>
-          <View style={{ marginVertical: 10 }}>
-            <View style={{ marginVertical: 5 }}>
-              <Text
-                style={{
-                  marginLeft: 10,
-                  color: "#4d4d4d",
-                  fontSize: 16,
-                  fontWeight: "700",
-                }}
-              >
-                C**** Y****
-              </Text>
-              <Text
-                style={{
-                  marginLeft: 10,
-                  color: "#4d4d4d",
-                  fontSize: 16,
-                  fontWeight: "700",
-                }}
-              >
-                Bu ürün kaç günde kargoya verilir?
-              </Text>
-            </View>
-            <View style={{ marginVertical: 5 }}>
-              <Text
-                style={{
-                  marginLeft: 10,
-                  color: "#006a80",
-                  fontSize: 16,
-                  fontWeight: "500",
-                }}
-              >
-                Satıcı
-              </Text>
-              <Text
-                style={{
-                  paddingLeft: 10,
-                  color: "#4d4d4d",
-                  fontSize: 14,
-                  backgroundColor: "#e6e6e6",
-                  borderRadius: 5,
-                  padding: 10,
-                }}
-              >
-                Bu ürün en geç 3 iş günü olan Cumartesi günü akşam 15:00 de
-                kargoya verilecektir.
-              </Text>
-            </View>
-          </View>
+          {ansques &&
+            ansques.map((item, index) => (
+              <View key={index} style={{ marginVertical: 10 }}>
+                {item.isanswer == 0 ? (
+                  <View style={{ marginVertical: 5 }}>
+                    <Text
+                      style={{
+                        marginLeft: 10,
+                        color: "#4d4d4d",
+                        fontSize: 16,
+                        fontWeight: "700",
+                      }}
+                    >
+                      {item.customer}
+                    </Text>
+                    <Text
+                      style={{
+                        marginLeft: 10,
+                        color: "#4d4d4d",
+                        fontSize: 16,
+                        fontWeight: "700",
+                      }}
+                    >
+                      {item.message}
+                    </Text>
+                  </View>
+                ) : null}
+
+                {item.isanswer == 1 ? (
+                  <View style={{ marginVertical: 5 }}>
+                    <Text
+                      style={{
+                        marginLeft: 10,
+                        color: "#006a80",
+                        fontSize: 16,
+                        fontWeight: "500",
+                      }}
+                    >
+                      Satıcı
+                    </Text>
+                    <Text
+                      style={{
+                        paddingLeft: 10,
+                        color: "#4d4d4d",
+                        fontSize: 14,
+                        backgroundColor: "#e6e6e6",
+                        borderRadius: 5,
+                        padding: 10,
+                      }}
+                    >
+                      {item.message}
+                    </Text>
+                  </View>
+                ) : null}
+              </View>
+            ))}
         </ScrollView>
       ),
     },
     {
       title: "Değerlendirme",
       content: (
-        <View>
-          <Text
+        <View style={{flex:1}}>
+        <Text
+          style={{
+            marginVertical: 15,
+            marginHorizontal: 10,
+            color: "#4d4d4d",
+            fontWeight: "700",
+          }}
+        >
+          {productInfo?.name}
+        </Text>
+        <View style={{ flexDirection: "row" }}>
+          <Image
+            source={{uri:productInfo?.image}}
+            resizeMode="contain"
             style={{
-              marginVertical: 15,
-              marginHorizontal: 10,
-              color: "#4d4d4d",
-              fontWeight: "700",
+              height: 90,
+              width: 90,
+              margin: 10,
+              marginBottom: 10,
+              borderRadius: 5,
+              // flex:1,
+              borderWidth: 1,
+              borderColor: "lightgrey",
             }}
-          >
-            Bosch GSH 501 DARBELİ KIRICI 110 W 160RPM 40db
-          </Text>
-          <View style={{ flexDirection: "row" }}>
-            <Image
-              source={require("../../assets/image/home/superfiyat2.jpeg")}
-              resizeMode="contain"
-              style={{
-                backgroundColor: "red",
-                height: 90,
-                width: 90,
-                margin: 10,
-                marginBottom: 10,
-                borderRadius: 5,
-                // flex:1,
-                borderWidth: 1,
-                borderColor: "lightgrey",
-              }}
-            />
-            <View
-              style={{
-                justifyContent: "center",
-                alignItems: "center",
-                marginHorizontal: 5,
-              }}
-            >
-              <Text style={{ fontSize: 16, fontWeight: "700", color: "black" }}>
-                4,5
-              </Text>
-              <View style={{ flexDirection: "row" }}>
-                <Image
-                  source={require("../../assets/icons/star.png")}
-                  resizeMode="stretch"
-                  style={styles.starIcon}
-                />
-                <Image
-                  source={require("../../assets/icons/star.png")}
-                  resizeMode="stretch"
-                  style={styles.starIcon}
-                />
-                <Image
-                  source={require("../../assets/icons/star.png")}
-                  resizeMode="stretch"
-                  style={styles.starIcon}
-                />
-                <Image
-                  source={require("../../assets/icons/star.png")}
-                  resizeMode="stretch"
-                  style={styles.starIcon}
-                />
-                <Image
-                  source={require("../../assets/icons/star.png")}
-                  resizeMode="stretch"
-                  style={styles.starIcon}
-                />
-              </View>
-            </View>
-            <ProgressCom />
-          </View>
+          />
           <View
             style={{
-              paddingBottom: 20,
-              borderBottomWidth: 2,
-              borderBottomColor: "lightgrey",
+              justifyContent: "center",
+              alignItems: "center",
+              marginHorizontal: 5,
             }}
           >
-            {/* buraya değerlendirme modali gelecek */}
-            <TouchableOpacity
-              style={styles.question_buton}
-              onPress={handleOpenModal}
-            >
-              {/* <Image /> */}
-              <Text style={styles.question_text}>Değerlendir</Text>
-            </TouchableOpacity>
-            <Modal
-              animationType="slide"
-              transparent={true}
-              visible={modalVisible}
-              onRequestClose={() => {
-                setModalVisible(false);
-              }}
-            >
-              <View
-                style={{
-                  flex: 1,
-                  justifyContent: "center",
-                  alignItems: "center",
-                  backgroundColor: "rgba(0, 0, 0, 0.5)",
-                }}
-              >
-                <Evaluate setModalVisible2={setModalVisible} />
-              </View>
-            </Modal>
-          </View>
-          <View style={{ marginVertical: 5 }}>
-            <Text
-              style={{
-                marginLeft: 10,
-                color: "#4d4d4d",
-                fontSize: 16,
-                fontWeight: "800",
-                marginTop: 5,
-              }}
-            >
-              C**** Y****
+            <Text style={{ fontSize: 16, fontWeight: "700", color: "black" }}>
+             {productInfo?.rate}
             </Text>
-
-            <View style={{ flexDirection: "row", marginLeft: 10 }}>
+            <View style={{ flexDirection: "row" }}>
               <Image
                 source={require("../../assets/icons/star.png")}
                 resizeMode="stretch"
-                style={styles.starIcon}
+                style={[
+                  styles.starIcon,
+                  { tintColor: productInfo?.rate >= 1 ? "#ffd700" : "darkgrey" },
+                ]}
               />
               <Image
                 source={require("../../assets/icons/star.png")}
                 resizeMode="stretch"
-                style={styles.starIcon}
+                style={[
+                  styles.starIcon,
+                  { tintColor: productInfo?.rate >= 2 ? "#ffd700" : "darkgrey" },
+                ]}
               />
               <Image
                 source={require("../../assets/icons/star.png")}
                 resizeMode="stretch"
-                style={styles.starIcon}
+                style={[
+                  styles.starIcon,
+                  { tintColor: productInfo?.rate >= 3 ? "#ffd700" : "darkgrey" },
+                ]}
               />
               <Image
                 source={require("../../assets/icons/star.png")}
                 resizeMode="stretch"
-                style={styles.starIcon}
+                style={[
+                  styles.starIcon,
+                  { tintColor: productInfo?.rate >= 4 ? "#ffd700" : "darkgrey" },
+                ]}
               />
               <Image
                 source={require("../../assets/icons/star.png")}
                 resizeMode="stretch"
-                style={styles.starIcon}
+                style={[
+                  styles.starIcon,
+                  { tintColor: productInfo?.rate >= 5 ? "#ffd700" : "darkgrey" },
+                ]}
               />
-              <Text
-                style={{
-                  alignSelf: "center",
-                  fontSize: 16,
-                  color: "#4d4d4d",
-                  fontWeight: "700",
-                  marginLeft: 5,
-                }}
-              >
-                (0)
-              </Text>
             </View>
-
-            <Text
-              style={{
-                marginLeft: 10,
-                color: "#4d4d4d",
-              }}
-            >
-              Ürün çok kaliteli ve kullanışlı bir ürün ayrıca satıcı aynı gün
-              kargoya verdi çok memnunum.
-            </Text>
           </View>
-          <View style={{ marginVertical: 5 }}>
-            <Text
-              style={{
-                marginLeft: 10,
-                color: "#4d4d4d",
-                fontSize: 16,
-                fontWeight: "800",
-                marginTop: 5,
-              }}
-            >
-              C**** Y****
-            </Text>
-
-            <View style={{ flexDirection: "row", marginLeft: 10 }}>
-              <Image
-                source={require("../../assets/icons/star.png")}
-                resizeMode="stretch"
-                style={styles.starIcon}
-              />
-              <Image
-                source={require("../../assets/icons/star.png")}
-                resizeMode="stretch"
-                style={styles.starIcon}
-              />
-              <Image
-                source={require("../../assets/icons/star.png")}
-                resizeMode="stretch"
-                style={styles.starIcon}
-              />
-              <Image
-                source={require("../../assets/icons/star.png")}
-                resizeMode="stretch"
-                style={styles.starIcon}
-              />
-              <Image
-                source={require("../../assets/icons/star.png")}
-                resizeMode="stretch"
-                style={styles.starIcon}
-              />
-              <Text
-                style={{
-                  alignSelf: "center",
-                  fontSize: 16,
-                  color: "#4d4d4d",
-                  fontWeight: "700",
-                  marginLeft: 5,
-                }}
-              >
-                (0)
-              </Text>
-            </View>
-
-            <Text
-              style={{
-                marginLeft: 10,
-                color: "#4d4d4d",
-              }}
-            >
-              Ürün çok kaliteli ve kullanışlı bir ürün ayrıca satıcı aynı gün
-              kargoya verdi çok memnunum.
-            </Text>
-          </View>
-          <View style={{ marginVertical: 5 }}>
-            <Text
-              style={{
-                marginLeft: 10,
-                color: "#4d4d4d",
-                fontSize: 16,
-                fontWeight: "800",
-                marginTop: 5,
-              }}
-            >
-              C**** Y****
-            </Text>
-
-            <View style={{ flexDirection: "row", marginLeft: 10 }}>
-              <Image
-                source={require("../../assets/icons/star.png")}
-                resizeMode="stretch"
-                style={styles.starIcon}
-              />
-              <Image
-                source={require("../../assets/icons/star.png")}
-                resizeMode="stretch"
-                style={styles.starIcon}
-              />
-              <Image
-                source={require("../../assets/icons/star.png")}
-                resizeMode="stretch"
-                style={styles.starIcon}
-              />
-              <Image
-                source={require("../../assets/icons/star.png")}
-                resizeMode="stretch"
-                style={styles.starIcon}
-              />
-              <Image
-                source={require("../../assets/icons/star.png")}
-                resizeMode="stretch"
-                style={styles.starIcon}
-              />
-              <Text
-                style={{
-                  alignSelf: "center",
-                  fontSize: 16,
-                  color: "#4d4d4d",
-                  fontWeight: "700",
-                  marginLeft: 5,
-                }}
-              >
-                (0)
-              </Text>
-            </View>
-
-            <Text
-              style={{
-                marginLeft: 10,
-                color: "#4d4d4d",
-              }}
-            >
-              Ürün çok kaliteli ve kullanışlı bir ürün ayrıca satıcı aynı gün
-              kargoya verdi çok memnunum.
-            </Text>
-          </View>
-          <View style={{ marginVertical: 5 }}>
-            <Text
-              style={{
-                marginLeft: 10,
-                color: "#4d4d4d",
-                fontSize: 16,
-                fontWeight: "800",
-                marginTop: 5,
-              }}
-            >
-              C**** Y****
-            </Text>
-
-            <View style={{ flexDirection: "row", marginLeft: 10 }}>
-              <Image
-                source={require("../../assets/icons/star.png")}
-                resizeMode="stretch"
-                style={styles.starIcon}
-              />
-              <Image
-                source={require("../../assets/icons/star.png")}
-                resizeMode="stretch"
-                style={styles.starIcon}
-              />
-              <Image
-                source={require("../../assets/icons/star.png")}
-                resizeMode="stretch"
-                style={styles.starIcon}
-              />
-              <Image
-                source={require("../../assets/icons/star.png")}
-                resizeMode="stretch"
-                style={styles.starIcon}
-              />
-              <Image
-                source={require("../../assets/icons/star.png")}
-                resizeMode="stretch"
-                style={styles.starIcon}
-              />
-              <Text
-                style={{
-                  alignSelf: "center",
-                  fontSize: 16,
-                  color: "#4d4d4d",
-                  fontWeight: "700",
-                  marginLeft: 5,
-                }}
-              >
-                (0)
-              </Text>
-            </View>
-
-            <Text
-              style={{
-                marginLeft: 10,
-                color: "#4d4d4d",
-              }}
-            >
-              Ürün çok kaliteli ve kullanışlı bir ürün ayrıca satıcı aynı gün
-              kargoya verdi çok memnunum.
-            </Text>
-          </View>
+          <ProgressCom count1={count1} count2={2} count3={count3} count4={count4} count5={count5}/>
         </View>
+        <View
+          style={{
+            paddingBottom: 20,
+            borderBottomWidth: 2,
+            borderBottomColor: "lightgrey",
+          }}
+        >
+          {/* buraya değerlendirme modali gelecek */}
+          <TouchableOpacity
+            style={styles.question_buton}
+            onPress={handleOpenModal}
+          >
+            {/* <Image /> */}
+            <Text style={styles.question_text}>Değerlendir</Text>
+          </TouchableOpacity>
+          <Modal
+            animationType="slide"
+            transparent={true}
+            visible={modalVisible}
+            onRequestClose={() => {
+              setModalVisible(false);
+            }}
+          >
+            <View
+              style={{
+                flex: 1,
+                justifyContent: "center",
+                alignItems: "center",
+                backgroundColor: "rgba(0, 0, 0, 0.5)",
+              }}
+            >
+              <Evaluate setModalVisible2={setModalVisible} p_id={productInfo?.product_id} name={productInfo?.name} image={productInfo?.image} rate={productInfo?.rate} price={productInfo?.price} seller_id={productInfo?.seller_id}/>
+            </View>
+          </Modal>
+        </View>
+        <ScrollView >
+        {review && review.map((item)=>(
+            <View style={{ marginVertical: 5 }} key={item.review_id}>
+            <Text
+              style={{
+                marginLeft: 10,
+                color: "#4d4d4d",
+                fontSize: 16,
+                fontWeight: "800",
+                marginTop: 5,
+              }}
+            >
+              {item.customer}
+            </Text>
+
+            <View style={{ flexDirection: "row", marginLeft: 10 }}>
+              <Image
+                source={require("../../assets/icons/star.png")}
+                resizeMode="stretch"
+                style={[
+                  styles.starIcon,
+                  { tintColor: item.rate >= 1 ? "#ffd700" : "darkgrey" },
+                ]}
+              />
+              <Image
+                source={require("../../assets/icons/star.png")}
+                resizeMode="stretch"
+                style={[
+                  styles.starIcon,
+                  { tintColor: item.rate >= 2 ? "#ffd700" : "darkgrey" },
+                ]}
+              />
+              <Image
+                source={require("../../assets/icons/star.png")}
+                resizeMode="stretch"
+                style={[
+                  styles.starIcon,
+                  { tintColor: item.rate >= 3 ? "#ffd700" : "darkgrey" },
+                ]}
+              />
+              <Image
+                source={require("../../assets/icons/star.png")}
+                resizeMode="stretch"
+                style={[
+                  styles.starIcon,
+                  { tintColor: item.rate >= 4 ? "#ffd700" : "darkgrey" },
+                ]}
+              />
+              <Image
+                source={require("../../assets/icons/star.png")}
+                resizeMode="stretch"
+                style={[
+                  styles.starIcon,
+                  { tintColor: item.rate >= 5 ? "#ffd700" : "darkgrey" },
+                ]}
+              />
+              <Text
+                style={{
+                  alignSelf: "center",
+                  fontSize: 16,
+                  color: "#4d4d4d",
+                  fontWeight: "700",
+                  marginLeft: 5,
+                }}
+              >
+                ({item.rate})
+              </Text>
+            </View>
+
+            <Text
+              style={{
+                marginLeft: 10,
+                color: "#4d4d4d",
+              }}
+            >
+              {item.review}
+            </Text>
+          </View>
+        ))}
+      </ScrollView>
+      </View>
       ),
     },
     {
       title: "Fiyat Geçmişi",
       content: (
         <View>
-          <View style={styles.productcard}>
-            <Image
-              source={require("../../assets/image/home/superfiyat2.jpeg")}
-              resizeMode="stretch"
-              style={styles.productImage}
-            />
-            <View style={{ marginRight: 10, flex: 3 }}>
-              <Text style={styles.productname}>
-                BOSCH GSH 501 DARBELİ KIRICI 1100W 160Rpm 40Db
-              </Text>
+        <View style={styles.productcard}>
+          <Image
+            source={require("../../assets/image/home/superfiyat2.jpeg")}
+            resizeMode="stretch"
+            style={styles.productImage}
+          />
+          <View style={{ marginRight: 10, flex: 3 }}>
+            <Text style={styles.productname}>
+              BOSCH GSH 501 DARBELİ KIRICI 1100W 160Rpm 40Db
+            </Text>
 
-              <Text style={styles.price}>425.40 TL</Text>
-            </View>
+            <Text style={styles.price}>425.40 TL</Text>
           </View>
+        </View>
 
-          <View style={styles.pay_container}>
-            <Text style={styles.pay_text1}>Tarih</Text>
-            <Text style={styles.pay_text1}>Açıklama</Text>
-            <Text style={styles.pay_text1}>Fiyatı</Text>
-            <Text style={styles.pay_text11}>%</Text>
-          </View>
-          <View style={styles.pay_container2}>
-            <Text style={styles.pay_text2}>21/02/2023</Text>
-            <Text style={styles.pay_text2}>Güncelleme</Text>
-            <Text style={styles.pay_text2}>10.900,00 TL</Text>
+        <View style={styles.pay_container}>
+          <Text style={styles.pay_text1}>Tarih</Text>
+          <Text style={styles.pay_text1}>Açıklama</Text>
+          <Text style={styles.pay_text1}>Fiyatı</Text>
+          <Text style={styles.pay_text11}>%</Text>
+        </View>
+        <View style={styles.pay_container2}>
+          <Text style={styles.pay_text2}>21/02/2023</Text>
+          <Text style={styles.pay_text2}>Güncelleme</Text>
+          <Text style={styles.pay_text2}>10.900,00 TL</Text>
+          <View
+            style={{
+              flexDirection: "row",
+              flex: 1,
+              borderWidth: 1,
+              borderColor: "white",
+              alignItems: "center",
+              justifyContent: "center",
+              paddingHorizontal: 10,
+            }}
+          >
+            <Text style={styles.pay_text22}>%10</Text>
             <View
               style={{
-                flexDirection: "row",
-                flex: 1,
-                borderWidth: 1,
-                borderColor: "white",
-                alignItems: "center",
                 justifyContent: "center",
-                paddingHorizontal: 10,
+                paddingTop: 5,
               }}
             >
-              <Text style={styles.pay_text22}>%10</Text>
-              <View
-                style={{
-                  justifyContent: "center",
-                  paddingTop: 5,
-                }}
-              >
-                <Image
-                  source={require("../../assets/icons/bottomarrow.png")}
-                  resizeMode="stretch"
-                  style={styles.bottomarrow}
-                />
-              </View>
-            </View>
-          </View>
-
-          <View style={styles.pay_container3}>
-            <Text style={styles.pay_text2}>21/02/2023</Text>
-            <Text style={styles.pay_text2}>Güncelleme</Text>
-            <Text style={styles.pay_text2}>11.300,00 TL</Text>
-            <View
-              style={{
-                flexDirection: "row",
-                flex: 1,
-                borderWidth: 1,
-                borderColor: "white",
-                alignItems: "center",
-                justifyContent: "center",
-                paddingHorizontal: 10,
-              }}
-            >
-              <Text style={styles.pay_text22}>%20</Text>
-              <View
-                style={{
-                  justifyContent: "center",
-                  paddingTop: 5,
-                }}
-              >
-                <Image
-                  source={require("../../assets/icons/bottomarrow.png")}
-                  resizeMode="stretch"
-                  style={styles.bottomarrow}
-                />
-              </View>
-            </View>
-          </View>
-          <View style={styles.pay_container2}>
-            <Text style={styles.pay_text2}>21/02/2023</Text>
-            <Text style={styles.pay_text2}>Güncelleme</Text>
-            <Text style={styles.pay_text2}>10.900,00 TL</Text>
-            <View
-              style={{
-                flexDirection: "row",
-                flex: 1,
-                borderWidth: 1,
-                borderColor: "white",
-                alignItems: "center",
-                justifyContent: "center",
-                paddingHorizontal: 10,
-              }}
-            >
-              <Text style={styles.pay_text22}>%10</Text>
-              <View
-                style={{
-                  justifyContent: "center",
-                  paddingTop: 5,
-                }}
-              >
-                <Image
-                  source={require("../../assets/icons/bottomarrow.png")}
-                  resizeMode="stretch"
-                  style={styles.bottomarrow}
-                />
-              </View>
-            </View>
-          </View>
-          <View style={styles.pay_container3}>
-            <Text style={styles.pay_text2}>21/02/2023</Text>
-            <Text style={styles.pay_text2}>Güncelleme</Text>
-            <Text style={styles.pay_text2}>10.900,00 TL</Text>
-            <View
-              style={{
-                flexDirection: "row",
-                flex: 1,
-                borderWidth: 1,
-                borderColor: "white",
-                alignItems: "center",
-                justifyContent: "center",
-                paddingHorizontal: 10,
-              }}
-            >
-              <Text style={styles.pay_text22}>%10</Text>
-              <View
-                style={{
-                  justifyContent: "center",
-                  paddingTop: 5,
-                }}
-              >
-                <Image
-                  source={require("../../assets/icons/bottomarrow.png")}
-                  resizeMode="stretch"
-                  style={styles.bottomarrow}
-                />
-              </View>
-            </View>
-          </View>
-          <View style={styles.pay_container2}>
-            <Text style={styles.pay_text2}>21/02/2023</Text>
-            <Text style={styles.pay_text2}>Güncelleme</Text>
-            <Text style={styles.pay_text2}>10.900,00 TL</Text>
-            <View
-              style={{
-                flexDirection: "row",
-                flex: 1,
-                borderWidth: 1,
-                borderColor: "white",
-                alignItems: "center",
-                justifyContent: "center",
-                paddingHorizontal: 10,
-              }}
-            >
-              <Text style={styles.pay_text22}>%10</Text>
-              <View
-                style={{
-                  justifyContent: "center",
-                  paddingTop: 5,
-                }}
-              >
-                <Image
-                  source={require("../../assets/icons/bottomarrow.png")}
-                  resizeMode="stretch"
-                  style={styles.bottomarrow}
-                />
-              </View>
-            </View>
-          </View>
-          <View style={styles.pay_container3}>
-            <Text style={styles.pay_text2}>21/02/2023</Text>
-            <Text style={styles.pay_text2}>İlk Eleme</Text>
-            <Text style={styles.pay_text2}>5.500,00 TL</Text>
-            <View
-              style={{
-                flexDirection: "row",
-                flex: 1,
-                borderWidth: 1,
-                borderColor: "white",
-                alignItems: "center",
-                justifyContent: "center",
-                paddingHorizontal: 10,
-              }}
-            >
-              <Text style={styles.pay_text22}></Text>
-              <View
-                style={{
-                  justifyContent: "center",
-                  paddingTop: 5,
-                }}
-              >
-                {/* <Image
-                  source={require('../../assets/icons/bottomarrow.png')}
-                  resizeMode="stretch"
-                  style={styles.bottomarrow}
-                /> */}
-              </View>
+              <Image
+                source={require("../../assets/icons/bottomarrow.png")}
+                resizeMode="stretch"
+                style={styles.bottomarrow}
+              />
             </View>
           </View>
         </View>
+
+        <View style={styles.pay_container3}>
+          <Text style={styles.pay_text2}>21/02/2023</Text>
+          <Text style={styles.pay_text2}>Güncelleme</Text>
+          <Text style={styles.pay_text2}>11.300,00 TL</Text>
+          <View
+            style={{
+              flexDirection: "row",
+              flex: 1,
+              borderWidth: 1,
+              borderColor: "white",
+              alignItems: "center",
+              justifyContent: "center",
+              paddingHorizontal: 10,
+            }}
+          >
+            <Text style={styles.pay_text22}>%20</Text>
+            <View
+              style={{
+                justifyContent: "center",
+                paddingTop: 5,
+              }}
+            >
+              <Image
+                source={require("../../assets/icons/bottomarrow.png")}
+                resizeMode="stretch"
+                style={styles.bottomarrow}
+              />
+            </View>
+          </View>
+        </View>
+        <View style={styles.pay_container2}>
+          <Text style={styles.pay_text2}>21/02/2023</Text>
+          <Text style={styles.pay_text2}>Güncelleme</Text>
+          <Text style={styles.pay_text2}>10.900,00 TL</Text>
+          <View
+            style={{
+              flexDirection: "row",
+              flex: 1,
+              borderWidth: 1,
+              borderColor: "white",
+              alignItems: "center",
+              justifyContent: "center",
+              paddingHorizontal: 10,
+            }}
+          >
+            <Text style={styles.pay_text22}>%10</Text>
+            <View
+              style={{
+                justifyContent: "center",
+                paddingTop: 5,
+              }}
+            >
+              <Image
+                source={require("../../assets/icons/bottomarrow.png")}
+                resizeMode="stretch"
+                style={styles.bottomarrow}
+              />
+            </View>
+          </View>
+        </View>
+        <View style={styles.pay_container3}>
+          <Text style={styles.pay_text2}>21/02/2023</Text>
+          <Text style={styles.pay_text2}>Güncelleme</Text>
+          <Text style={styles.pay_text2}>10.900,00 TL</Text>
+          <View
+            style={{
+              flexDirection: "row",
+              flex: 1,
+              borderWidth: 1,
+              borderColor: "white",
+              alignItems: "center",
+              justifyContent: "center",
+              paddingHorizontal: 10,
+            }}
+          >
+            <Text style={styles.pay_text22}>%10</Text>
+            <View
+              style={{
+                justifyContent: "center",
+                paddingTop: 5,
+              }}
+            >
+              <Image
+                source={require("../../assets/icons/bottomarrow.png")}
+                resizeMode="stretch"
+                style={styles.bottomarrow}
+              />
+            </View>
+          </View>
+        </View>
+        <View style={styles.pay_container2}>
+          <Text style={styles.pay_text2}>21/02/2023</Text>
+          <Text style={styles.pay_text2}>Güncelleme</Text>
+          <Text style={styles.pay_text2}>10.900,00 TL</Text>
+          <View
+            style={{
+              flexDirection: "row",
+              flex: 1,
+              borderWidth: 1,
+              borderColor: "white",
+              alignItems: "center",
+              justifyContent: "center",
+              paddingHorizontal: 10,
+            }}
+          >
+            <Text style={styles.pay_text22}>%10</Text>
+            <View
+              style={{
+                justifyContent: "center",
+                paddingTop: 5,
+              }}
+            >
+              <Image
+                source={require("../../assets/icons/bottomarrow.png")}
+                resizeMode="stretch"
+                style={styles.bottomarrow}
+              />
+            </View>
+          </View>
+        </View>
+        <View style={styles.pay_container3}>
+          <Text style={styles.pay_text2}>21/02/2023</Text>
+          <Text style={styles.pay_text2}>İlk Eleme</Text>
+          <Text style={styles.pay_text2}>5.500,00 TL</Text>
+          <View
+            style={{
+              flexDirection: "row",
+              flex: 1,
+              borderWidth: 1,
+              borderColor: "white",
+              alignItems: "center",
+              justifyContent: "center",
+              paddingHorizontal: 10,
+            }}
+          >
+            <Text style={styles.pay_text22}></Text>
+            <View
+              style={{
+                justifyContent: "center",
+                paddingTop: 5,
+              }}
+            >
+              {/* <Image
+                source={require('../../assets/icons/bottomarrow.png')}
+                resizeMode="stretch"
+                style={styles.bottomarrow}
+              /> */}
+            </View>
+          </View>
+        </View>
+      </View>
       ),
     },
 

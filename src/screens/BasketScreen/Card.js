@@ -1,140 +1,158 @@
-import React, {useState} from 'react';
-import {View, StyleSheet, Text, Image, TouchableOpacity} from 'react-native';
+import React, { useState, useEffect } from "react";
+import { View, StyleSheet, Text, Image, TouchableOpacity } from "react-native";
 
-const Card = () => {
+const Card = ({ basketproducts }) => {
   const [count, setCount] = useState(10);
+  const [productDetail, setPrdouctDetail] = useState([]);
+
+  useEffect(() => {
+    if (basketproducts) {
+      setPrdouctDetail(Object.values(basketproducts).flat());
+    }
+  }, [basketproducts]);
+
+  // console.log(Object.values(basketproducts).flat());
+ 
 
   return (
     <View>
-      <View style={styles.cardContainer}>
-        <View style={styles.cardHeader}>
-          <Text style={styles.headerlefttext}>
-            Satıcı :{' '}
-            <Text style={{color: '#ff3d4e', fontWeight: '500'}}>
-              Alanşanslı
-            </Text>
-          </Text>
-          <Text style={styles.headerrightext}>
-            En Geç <Text style={{fontWeight: 'bold'}}>6 Şubat 2023</Text>{' '}
-            Tarihinde Kargoda
-          </Text>
-        </View>
-        <View style={styles.cardbody}>
-          <Image
-            source={require('../../assets/image/home/superfiyat1.jpeg')}
-            resizeMode="stretch"
-            style={styles.productimage}
-          />
-          <View style={{width: '100%'}}>
-            <Text numberOfLines={2} style={styles.productname}>
-              Hikoki WH18DD 18V/5Ah. 140Nm Kömürsüz Şarjlı Darbeli Torklu
-              Vidalama
-            </Text>
-            <View style={styles.ozellik}>
-              <View>
-                <Text style={{fontSize: 12, marginBottom: 10}}>
-                  <Text style={{fontWeight: 'bold'}}>Özellik :</Text> 24V -
-                  Yeşil
+      {productDetail &&
+        productDetail.map((item, index) => (
+          <View key={index} style={styles.cardContainer}>
+            <View style={styles.cardHeader}>
+              <Text style={styles.headerlefttext}>
+                Satıcı :{" "}
+                <Text style={{ color: "#ff3d4e", fontWeight: "500" }}>
+                  Alanşanslı
                 </Text>
-                <Text style={{fontSize: 16, fontWeight: 'bold'}}>
-                  <Text
-                    style={{
-                      color: 'grey',
-                      fontSize: 12,
-                      textDecorationLine: 'line-through',
-                    }}>
-                    2400,00
-                  </Text>{' '}
-                  1850,00TL
+              </Text>
+              <Text style={styles.headerrightext}>
+                En Geç <Text style={{ fontWeight: "bold" }}>6 Şubat 2023</Text>{" "}
+                Tarihinde Kargoda
+              </Text>
+            </View>
+            <View style={styles.cardbody}>
+              <Image
+                source={require("../../assets/image/home/superfiyat1.jpeg")}
+                resizeMode="stretch"
+                style={styles.productimage}
+              />
+              <View style={{ width: "100%" }}>
+                <Text numberOfLines={2} style={styles.productname}>
+                  {item.name}
                 </Text>
+                <View style={styles.ozellik}>
+                  <View>
+                    <Text style={{ fontSize: 12, marginBottom: 10 }}>
+                      <Text style={{ fontWeight: "bold" }}>Özellik :</Text> 24V
+                      - Yeşil
+                    </Text>
+                    <Text style={{ fontSize: 16, fontWeight: "bold" }}>
+                      <Text
+                        style={{
+                          color: "grey",
+                          fontSize: 12,
+                          textDecorationLine: "line-through",
+                        }}
+                      >
+                        2400,00
+                      </Text>{" "}
+                      1850,00TL
+                    </Text>
+                  </View>
+                  <Image
+                    source={require("../../assets/icons/sepet/hizlikargo.png")}
+                    resizeMode="stretch"
+                    style={styles.hizlikargoicon}
+                  />
+                </View>
+              </View>
+            </View>
+            <View style={styles.cardfooter}>
+              <Text numberOfLines={2} style={styles.kargoinfo}>
+                <Text style={{ color: "#1e90ff" }}>Kargo bedava </Text> olması
+                için sepetinize{" "}
+                <Text style={{ fontWeight: "bold" }}>50,00TL </Text> daha ürün
+                ekleyin.
+              </Text>
+              <View style={styles.indecbutton}>
+                <TouchableOpacity onPress={() => setCount(count - 1)}>
+                  <Image
+                    source={require("../../assets/icons/leftsmall.png")}
+                    resizeMode="stretch"
+                    style={styles.decrement}
+                  />
+                </TouchableOpacity>
+
+                <View style={styles.cizgi} />
+                <Text>{count}</Text>
+                <View style={styles.cizgi} />
+                <TouchableOpacity onPress={() => setCount(count + 1)}>
+                  <Image
+                    source={require("../../assets/icons/rightsmall.png")}
+                    resizeMode="stretch"
+                    style={styles.increment}
+                  />
+                </TouchableOpacity>
               </View>
               <Image
-                source={require('../../assets/icons/sepet/hizlikargo.png')}
+                source={require("../../assets/icons/delete.png")}
                 resizeMode="stretch"
-                style={styles.hizlikargoicon}
+                style={styles.deleteicon}
               />
             </View>
           </View>
-        </View>
-        <View style={styles.cardfooter}>
-          <Text numberOfLines={2} style={styles.kargoinfo}>
-            <Text style={{color: '#1e90ff'}}>Kargo bedava </Text> olması için
-            sepetinize <Text style={{fontWeight: 'bold'}}>50,00TL </Text> daha
-            ürün ekleyin.
-          </Text>
-          <View style={styles.indecbutton}>
-            <TouchableOpacity onPress={() => setCount(count - 1)}>
-              <Image
-                source={require('../../assets/icons/leftsmall.png')}
-                resizeMode="stretch"
-                style={styles.decrement}
-              />
-            </TouchableOpacity>
+        ))}
 
-            <View style={styles.cizgi} />
-            <Text>{count}</Text>
-            <View style={styles.cizgi} />
-            <TouchableOpacity onPress={() => setCount(count + 1)}>
-              <Image
-                source={require('../../assets/icons/rightsmall.png')}
-                resizeMode="stretch"
-                style={styles.increment}
-              />
-            </TouchableOpacity>
-          </View>
-          <Image
-            source={require('../../assets/icons/delete.png')}
-            resizeMode="stretch"
-            style={styles.deleteicon}
-          />
-        </View>
-      </View>
-      <View style={styles.cardContainer}>
+      {/* <View style={styles.cardContainer}>
         <View style={styles.cardHeader}>
           <Text numberOfLines={1} style={styles.headerlefttext}>
-            Satıcı :{' '}
+            Satıcı :{" "}
             <Text
               numberOfLines={1}
-              style={{color: '#ff3d4e', fontWeight: '500'}}>
-              Mavilim Elektronik Lorem ipsum dolor sit amet consectetur adipisicing elit. Modi, ex?
+              style={{ color: "#ff3d4e", fontWeight: "500" }}
+            >
+              Mavilim Elektronik Lorem ipsum dolor sit amet consectetur
+              adipisicing elit. Modi, ex?
             </Text>
           </Text>
           <Text numberOfLines={1} style={styles.headerrightext}>
-            En Geç <Text style={{fontWeight: 'bold'}}>6 Şubat 2023</Text>{' '}
+            En Geç <Text style={{ fontWeight: "bold" }}>6 Şubat 2023</Text>{" "}
             Tarihinde Kargoda
           </Text>
         </View>
         <View style={styles.cardbody}>
           <Image
-            source={require('../../assets/image/home/superfiyat1.jpeg')}
+            source={require("../../assets/image/home/superfiyat1.jpeg")}
             resizeMode="stretch"
             style={styles.productimage}
           />
-          <View style={{width: '100%'}}>
+          <View style={{ width: "100%" }}>
             <Text numberOfLines={2} style={styles.productname}>
               Hikoki WH18DD 18V/5Ah. 140Nm Kömürsüz Şarjlı Darbeli Torklu
               Vidalama
             </Text>
             <View style={styles.ozellik}>
               <View>
-                <Text style={{fontSize: 12, marginBottom: 10}}>
-                  <Text style={{fontWeight: 'bold'}}>Özellik :</Text> 24V -
+                <Text style={{ fontSize: 12, marginBottom: 10 }}>
+                  <Text style={{ fontWeight: "bold" }}>Özellik :</Text> 24V -
                   Yeşil
                 </Text>
-                <Text style={{fontSize: 16, fontWeight: 'bold'}}>
+                <Text style={{ fontSize: 16, fontWeight: "bold" }}>
                   <Text
                     style={{
-                      color: 'grey',
+                      color: "grey",
                       fontSize: 12,
-                      textDecorationLine: 'line-through',
-                    }}>
+                      textDecorationLine: "line-through",
+                    }}
+                  >
                     2400,00
-                  </Text>{' '}
+                  </Text>{" "}
                   1850,00TL
                 </Text>
               </View>
               <Image
-                source={require('../../assets/icons/sepet/hizlikargo.png')}
+                source={require("../../assets/icons/sepet/hizlikargo.png")}
                 resizeMode="stretch"
                 style={styles.hizlikargoicon}
               />
@@ -143,21 +161,22 @@ const Card = () => {
         </View>
         <View style={styles.cardfooter}>
           <Image
-            source={require('../../assets/icons/sepet/freeCargo2.png')}
+            source={require("../../assets/icons/sepet/freeCargo2.png")}
             resizeMode="stretch"
             style={styles.freecagoicon}
           />
           <View
             style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              width: '40%',
-            }}>
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "space-between",
+              width: "40%",
+            }}
+          >
             <View style={styles.indecbutton}>
               <TouchableOpacity onPress={() => setCount(count - 1)}>
                 <Image
-                  source={require('../../assets/icons/leftsmall.png')}
+                  source={require("../../assets/icons/leftsmall.png")}
                   resizeMode="stretch"
                   style={styles.decrement}
                 />
@@ -168,20 +187,20 @@ const Card = () => {
               <View style={styles.cizgi} />
               <TouchableOpacity onPress={() => setCount(count + 1)}>
                 <Image
-                  source={require('../../assets/icons/rightsmall.png')}
+                  source={require("../../assets/icons/rightsmall.png")}
                   resizeMode="stretch"
                   style={styles.increment}
                 />
               </TouchableOpacity>
             </View>
             <Image
-              source={require('../../assets/icons/delete.png')}
+              source={require("../../assets/icons/delete.png")}
               resizeMode="stretch"
               style={styles.deleteicon}
             />
           </View>
         </View>
-      </View>
+      </View> */}
     </View>
   );
 };
@@ -189,32 +208,32 @@ const Card = () => {
 const styles = StyleSheet.create({
   cardContainer: {
     borderWidth: 1,
-    borderColor: 'lightgrey',
-    width: '100%',
+    borderColor: "lightgrey",
+    width: "100%",
     borderRadius: 5,
     marginBottom: 10,
   },
   cardHeader: {
     borderBottomWidth: 1,
-    borderColor: 'lightgrey',
-    flexDirection: 'row',
+    borderColor: "lightgrey",
+    flexDirection: "row",
     padding: 10,
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    alignItems: "center",
+    justifyContent: "space-between",
   },
   headerlefttext: {
     fontSize: 14,
-    fontWeight: 'bold',
-    width:"40%",
-    marginRight:5
+    fontWeight: "bold",
+    width: "40%",
+    marginRight: 5,
   },
   headerrightext: {
     fontSize: 9,
   },
   cardbody: {
-    flexDirection: 'row',
+    flexDirection: "row",
     padding: 10,
-    alignItems: 'flex-start',
+    alignItems: "flex-start",
     // justifyContent: 'space-between',
   },
   productimage: {
@@ -224,14 +243,14 @@ const styles = StyleSheet.create({
     marginRight: 10,
   },
   productname: {
-    width: '70%',
-    color: '#252525',
-    fontWeight: '500',
+    width: "70%",
+    color: "#252525",
+    fontWeight: "500",
     lineHeight: 20,
   },
   ozellik: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     marginTop: 10,
   },
   hizlikargoicon: {
@@ -240,21 +259,21 @@ const styles = StyleSheet.create({
     marginLeft: 40,
   },
   cardfooter: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     padding: 10,
   },
   kargoinfo: {
-    width: '50%',
+    width: "50%",
     fontSize: 12,
   },
   indecbutton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     borderWidth: 1,
-    borderColor: 'lightgrey',
+    borderColor: "lightgrey",
     // padding: 8,
     borderRadius: 5,
     width: 100,
@@ -265,23 +284,23 @@ const styles = StyleSheet.create({
   decrement: {
     width: 15,
     height: 15,
-    tintColor: 'grey',
+    tintColor: "grey",
   },
   increment: {
     width: 15,
     height: 15,
-    tintColor: 'grey',
+    tintColor: "grey",
   },
   deleteicon: {
     width: 25,
     height: 22,
-    tintColor: 'red',
+    tintColor: "red",
   },
   cizgi: {
     width: 0,
     height: 35,
     borderWidth: 1,
-    borderColor: 'lightgrey',
+    borderColor: "lightgrey",
   },
   freecagoicon: {
     width: 80,

@@ -169,7 +169,7 @@ const ProductDetail = ({ navigation, route }) => {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            customer_id:  userInfo?.customer_id,
+            customer_id: userInfo?.customer_id,
             option: option,
             quantity: 1,
           }),
@@ -386,6 +386,7 @@ const ProductDetail = ({ navigation, route }) => {
                     screen: "Urun Icerigi",
                     params: {
                       description: productInfo.description,
+                      id: productInfo?.product_id,
                     },
                   });
                 }}
@@ -402,7 +403,10 @@ const ProductDetail = ({ navigation, route }) => {
                 style={styles.modal_row}
                 onPress={() => {
                   toggleTab("questions");
-                  navigation.navigate("Urun Icerigi", { layoutIndex: 2 });
+                  navigation.navigate("Urun Icerigi", {
+                    layoutIndex: 2,
+                    id: productInfo?.product_id,
+                  });
                 }}
               >
                 <Text style={styles.modal_text}>Ürün Soruları</Text>
@@ -417,7 +421,10 @@ const ProductDetail = ({ navigation, route }) => {
                 style={styles.modal_row}
                 onPress={() => {
                   toggleTab("installment"),
-                    navigation.navigate("Urun Icerigi", { layoutIndex: 1 });
+                    navigation.navigate("Urun Icerigi", {
+                      layoutIndex: 1,
+                      id: productInfo?.product_id,
+                    });
                 }}
               >
                 <Text style={styles.modal_text}>Taksit Seçenekleri</Text>

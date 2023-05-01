@@ -14,7 +14,6 @@ import {
 } from "react-native";
 import Footyer from "../../component/home/Footyer";
 import LinearGradient from "react-native-linear-gradient";
-import RadioButtonRN from "radio-buttons-react-native";
 import SelectMultiple from "react-native-select-multiple";
 import Modal from "react-native-modal";
 import Stars from "react-native-stars";
@@ -32,7 +31,7 @@ const fetchProducts = async (id, page) => {
 };
 
 const filterProducts = async (path, seller, fc, fm, page) => {
-  const url = `${API_BASE_URL}?path=${id}&seller=${seller}&fc=${fc}&fm=${fm}&page=${page}`;
+  const url = `${API_BASE_URL}?path=${path}&seller=${seller}&fc=${fc}&fm=${fm}&page=${page}`;
   const response = await fetch(url);
   const data = await response.json();
   return data;
@@ -55,9 +54,11 @@ const CategoryDetail = ({ route, navigation }) => {
   const [loading, setLoading] = useState(false);
   const [filterloading, setFilterloading] = useState(false);
   const { userInfo } = useContext(AuthContext);
-
-  // const [productList, setProductlist] = useState([]);
-
+  const [altkategorifilter, setAltkategorifilter] = useState([]);
+  const [filtremarka, setFiltremarka] = useState([]);
+  const [fiyataraligifilter, setFiyataraligifilter] = useState([]);
+  const [saticifilter, setSaticifilter] = useState([]);
+  const [yildizfilter, setYildizfilter] = useState([]);
   const [products, setProducts] = useState([]);
   const [page, setPage] = useState(1);
 
@@ -105,6 +106,22 @@ const CategoryDetail = ({ route, navigation }) => {
       setLoading(false);
     }
   };
+
+  const leftFilter = async (id, seller, fc, fm, page) => {
+    try {
+      setLoading(true);
+      const data = await filterProducts(id, seller, fc, fm, page);
+      if (data.products.length > 0) {
+        setProducts([...products, ...data.products]);
+        setPage(page + 1);
+      }
+    } catch (error) {
+      console.error(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
     fetchMoreProducts(id, page);
   }, [id, page]);
@@ -151,6 +168,7 @@ const CategoryDetail = ({ route, navigation }) => {
   };
 
   const addFavorite = async (id) => {
+    console.log(id);
     if (!userInfo) {
       Alert.alert(
         "Yapı Sepeti",
@@ -158,7 +176,6 @@ const CategoryDetail = ({ route, navigation }) => {
       );
     } else {
       try {
-        
         const response = await fetch(
           `https://webv1.yapisepeti.com.tr/customer/addToWishlist/`,
           {
@@ -188,7 +205,6 @@ const CategoryDetail = ({ route, navigation }) => {
   const addBasket = async (id) => {
     console.log(id);
     try {
-
       const response = await fetch(
         `https://webv1.yapisepeti.com.tr/cart/addToCart/${id}`,
         {
@@ -598,6 +614,10 @@ const CategoryDetail = ({ route, navigation }) => {
                       <SelectMultiple
                         rowStyle={{ padding: 5, borderBottomWidth: 0 }}
                         items={altkategoridata}
+                        selectedItems={altkategorifilter}
+                        onSelectionsChange={(item) =>
+                          setAltkategorifilter(item)
+                        }
                       />
                     </ScrollView>
                   </View>
@@ -641,6 +661,8 @@ const CategoryDetail = ({ route, navigation }) => {
                     <SelectMultiple
                       rowStyle={{ padding: 5, borderBottomWidth: 0 }}
                       items={marka}
+                      selectedItems={filtremarka}
+                      onSelectionsChange={(item) => setModalFiltre(item)}
                     />
                   </View>
                 )}
@@ -737,6 +759,8 @@ const CategoryDetail = ({ route, navigation }) => {
                     <SelectMultiple
                       rowStyle={{ padding: 5, borderBottomWidth: 0 }}
                       items={fiyataraligi}
+                      selectedItems={fiyataraligifilter}
+                      onSelectionsChange={(item) => setFiyataraligifilter(item)}
                     />
                   </View>
                 )}
@@ -779,6 +803,8 @@ const CategoryDetail = ({ route, navigation }) => {
                     <SelectMultiple
                       rowStyle={{ padding: 5, borderBottomWidth: 0 }}
                       items={satici}
+                      selectedItems={saticifilter}
+                      onSelectionsChange={(item) => setSaticifilter(item)}
                     />
                   </View>
                 )}
@@ -805,6 +831,8 @@ const CategoryDetail = ({ route, navigation }) => {
                     <SelectMultiple
                       rowStyle={{ padding: 5, borderBottomWidth: 0 }}
                       items={yildiz}
+                      selectedItems={yildizfilter}
+                      onSelectionsChange={(item) => setYildizfilter(item)}
                       renderLabel={(item) => (
                         <View style={{ flexDirection: "row" }}>
                           <Image

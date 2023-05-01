@@ -1,5 +1,13 @@
 import React, { useState, useEffect } from "react";
-import { View, StyleSheet, Text, ScrollView, Image } from "react-native";
+import {
+  View,
+  StyleSheet,
+  Text,
+  ScrollView,
+  Image,
+  TouchableOpacity,
+} from "react-native";
+import { useNavigation } from "@react-navigation/native";
 
 const kategoriRenkleri = [
   "#fda13d",
@@ -13,7 +21,8 @@ const kategoriRenkleri = [
 
 const Category = () => {
   const [allcategorys, setAllcategorys] = useState([]);
-
+  const navigation = useNavigation();
+  
   const getAllcategories = async () => {
     try {
       const response = await fetch(
@@ -54,7 +63,19 @@ const Category = () => {
       >
         {allcategorys &&
           allcategorys.map((item, index) => (
-            <View key={index} style={styles.cardContainer}>
+            <TouchableOpacity
+              onPress={() =>
+                navigation.navigate("Category", {
+                  screen: "Kategori Detayı",
+                  params: {
+                    id: item.category_id,
+                    name: item.name,
+                  },
+                })
+              }
+              key={index}
+              style={styles.cardContainer}
+            >
               <View
                 style={[
                   styles.card1,
@@ -75,7 +96,7 @@ const Category = () => {
                 />
               </View>
               <Text style={styles.categoryname}>{item.name}</Text>
-            </View>
+            </TouchableOpacity>
           ))}
 
         {/*  <View style={styles.cardContainer}>

@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, { useState, useContext, useEffect } from "react";
 import {
   View,
   StyleSheet,
@@ -7,48 +7,99 @@ import {
   Image,
   Text,
   TouchableOpacity,
-} from 'react-native';
-import Card from './Card';
-import LinearGradient from 'react-native-linear-gradient';
-import Favorite from './Favorite';
-import Footyer from '../../component/home/Footyer';
+} from "react-native";
+import Card from "./Card";
+import LinearGradient from "react-native-linear-gradient";
+import Favorite from "./Favorite";
+import Footyer from "../../component/home/Footyer";
+import { AuthContext } from "../../context/AuthContext";
 
-const Basket = ({navigation}) => {
+const Basket = ({ navigation }) => {
   const [priceModal, setPriceModal] = useState(false);
+  const { userInfo } = useContext(AuthContext);
+  const [basketItem, setBasketitem] = useState([]);
+  const [basketproducts, setBasketProducts] = useState([]);
+
+  const basketApi = async () => {
+    try {
+      const response = await fetch(
+        "https://webv1.yapisepeti.com.tr/cart/getCart",
+        {
+          method: "POST",
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            customer_id: userInfo?.customer_id,
+          }),
+        }
+      );
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+      const result = await response.json();
+
+      if (result) {
+        setBasketitem(result);
+        setBasketProducts(result.products)
+        // const basketProducts = Object.keys(result.products).map((key) => {
+        //   return {
+        //     id: key,
+        //     ...(result.products)[key],
+        //   };
+        // });
+        // setBasketProducts(basketProducts);
+      } else {
+        setBasketitem([]);
+        setBasketProducts([])
+      }
+    } catch (error) {
+      console.log("basketApi " + error);
+    }
+  };
+
+  useEffect(() => {
+    basketApi();
+  }, []);
+
+  // console.log(basketproducts);
 
   return (
     <SafeAreaView style={styles.container}>
       <LinearGradient
-        colors={['#fda13d', '#ff3d4e']}
+        colors={["#fda13d", "#ff3d4e"]}
         style={styles.gradient}
-        start={{x: 0, y: 0.5}}
-        end={{x: 1, y: 0.5}}>
-        <Text style={{color: '#fff', fontSize: 18, fontWeight: '700'}}>
+        start={{ x: 0, y: 0.5 }}
+        end={{ x: 1, y: 0.5 }}
+      >
+        <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>
           Sepetim (2 ürün)
         </Text>
       </LinearGradient>
       <TouchableOpacity
         style={styles.header}
         onPress={() =>
-          navigation.navigate('Basket', {
-            screen: 'KuponlarimScreen',
+          navigation.navigate("Basket", {
+            screen: "KuponlarimScreen",
           })
-        }>
+        }
+      >
         <Image
-          source={require('../../assets/icons/sepet/kupon.png')}
+          source={require("../../assets/icons/sepet/kupon.png")}
           resizeMode="contain"
           style={{
             width: 25,
             height: 25,
             marginRight: 10,
-            tintColor: '#ff3d4e',
+            tintColor: "#ff3d4e",
           }}
         />
         <Text style={styles.kupontext}>Kupon Kullan</Text>
       </TouchableOpacity>
 
-      <ScrollView style={[styles.body, {opacity: priceModal ? 0.4 : 1}]}>
-        <Card />
+      <ScrollView style={[styles.body, { opacity: priceModal ? 0.4 : 1 }]}>
+        <Card basketproducts={basketproducts}/>
         <Text style={styles.favoritetext}>Favorilerine Eklediklerin</Text>
         <Favorite />
         <Text style={styles.favoritetext}>En Son İncelediğin Ürünler</Text>
@@ -61,15 +112,22 @@ const Basket = ({navigation}) => {
         <View style={styles.priceDetail}>
           <View style={styles.cizgi} />
           <View style={styles.priceDetailInfo}>
-            <View style={styles.priceDetailInfoExtra}>
-              <Text style={styles.priceDetailInfoExtralabel}>Kargo</Text>
-              <Text style={styles.priceDetailInfoExtraprice}>+50,00 TL</Text>
-            </View>
-
-            <View style={styles.priceDetailInfoExtra}>
-              <Text style={styles.priceDetailInfoExtralabel}>Ürünler</Text>
-              <Text style={styles.priceDetailInfoExtraprice}>3.700,00 tL</Text>
-            </View>
+            {basketItem && basketItem.totals?.shipping && (
+              <View style={styles.priceDetailInfoExtra}>
+                <Text style={styles.priceDetailInfoExtralabel}>Kargo</Text>
+                <Text style={styles.priceDetailInfoExtraprice}>
+                  +{basketItem.totals.shipping} TL
+                </Text>
+              </View>
+            )}
+            {basketItem && basketItem.totals?.price && (
+              <View style={styles.priceDetailInfoExtra}>
+                <Text style={styles.priceDetailInfoExtralabel}>Ürünler</Text>
+                <Text style={styles.priceDetailInfoExtraprice}>
+                  {basketItem.totals?.price} TL
+                </Text>
+              </View>
+            )}
           </View>
           <View style={styles.kuponcontainer}>
             <Text style={styles.priceDetailInfoExtralabel}>Kupon</Text>
@@ -81,25 +139,28 @@ const Basket = ({navigation}) => {
       <View style={styles.footer}>
         <View>
           <TouchableOpacity onPress={() => setPriceModal(!priceModal)}>
-            <Text style={{color: '#ff3d4e'}}>Sipariş Detayı</Text>
+            <Text style={{ color: "#ff3d4e" }}>Sipariş Detayı</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
             style={styles.flex}
-            onPress={() => setPriceModal(!priceModal)}>
-            <Text style={styles.price}>3600,00 TL</Text>
+            onPress={() => setPriceModal(!priceModal)}
+          >
+            {basketItem && basketItem.totals?.total && (
+              <Text style={styles.price}>{basketItem.totals?.total} TL</Text>
+            )}
             <Image
               source={
                 priceModal
-                  ? require('../../assets/icons/down.png')
-                  : require('../../assets/icons/up.png')
+                  ? require("../../assets/icons/down.png")
+                  : require("../../assets/icons/up.png")
               }
               resizeMode="contain"
               style={{
                 width: 15,
                 height: 15,
                 marginLeft: 10,
-                tintColor: '#ff3d4e',
+                tintColor: "#ff3d4e",
               }}
             />
           </TouchableOpacity>
@@ -107,10 +168,11 @@ const Basket = ({navigation}) => {
         <TouchableOpacity
           style={styles.button}
           onPress={() =>
-            navigation.navigate('Basket', {
-              screen: 'PayScreen',
+            navigation.navigate("Basket", {
+              screen: "PayScreen",
             })
-          }>
+          }
+        >
           <Text style={styles.buttontext}>Alışverişi Tamamla</Text>
         </TouchableOpacity>
       </View>
@@ -121,7 +183,7 @@ const Basket = ({navigation}) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#fff',
+    backgroundColor: "#fff",
   },
 
   body: {
@@ -131,27 +193,27 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   gradient: {
-    width: '100%',
+    width: "100%",
     height: 50,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     padding: 15,
   },
   favoritetext: {
-    color: 'grey',
-    fontWeight: 'bold',
+    color: "grey",
+    fontWeight: "bold",
     fontSize: 18,
     marginTop: 20,
     marginLeft: 15,
   },
   footer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     padding: 15,
     marginTop: 5,
-    shadowColor: '#000',
+    shadowColor: "#000",
     shadowOffset: {
       width: 0,
       height: -5,
@@ -159,32 +221,32 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.24,
     shadowRadius: 2.27,
     elevation: 10,
-    backgroundColor: '#fff',
+    backgroundColor: "#fff",
   },
   button: {
-    backgroundColor: '#ff6000',
+    backgroundColor: "#ff6000",
     padding: 10,
     borderRadius: 5,
   },
   buttontext: {
-    color: '#fff',
-    fontWeight: 'bold',
+    color: "#fff",
+    fontWeight: "bold",
     fontSize: 16,
   },
   flex: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
   },
   price: {
     fontSize: 20,
-    fontWeight: 'bold',
+    fontWeight: "bold",
   },
   priceDetail: {
     borderBottomWidth: 1,
-    borderColor: 'lightgrey',
+    borderColor: "lightgrey",
     padding: 10,
     zIndex: 1,
-    shadowColor: '#000',
+    shadowColor: "#000",
     shadowOffset: {
       width: 0,
       height: -10,
@@ -192,44 +254,44 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.14,
     shadowRadius: 2.27,
     elevation: 10,
-    backgroundColor: '#fff',
+    backgroundColor: "#fff",
   },
   priceDetailInfo: {
     borderBottomWidth: 1,
-    borderColor: 'lightgrey',
+    borderColor: "lightgrey",
     padding: 15,
     borderRadius: 10,
   },
   priceDetailInfoExtra: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     marginBottom: 10,
   },
   priceDetailInfoExtralabel: {
     fontSize: 16,
-    fontWeight: 'bold',
+    fontWeight: "bold",
   },
   kupon: {
-    color: 'green',
+    color: "green",
   },
   kuponcontainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     padding: 15,
   },
   cizgi: {
     borderWidth: 2,
-    alignSelf: 'center',
-    borderColor: 'lightgrey',
+    alignSelf: "center",
+    borderColor: "lightgrey",
     width: 60,
     borderRadius: 20,
   },
   header: {
-    flexDirection: 'row',
-    width: '90%',
-    shadowColor: '#000',
+    flexDirection: "row",
+    width: "90%",
+    shadowColor: "#000",
     shadowOffset: {
       width: 0,
       height: 3,
@@ -238,26 +300,24 @@ const styles = StyleSheet.create({
     shadowRadius: 4.65,
 
     elevation: 7,
-    alignItems: 'center',
-    backgroundColor: '#fff',
+    alignItems: "center",
+    backgroundColor: "#fff",
     padding: 10,
-    alignSelf: 'center',
+    alignSelf: "center",
     borderRadius: 5,
     marginTop: 10,
   },
   kupontext: {
-    color: '#ff3d4e',
+    color: "#ff3d4e",
     fontSize: 14,
-    fontWeight: 'bold',
+    fontWeight: "bold",
   },
   cizgisecond: {
-    width: '100%',
+    width: "100%",
     borderWidth: 1,
-    borderColor: 'lightgrey',
+    borderColor: "lightgrey",
     marginTop: 10,
   },
 });
 
 export default Basket;
-
-

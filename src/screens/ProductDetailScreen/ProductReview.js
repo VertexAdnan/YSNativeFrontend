@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {
   View,
   Text,
@@ -11,13 +11,18 @@ import {
 import LinearGradient from 'react-native-linear-gradient';
 import Approve from './Approve';
 
-const ProductReview = ({navigation,setModalVisibleQ}) => {
-  
+const ProductReview = ({navigation,setModalVisibleQ,name,p_id,image,rate,price,seller_id}) => {
+
   const [modalVisible, setModalVisible] = useState(false);
 
   const handleOpenModal = () => {
+    postQa();
     setModalVisible(true);
+    
   }
+  console.log(qa)
+
+  
   
   const handleCloseModal = () => {
     setModalVisibleQ(false);
@@ -32,6 +37,81 @@ const ProductReview = ({navigation,setModalVisibleQ}) => {
   };
 
   const remainingChars = `${text.length}/${320}`;
+  //////////////////////////////api
+  const [isPosting, setIsPosting] = useState(false);
+
+
+  const [qa, setQa] = useState([]);
+  function postQa() {
+    const request = {
+      customer_id: "3356",
+      seller_id: seller_id,
+      message: text,
+      product_id: p_id, //OPTIONAL
+    };
+    //  API URL:qa/addquestion
+    fetch("http://193.31.116.20/qa/addquestion", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(request),
+    })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Network response was not ok");
+        }
+        return response.json();
+      })
+      .then((data) => {
+        setQa(data);
+        // console.log(qa);
+        // console.log(text);
+      })
+      .catch((error) => {
+        console.error(error);
+      });
+  }
+  // function postQa() {
+  //   if (isPosting) {
+  //     return;
+  //   }
+  
+  //   setIsPosting(true);
+  
+  //   const request = {
+  //     customer_id: "3356",
+  //     seller_id: 2,
+  //     message: text,
+  //     product_id: p_id, //OPTIONAL
+  //   };
+  //   //  API URL:qa/addquestion
+  //   fetch("http://193.31.116.20/qa/addquestion", {
+  //     method: "POST",
+  //     headers: {
+  //       "Content-Type": "application/json",
+  //     },
+  //     body: JSON.stringify(request),
+  //   })
+  //     .then((response) => {
+  //       if (!response.ok) {
+  //         throw new Error("Network response was not ok");
+  //       }
+  //       return response.json();
+  //     })
+  //     .then((data) => {
+  //       setQa(data);
+  //       console.log(qa);
+  //       console.log(text);
+  //     })
+  //     .catch((error) => {
+  //       console.error(error);
+  //     })
+  //     .finally(() => {
+  //       setIsPosting(false);
+  //     });
+  // }
+  
 
   return (
     <View style={{flex:1,justifyContent:"center",}}>
@@ -40,41 +120,57 @@ const ProductReview = ({navigation,setModalVisibleQ}) => {
       <View
             style={styles.productcard}>
             <Image
-              source={require('../../assets/image/home/superfiyat2.jpeg')}
+              source={{uri:image}}
               resizeMode="stretch"
               style={styles.productImage}
             />
             <View style={{marginRight:10,flex:3}}>
-            <Text style={styles.productname}>Ürün helehele hhuıueudyu   ugyfgfuyfuyfuu</Text>
+            <Text style={styles.productname}>{name}</Text>
             <View style={styles.star}>
+        
               <Image
                 source={require('../../assets/icons/star.png')}
                 resizeMode="stretch"
-                style={styles.starIcon}
+                style={[
+                  styles.starIcon,
+                  { tintColor: rate >= 1 ? "#ffd700" : "darkgrey" },
+                ]}
               />
               <Image
                 source={require('../../assets/icons/star.png')}
                 resizeMode="stretch"
-                style={styles.starIcon}
+                style={[
+                  styles.starIcon,
+                  { tintColor: rate >= 2 ? "#ffd700" : "darkgrey" },
+                ]}
               />
               <Image
                 source={require('../../assets/icons/star.png')}
                 resizeMode="stretch"
-                style={styles.starIcon}
+                style={[
+                  styles.starIcon,
+                  { tintColor: rate >= 3 ? "#ffd700" : "darkgrey" },
+                ]}
               />
               <Image
                 source={require('../../assets/icons/star.png')}
                 resizeMode="stretch"
-                style={styles.starIcon}
+                style={[
+                  styles.starIcon,
+                  { tintColor: rate >= 4 ? "#ffd700" : "darkgrey" },
+                ]}
               />
               <Image
                 source={require('../../assets/icons/star.png')}
                 resizeMode="stretch"
-                style={styles.starIcon}
+                style={[
+                  styles.starIcon,
+                  { tintColor: rate >= 5 ? "#ffd700" : "darkgrey" },
+                ]}
               />
-              <Text>(0)</Text>
+              <Text>({rate})</Text>
             </View>
-            <Text style={styles.price}>425.40 TL</Text>
+            <Text style={styles.price}>{price} TL</Text>
 
             </View>
           </View>

@@ -26,7 +26,44 @@ const Home = () => {
     setStickyTop(Math.max(0, offsetY));
   };
 
-  // discounted,topsold,mostviewed
+  const [homecategory, setHomecategory] = useState([]);
+
+  const homecategoryApi = async () => {
+    try {
+      const response = await fetch(
+        "https://webv2.yapisepeti.com.tr/template/getHomeCategories",
+        {
+          method: "GET",
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+          },
+        }
+      );
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+      const result = await response.json();
+
+      if (result) {
+        const mappedData = Object.keys(result).map((key) => {
+          return {
+            id: key,
+            ...result[key],
+          };
+        });
+        setHomecategory(mappedData);
+      } else {
+        setHomecategory([]);
+      }
+    } catch (error) {
+      console.log("homecategoryApi " + error);
+    }
+  };
+
+  useEffect(() => {
+    homecategoryApi();
+  }, []);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -74,28 +111,15 @@ const Home = () => {
         />
         <Teknolojik />
         <Offer title="Keşfetmeye Başla" type="" secondScroll={false} />
-        <CategoryOffer
-          image={require("../../assets/image/home/category1.webp")}
-        />
-        <CategoryOffer
-          image={require("../../assets/image/home/evyasam.webp")}
-        />
-        <CategoryOffer
-          image={require("../../assets/image/home/hirdavat.webp")}
-        />
-        <CategoryOffer
-          image={require("../../assets/image/home/yapimalzemeleri.webp")}
-        />
-        <CategoryOffer
-          image={require("../../assets/image/home/petshop.webp")}
-        />
-        <CategoryOffer
-          image={require("../../assets/image/home/aydinlatmaurunleri.webp")}
-        />
-        <CategoryOffer image={require("../../assets/image/home/bahce.webp")} />
-        <CategoryOffer
-          image={require("../../assets/image/home/elektornikurunler.webp")}
-        />
+        {homecategory &&
+          homecategory.map((item, index) => (
+            <CategoryOffer
+              key={index}
+              image={{ uri: item.banner }}
+              products={item.products}
+            />
+          ))}
+
         <View style={styles.cizgi} />
         <Footyer visible={true} />
       </ScrollView>

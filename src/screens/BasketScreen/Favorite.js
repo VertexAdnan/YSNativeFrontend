@@ -1,13 +1,15 @@
-import React from 'react';
-import {View, StyleSheet, TouchableOpacity, Image, Text} from 'react-native';
+import React, { useState, useEffect, useContext } from "react";
+import { View, StyleSheet, TouchableOpacity, Image, Text } from "react-native";
+
 
 const Favorite = () => {
+
+
   return (
     <View style={styles.favoriteContainer}>
-   
       <TouchableOpacity style={styles.productcard}>
         <Image
-          source={require('../../assets/image/home/superfiyat1.jpeg')}
+          source={require("../../assets/image/home/superfiyat1.jpeg")}
           resizeMode="stretch"
           style={styles.productImage}
         />
@@ -16,27 +18,27 @@ const Favorite = () => {
         </Text>
         <View style={styles.star}>
           <Image
-            source={require('../../assets/icons/star.png')}
+            source={require("../../assets/icons/star.png")}
             resizeMode="stretch"
             style={styles.starIcon}
           />
           <Image
-            source={require('../../assets/icons/star.png')}
+            source={require("../../assets/icons/star.png")}
             resizeMode="stretch"
             style={styles.starIcon}
           />
           <Image
-            source={require('../../assets/icons/star.png')}
+            source={require("../../assets/icons/star.png")}
             resizeMode="stretch"
             style={styles.starIcon}
           />
           <Image
-            source={require('../../assets/icons/star.png')}
+            source={require("../../assets/icons/star.png")}
             resizeMode="stretch"
             style={styles.starIcon}
           />
           <Image
-            source={require('../../assets/icons/star.png')}
+            source={require("../../assets/icons/star.png")}
             resizeMode="stretch"
             style={styles.starIcon}
           />
@@ -50,7 +52,7 @@ const Favorite = () => {
         </TouchableOpacity>
         <TouchableOpacity style={styles.favoritebuton}>
           <Image
-            source={require('../../assets/icons/favorite.png')}
+            source={require("../../assets/icons/favorite.png")}
             resizeMode="contain"
             style={{
               width: 20,
@@ -60,7 +62,7 @@ const Favorite = () => {
         </TouchableOpacity>
         <TouchableOpacity style={styles.sharebuton}>
           <Image
-            source={require('../../assets/icons/share.png')}
+            source={require("../../assets/icons/share.png")}
             resizeMode="contain"
             style={{
               width: 20,
@@ -71,7 +73,7 @@ const Favorite = () => {
       </TouchableOpacity>
       <TouchableOpacity style={styles.productcard}>
         <Image
-          source={require('../../assets/image/home/superfiyat1.jpeg')}
+          source={require("../../assets/image/home/superfiyat1.jpeg")}
           resizeMode="stretch"
           style={styles.productImage}
         />
@@ -80,27 +82,27 @@ const Favorite = () => {
         </Text>
         <View style={styles.star}>
           <Image
-            source={require('../../assets/icons/star.png')}
+            source={require("../../assets/icons/star.png")}
             resizeMode="stretch"
             style={styles.starIcon}
           />
           <Image
-            source={require('../../assets/icons/star.png')}
+            source={require("../../assets/icons/star.png")}
             resizeMode="stretch"
             style={styles.starIcon}
           />
           <Image
-            source={require('../../assets/icons/star.png')}
+            source={require("../../assets/icons/star.png")}
             resizeMode="stretch"
             style={styles.starIcon}
           />
           <Image
-            source={require('../../assets/icons/star.png')}
+            source={require("../../assets/icons/star.png")}
             resizeMode="stretch"
             style={styles.starIcon}
           />
           <Image
-            source={require('../../assets/icons/star.png')}
+            source={require("../../assets/icons/star.png")}
             resizeMode="stretch"
             style={styles.starIcon}
           />
@@ -114,7 +116,7 @@ const Favorite = () => {
         </TouchableOpacity>
         <TouchableOpacity style={styles.favoritebuton}>
           <Image
-            source={require('../../assets/icons/favorite.png')}
+            source={require("../../assets/icons/favorite.png")}
             resizeMode="contain"
             style={{
               width: 20,
@@ -124,7 +126,7 @@ const Favorite = () => {
         </TouchableOpacity>
         <TouchableOpacity style={styles.sharebuton}>
           <Image
-            source={require('../../assets/icons/share.png')}
+            source={require("../../assets/icons/share.png")}
             resizeMode="contain"
             style={{
               width: 20,
@@ -135,7 +137,7 @@ const Favorite = () => {
       </TouchableOpacity>
       <TouchableOpacity style={styles.productcard}>
         <Image
-          source={require('../../assets/image/home/superfiyat1.jpeg')}
+          source={require("../../assets/image/home/superfiyat1.jpeg")}
           resizeMode="stretch"
           style={styles.productImage}
         />
@@ -144,27 +146,27 @@ const Favorite = () => {
         </Text>
         <View style={styles.star}>
           <Image
-            source={require('../../assets/icons/star.png')}
+            source={require("../../assets/icons/star.png")}
             resizeMode="stretch"
             style={styles.starIcon}
           />
           <Image
-            source={require('../../assets/icons/star.png')}
+            source={require("../../assets/icons/star.png")}
             resizeMode="stretch"
             style={styles.starIcon}
           />
           <Image
-            source={require('../../assets/icons/star.png')}
+            source={require("../../assets/icons/star.png")}
             resizeMode="stretch"
             style={styles.starIcon}
           />
           <Image
-            source={require('../../assets/icons/star.png')}
+            source={require("../../assets/icons/star.png")}
             resizeMode="stretch"
             style={styles.starIcon}
           />
           <Image
-            source={require('../../assets/icons/star.png')}
+            source={require("../../assets/icons/star.png")}
             resizeMode="stretch"
             style={styles.starIcon}
           />
@@ -178,7 +180,7 @@ const Favorite = () => {
         </TouchableOpacity>
         <TouchableOpacity style={styles.favoritebuton}>
           <Image
-            source={require('../../assets/icons/favorite.png')}
+            source={require("../../assets/icons/favorite.png")}
             resizeMode="contain"
             style={{
               width: 20,
@@ -188,7 +190,7 @@ const Favorite = () => {
         </TouchableOpacity>
         <TouchableOpacity style={styles.sharebuton}>
           <Image
-            source={require('../../assets/icons/share.png')}
+            source={require("../../assets/icons/share.png")}
             resizeMode="contain"
             style={{
               width: 20,
@@ -199,7 +201,7 @@ const Favorite = () => {
       </TouchableOpacity>
       <TouchableOpacity style={styles.productcard}>
         <Image
-          source={require('../../assets/image/home/superfiyat1.jpeg')}
+          source={require("../../assets/image/home/superfiyat1.jpeg")}
           resizeMode="stretch"
           style={styles.productImage}
         />
@@ -208,27 +210,27 @@ const Favorite = () => {
         </Text>
         <View style={styles.star}>
           <Image
-            source={require('../../assets/icons/star.png')}
+            source={require("../../assets/icons/star.png")}
             resizeMode="stretch"
             style={styles.starIcon}
           />
           <Image
-            source={require('../../assets/icons/star.png')}
+            source={require("../../assets/icons/star.png")}
             resizeMode="stretch"
             style={styles.starIcon}
           />
           <Image
-            source={require('../../assets/icons/star.png')}
+            source={require("../../assets/icons/star.png")}
             resizeMode="stretch"
             style={styles.starIcon}
           />
           <Image
-            source={require('../../assets/icons/star.png')}
+            source={require("../../assets/icons/star.png")}
             resizeMode="stretch"
             style={styles.starIcon}
           />
           <Image
-            source={require('../../assets/icons/star.png')}
+            source={require("../../assets/icons/star.png")}
             resizeMode="stretch"
             style={styles.starIcon}
           />
@@ -242,7 +244,7 @@ const Favorite = () => {
         </TouchableOpacity>
         <TouchableOpacity style={styles.favoritebuton}>
           <Image
-            source={require('../../assets/icons/favorite.png')}
+            source={require("../../assets/icons/favorite.png")}
             resizeMode="contain"
             style={{
               width: 20,
@@ -252,7 +254,7 @@ const Favorite = () => {
         </TouchableOpacity>
         <TouchableOpacity style={styles.sharebuton}>
           <Image
-            source={require('../../assets/icons/share.png')}
+            source={require("../../assets/icons/share.png")}
             resizeMode="contain"
             style={{
               width: 20,
@@ -267,45 +269,43 @@ const Favorite = () => {
 
 const styles = StyleSheet.create({
   favoriteContainer: {
-    width: '100%',
+    width: "100%",
     // height: '100%',
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    justifyContent: "center",
 
     marginBottom: 20,
-
   },
   productcard: {
-    width: '47%',
+    width: "47%",
     height: 350,
-    alignItems: 'flex-start',
-    justifyContent: 'space-around',
-  margin:5,
-    position: 'relative',
+    alignItems: "flex-start",
+    justifyContent: "space-around",
+    margin: 5,
+    position: "relative",
     // marginBottom: 20,
-
   },
   productImage: {
     height: 180,
-    width: '90%',
+    width: "90%",
     margin: 10,
   },
   price: {
     fontSize: 16,
-    color: '#252525',
-    fontWeight: '600',
+    color: "#252525",
+    fontWeight: "600",
     marginLeft: 10,
     marginTop: 10,
   },
   addBasket: {
-    alignSelf: 'center',
+    alignSelf: "center",
     marginTop: 10,
     borderWidth: 1,
     padding: 5,
-    width: '100%',
-    alignItems: 'center',
+    width: "100%",
+    alignItems: "center",
     borderRadius: 5,
   },
   productname: {
@@ -313,23 +313,23 @@ const styles = StyleSheet.create({
     marginLeft: 10,
   },
   star: {
-    flexDirection: 'row',
+    flexDirection: "row",
     marginLeft: 10,
   },
   starIcon: {
-    tintColor: 'darkgrey',
+    tintColor: "darkgrey",
     width: 15,
     height: 15,
     marginRight: 5,
   },
   favoritebuton: {
-    position: 'absolute',
+    position: "absolute",
     top: 10,
     right: 10,
-    backgroundColor: '#fff',
+    backgroundColor: "#fff",
     padding: 5,
     borderRadius: 100,
-    shadowColor: '#000',
+    shadowColor: "#000",
     shadowOffset: {
       width: 0,
       height: 2,
@@ -340,13 +340,13 @@ const styles = StyleSheet.create({
     elevation: 5,
   },
   sharebuton: {
-    position: 'absolute',
+    position: "absolute",
     top: 10,
     left: 10,
-    backgroundColor: '#fff',
+    backgroundColor: "#fff",
     padding: 5,
     borderRadius: 100,
-    shadowColor: '#000',
+    shadowColor: "#000",
     shadowOffset: {
       width: 0,
       height: 2,
@@ -357,23 +357,23 @@ const styles = StyleSheet.create({
     elevation: 5,
   },
   discount: {
-    flexDirection: 'row',
+    flexDirection: "row",
     marginTop: 10,
     marginLeft: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   firstDiscountext: {
-    color: 'darkgrey',
+    color: "darkgrey",
     marginRight: 10,
-    color: 'darkgrey',
-    textDecorationLine: 'line-through',
+    color: "darkgrey",
+    textDecorationLine: "line-through",
     fontSize: 16,
   },
   secondDiscountext: {
     fontSize: 16,
-    color: '#008000',
-    fontWeight: '600',
+    color: "#008000",
+    fontWeight: "600",
   },
 });
 

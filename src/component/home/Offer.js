@@ -9,10 +9,12 @@ import {
 } from "react-native";
 import { AuthContext } from "../../context/AuthContext";
 import Stars from "react-native-stars";
+import { useNavigation } from "@react-navigation/native";
 
 const Offer = ({ title, secondScroll, type }) => {
   const { userInfo } = useContext(AuthContext);
   const [products, setProducts] = useState([]);
+  const navigation = useNavigation();
 
   const getSpecialproduct = async () => {
     try {
@@ -43,6 +45,36 @@ const Offer = ({ title, secondScroll, type }) => {
     getSpecialproduct();
   }, []);
 
+  const addBasket = async (id) => {
+    console.log(id);
+    try {
+      const response = await fetch(
+        `https://webv1.yapisepeti.com.tr/cart/addToCart/${id}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            customer_id: userInfo?.customer_id,
+            sku_id: "",
+            quantity: 1,
+          }),
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
+      console.log(result);
+    } catch (error) {
+      console.log("addBasket  " + error);
+    }
+  };
+  console.log(products)
+
   return (
     <View style={styles.sliderContainer}>
       <Text style={styles.headertext}>{title}</Text>
@@ -54,7 +86,18 @@ const Offer = ({ title, secondScroll, type }) => {
       >
         {products &&
           products.map((item, index) => (
-            <View key={index} style={styles.slide}>
+            <TouchableOpacity
+              onPress={() =>
+                navigation.navigate("Category", {
+                  screen: "Urun Detayı",
+                  params: {
+                    id: item.product_id,
+                  },
+                })
+              }
+              key={index}
+              style={styles.slide}
+            >
               <Image
                 source={{ uri: item.image }}
                 resizeMode="stretch"
@@ -100,10 +143,13 @@ const Offer = ({ title, secondScroll, type }) => {
               </View>
 
               <Text style={styles.price}>{item.special} TL</Text>
-              <TouchableOpacity style={styles.addBasket}>
+              <TouchableOpacity
+                onPress={() => addBasket(item.product_id)}
+                style={styles.addBasket}
+              >
                 <Text>SEPETE EKLE</Text>
               </TouchableOpacity>
-            </View>
+            </TouchableOpacity>
           ))}
       </ScrollView>
       {/* {secondScroll && (
