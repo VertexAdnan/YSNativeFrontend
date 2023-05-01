@@ -1,19 +1,57 @@
 /* eslint-disable react-native/no-inline-styles */
-import React, { useContext } from "react";
+import React, { useContext, useState, useEffect } from "react";
 import {
   View,
   StyleSheet,
   Image,
   TextInput,
   TouchableOpacity,
+  Modal,
+  Pressable,
+  Text,
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 import { AuthContext } from "../../context/AuthContext";
+import LinearGradient from "react-native-linear-gradient";
 
 const Header = () => {
   const navigation = useNavigation();
+  const [notificate, setNotificate] = useState([]);
+  const [modalvisible, setModalvisible] = useState(false);
 
   const { userInfo } = useContext(AuthContext);
+
+  const notification = async () => {
+    // ${userInfo?.customer_id}
+    try {
+      const response = await fetch(
+        `https://webv1.yapisepeti.com.tr/notification?customer_id=${userInfo?.customer_id}`,
+        {
+          method: "GET",
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+          },
+        }
+      );
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+      const result = await response.json();
+      // console.log(result);
+      if (result) {
+        setNotificate(result.response);
+      } else {
+        setNotificate([]);
+      }
+    } catch (error) {
+      console.log("notification " + error);
+    }
+  };
+
+  useEffect(() => {
+    notification();
+  }, []);
 
   return (
     <View style={styles.card}>
@@ -36,20 +74,35 @@ const Header = () => {
               marginRight: 15,
             }}
           />
-
-          <Image
-            source={require("../../assets/icons/home/notification-bell.png")}
-            resizeMode="contain"
-            style={{
-              width: 30,
-              height: 30,
-              marginRight: 15,
-            }}
-          />
+          {notificate[0] !== undefined ? (
+            <TouchableOpacity onPress={() => setModalvisible(!modalvisible)}>
+              <Image
+                source={require("../../assets/icons/notificate.png")}
+                resizeMode="contain"
+                style={{
+                  width: 30,
+                  height: 30,
+                  marginRight: 15,
+                }}
+              />
+            </TouchableOpacity>
+          ) : (
+            <TouchableOpacity>
+              <Image
+                source={require("../../assets/icons/home/notification-bell.png")}
+                resizeMode="contain"
+                style={{
+                  width: 30,
+                  height: 30,
+                  marginRight: 15,
+                }}
+              />
+            </TouchableOpacity>
+          )}
 
           <TouchableOpacity
             onPress={() =>
-              !userInfo 
+              !userInfo
                 ? navigation.navigate("Login")
                 : navigation.navigate("Account")
             }
@@ -82,6 +135,40 @@ const Header = () => {
           numberOfLines={1}
         />
       </View>
+
+      <Modal
+        animationType="slide"
+        transparent={true}
+        visible={modalvisible}
+        onRequestClose={() => {
+          Alert.alert("Modal has been closed.");
+          setModalvisible(!modalvisible);
+        }}
+      >
+        <View style={styles.centeredView}>
+          <View style={styles.modalView}>
+            {notificate &&
+              notificate?.map((item, index) => (
+                <Text style={styles.modalText}>{item.notify}</Text>
+              ))}
+
+            <LinearGradient
+              colors={["#fda13d", "#ff3d4e"]}
+              style={styles.buttongradient}
+              start={{ x: 0, y: 0.5 }}
+              end={{ x: 1, y: 0.5 }}
+            >
+              <Pressable onPress={() => setModalvisible(!modalvisible)}>
+                <Text
+                  style={{ color: "#fff", fontSize: 16, fontWeight: "700" }}
+                >
+                  Kapat
+                </Text>
+              </Pressable>
+            </LinearGradient>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 };
@@ -129,6 +216,56 @@ const styles = StyleSheet.create({
     width: "85%",
     fontSize: 14,
     height: "100%",
+  },
+  centeredView: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    marginTop: 22,
+  },
+  modalView: {
+    margin: 20,
+    backgroundColor: "white",
+    borderRadius: 20,
+    padding: 35,
+    alignItems: "center",
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  button: {
+    borderRadius: 20,
+    padding: 10,
+    elevation: 2,
+  },
+  buttonOpen: {
+    backgroundColor: "#F194FF",
+  },
+  buttonClose: {
+    backgroundColor: "#2196F3",
+  },
+  textStyle: {
+    color: "white",
+    fontWeight: "bold",
+    textAlign: "center",
+  },
+  modalText: {
+    marginBottom: 15,
+    textAlign: "center",
+  },
+  buttongradient: {
+    alignSelf: "center",
+    width: 120,
+    alignItems: "center",
+    borderRadius: 5,
+
+    padding: 10,
+    margin: 5,
   },
 });
 

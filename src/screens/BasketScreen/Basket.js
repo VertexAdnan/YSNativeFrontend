@@ -19,6 +19,8 @@ const Basket = ({ navigation }) => {
   const { userInfo } = useContext(AuthContext);
   const [basketItem, setBasketitem] = useState([]);
   const [basketproducts, setBasketProducts] = useState([]);
+  const [favoriteproduct, setFavoriteproduct] = useState([]);
+  const [onerilenproduct, setOnerilenproduct] = useState([]);
 
   const basketApi = async () => {
     try {
@@ -42,7 +44,7 @@ const Basket = ({ navigation }) => {
 
       if (result) {
         setBasketitem(result);
-        setBasketProducts(result.products)
+        setBasketProducts(result.products);
         // const basketProducts = Object.keys(result.products).map((key) => {
         //   return {
         //     id: key,
@@ -52,7 +54,7 @@ const Basket = ({ navigation }) => {
         // setBasketProducts(basketProducts);
       } else {
         setBasketitem([]);
-        setBasketProducts([])
+        setBasketProducts([]);
       }
     } catch (error) {
       console.log("basketApi " + error);
@@ -61,10 +63,65 @@ const Basket = ({ navigation }) => {
 
   useEffect(() => {
     basketApi();
+    önerilenApi();
+    faovriteApi();
   }, []);
 
   // console.log(basketproducts);
+  const faovriteApi = async () => {
+    try {
+      const response = await fetch(
+        `https://webv1.yapisepeti.com.tr/customer/wishlist/${userInfo.customer_id}`,
+        {
+          method: "GET",
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+          },
+        }
+      );
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+      const result = await response.json();
 
+      if (result) {
+        setFavoriteproduct(result.products);
+      } else {
+        setFavoriteproduct([]);
+      }
+    } catch (error) {
+      console.log("faovriteApi " + error);
+    }
+  };
+  const önerilenApi = async () => {
+    try {
+      const response = await fetch(
+        `https://webv1.yapisepeti.com.tr/product/getCustomerProducts?customer_id=${userInfo.customer_id}`,
+        {
+          method: "GET",
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+          },
+        }
+      );
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+      const result = await response.json();
+
+      if (result) {
+        setOnerilenproduct(result.products);
+      } else {
+        setOnerilenproduct([]);
+      }
+    } catch (error) {
+      console.log("önerilenApi " + error);
+    }
+  };
+
+  console.log(userInfo)
   return (
     <SafeAreaView style={styles.container}>
       <LinearGradient
@@ -74,7 +131,8 @@ const Basket = ({ navigation }) => {
         end={{ x: 1, y: 0.5 }}
       >
         <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>
-          Sepetim (2 ürün)
+          Sepetim{" "}
+          {basketproducts[0] !== undefined && `(${basketproducts.length})`}
         </Text>
       </LinearGradient>
       <TouchableOpacity
@@ -99,11 +157,15 @@ const Basket = ({ navigation }) => {
       </TouchableOpacity>
 
       <ScrollView style={[styles.body, { opacity: priceModal ? 0.4 : 1 }]}>
-        <Card basketproducts={basketproducts}/>
-        <Text style={styles.favoritetext}>Favorilerine Eklediklerin</Text>
-        <Favorite />
-        <Text style={styles.favoritetext}>En Son İncelediğin Ürünler</Text>
-        <Favorite />
+        <Card basketproducts={basketproducts} />
+        {favoriteproduct[0] !== undefined && (
+          <Text style={styles.favoritetext}>Favorilerine Eklediklerin</Text>
+        )}
+        <Favorite data={favoriteproduct} />
+        {onerilenproduct[0] !== undefined && (
+          <Text style={styles.favoritetext}>En Son İncelediğin Ürünler</Text>
+        )}
+        <Favorite data={onerilenproduct} />
         <View style={styles.cizgisecond} />
         <Footyer visible={false} />
       </ScrollView>
@@ -138,33 +200,39 @@ const Basket = ({ navigation }) => {
 
       <View style={styles.footer}>
         <View>
-          <TouchableOpacity onPress={() => setPriceModal(!priceModal)}>
-            <Text style={{ color: "#ff3d4e" }}>Sipariş Detayı</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.flex}
-            onPress={() => setPriceModal(!priceModal)}
-          >
-            {basketItem && basketItem.totals?.total && (
-              <Text style={styles.price}>{basketItem.totals?.total} TL</Text>
-            )}
-            <Image
-              source={
-                priceModal
-                  ? require("../../assets/icons/down.png")
-                  : require("../../assets/icons/up.png")
-              }
-              resizeMode="contain"
-              style={{
-                width: 15,
-                height: 15,
-                marginLeft: 10,
-                tintColor: "#ff3d4e",
-              }}
-            />
-          </TouchableOpacity>
+          {basketproducts[0] !== undefined && (
+            <>
+              <TouchableOpacity onPress={() => setPriceModal(!priceModal)}>
+                <Text style={{ color: "#ff3d4e" }}>Sipariş Detayı</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.flex}
+                onPress={() => setPriceModal(!priceModal)}
+              >
+                {basketItem && basketItem.totals?.total && (
+                  <Text style={styles.price}>
+                    {basketItem.totals?.total} TL
+                  </Text>
+                )}
+                <Image
+                  source={
+                    priceModal
+                      ? require("../../assets/icons/down.png")
+                      : require("../../assets/icons/up.png")
+                  }
+                  resizeMode="contain"
+                  style={{
+                    width: 15,
+                    height: 15,
+                    marginLeft: 10,
+                    tintColor: "#ff3d4e",
+                  }}
+                />
+              </TouchableOpacity>{" "}
+            </>
+          )}
         </View>
+
         <TouchableOpacity
           style={styles.button}
           onPress={() =>

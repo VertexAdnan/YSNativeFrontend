@@ -1,268 +1,166 @@
 import React, { useState, useEffect, useContext } from "react";
 import { View, StyleSheet, TouchableOpacity, Image, Text } from "react-native";
+import Stars from "react-native-stars";
+import { AuthContext } from "../../context/AuthContext";
+import { useNavigation } from "@react-navigation/native";
 
+const Favorite = ({ data }) => {
+  const { userInfo } = useContext(AuthContext);
+  const navigation = useNavigation();
 
-const Favorite = () => {
+  const addBasket = async (id) => {
+    console.log(id);
+    try {
+      const response = await fetch(
+        `https://webv1.yapisepeti.com.tr/cart/addToCart/${id}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            customer_id: userInfo?.customer_id,
+            sku_id: "",
+            quantity: 1,
+          }),
+        }
+      );
 
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
 
+      const result = await response.json();
+      console.log(result);
+    } catch (error) {
+      console.log("addBasket  " + error);
+    }
+  };
+  const addFavorite = async (id) => {
+    console.log(id);
+    if (!userInfo) {
+      Alert.alert(
+        "Yapı Sepeti",
+        "Uygulamaya Giriş yapmadan favorilere ekleyemezsiniz."
+      );
+    } else {
+      try {
+        const response = await fetch(
+          `https://webv1.yapisepeti.com.tr/customer/addToWishlist/`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              customer_id: userInfo?.customer_id,
+              product_id: id,
+            }),
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error(`Error! status: ${response.status}`);
+        }
+
+        const result = await response.json();
+        console.log(result);
+      } catch (error) {
+        console.log("addFavorite  " + error);
+      }
+    }
+  };
+  
   return (
     <View style={styles.favoriteContainer}>
-      <TouchableOpacity style={styles.productcard}>
-        <Image
-          source={require("../../assets/image/home/superfiyat1.jpeg")}
-          resizeMode="stretch"
-          style={styles.productImage}
-        />
-        <Text numberOfLines={2} style={styles.productname}>
-          Hikoki WH18DD 18V/5Ah. 140Nm Kömürsüz Şarjlı Darbeli Torklu Vidalama
-        </Text>
-        <View style={styles.star}>
+      {data &&
+        data?.map((item, index) => (
+          <TouchableOpacity
+          onPress={() =>
+            navigation.navigate("Category", {
+              screen: "Urun Detayı",
+              params: {
+                id: item.product_id,
+              },
+            })
+          }
+          key={index}
+          style={styles.productcard}
+        >
           <Image
-            source={require("../../assets/icons/star.png")}
+            source={{ uri: item.image }}
             resizeMode="stretch"
-            style={styles.starIcon}
+            style={styles.productImage}
           />
-          <Image
-            source={require("../../assets/icons/star.png")}
-            resizeMode="stretch"
-            style={styles.starIcon}
-          />
-          <Image
-            source={require("../../assets/icons/star.png")}
-            resizeMode="stretch"
-            style={styles.starIcon}
-          />
-          <Image
-            source={require("../../assets/icons/star.png")}
-            resizeMode="stretch"
-            style={styles.starIcon}
-          />
-          <Image
-            source={require("../../assets/icons/star.png")}
-            resizeMode="stretch"
-            style={styles.starIcon}
-          />
-          <Text>(0)</Text>
-        </View>
+          <Text numberOfLines={2} style={styles.productname}>
+            {item.name}
+          </Text>
+          <View style={styles.star}>
+            <Stars
+              default={item.rating}
+              count={5}
+              half={false}
+              starSize={50}
+              disabled={true}
+              fullStar={
+                <Image
+                  source={require("../../assets/icons/star.png")}
+                  resizeMode="stretch"
+                  style={[styles.starIcon, { tintColor: "#FFD700" }]}
+                />
+              }
+              emptyStar={
+                <Image
+                  source={require("../../assets/icons/star.png")}
+                  resizeMode="stretch"
+                  style={styles.starIcon}
+                />
+              }
+            />
+            <Text>({item.ratingCount})</Text>
+          </View>
 
-        <Text style={styles.price}>10000,00 TL</Text>
+          <View style={styles.discount}>
+            <Text style={styles.firstDiscountext}>{item.price} TL</Text>
+            <Text style={styles.secondDiscountext}>
+              %{item.discountRate}
+            </Text>
+          </View>
+          <Text style={[styles.price, { color: "#252525" }]}>
+            {item.special} TL
+          </Text>
 
-        <TouchableOpacity style={styles.addBasket}>
-          <Text>SEPETE EKLE</Text>
+          <TouchableOpacity
+            onPress={() => addBasket(item.product_id)}
+            style={styles.addBasket}
+          >
+            <Text>SEPETE EKLE</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => addFavorite(item.product_id)}
+            style={styles.favoritebuton}
+          >
+            <Image
+              source={require("../../assets/icons/favorite.png")}
+              resizeMode="contain"
+              style={{
+                width: 20,
+                height: 20,
+              }}
+            />
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.sharebuton}>
+            <Image
+              source={require("../../assets/icons/share.png")}
+              resizeMode="contain"
+              style={{
+                width: 20,
+                height: 20,
+              }}
+            />
+          </TouchableOpacity>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.favoritebuton}>
-          <Image
-            source={require("../../assets/icons/favorite.png")}
-            resizeMode="contain"
-            style={{
-              width: 20,
-              height: 20,
-            }}
-          />
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.sharebuton}>
-          <Image
-            source={require("../../assets/icons/share.png")}
-            resizeMode="contain"
-            style={{
-              width: 20,
-              height: 20,
-            }}
-          />
-        </TouchableOpacity>
-      </TouchableOpacity>
-      <TouchableOpacity style={styles.productcard}>
-        <Image
-          source={require("../../assets/image/home/superfiyat1.jpeg")}
-          resizeMode="stretch"
-          style={styles.productImage}
-        />
-        <Text numberOfLines={2} style={styles.productname}>
-          Hikoki WH18DD 18V/5Ah. 140Nm Kömürsüz Şarjlı Darbeli Torklu Vidalama
-        </Text>
-        <View style={styles.star}>
-          <Image
-            source={require("../../assets/icons/star.png")}
-            resizeMode="stretch"
-            style={styles.starIcon}
-          />
-          <Image
-            source={require("../../assets/icons/star.png")}
-            resizeMode="stretch"
-            style={styles.starIcon}
-          />
-          <Image
-            source={require("../../assets/icons/star.png")}
-            resizeMode="stretch"
-            style={styles.starIcon}
-          />
-          <Image
-            source={require("../../assets/icons/star.png")}
-            resizeMode="stretch"
-            style={styles.starIcon}
-          />
-          <Image
-            source={require("../../assets/icons/star.png")}
-            resizeMode="stretch"
-            style={styles.starIcon}
-          />
-          <Text>(0)</Text>
-        </View>
-
-        <Text style={styles.price}>10000,00 TL</Text>
-
-        <TouchableOpacity style={styles.addBasket}>
-          <Text>SEPETE EKLE</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.favoritebuton}>
-          <Image
-            source={require("../../assets/icons/favorite.png")}
-            resizeMode="contain"
-            style={{
-              width: 20,
-              height: 20,
-            }}
-          />
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.sharebuton}>
-          <Image
-            source={require("../../assets/icons/share.png")}
-            resizeMode="contain"
-            style={{
-              width: 20,
-              height: 20,
-            }}
-          />
-        </TouchableOpacity>
-      </TouchableOpacity>
-      <TouchableOpacity style={styles.productcard}>
-        <Image
-          source={require("../../assets/image/home/superfiyat1.jpeg")}
-          resizeMode="stretch"
-          style={styles.productImage}
-        />
-        <Text numberOfLines={2} style={styles.productname}>
-          Hikoki WH18DD 18V/5Ah. 140Nm Kömürsüz Şarjlı Darbeli Torklu Vidalama
-        </Text>
-        <View style={styles.star}>
-          <Image
-            source={require("../../assets/icons/star.png")}
-            resizeMode="stretch"
-            style={styles.starIcon}
-          />
-          <Image
-            source={require("../../assets/icons/star.png")}
-            resizeMode="stretch"
-            style={styles.starIcon}
-          />
-          <Image
-            source={require("../../assets/icons/star.png")}
-            resizeMode="stretch"
-            style={styles.starIcon}
-          />
-          <Image
-            source={require("../../assets/icons/star.png")}
-            resizeMode="stretch"
-            style={styles.starIcon}
-          />
-          <Image
-            source={require("../../assets/icons/star.png")}
-            resizeMode="stretch"
-            style={styles.starIcon}
-          />
-          <Text>(0)</Text>
-        </View>
-
-        <Text style={styles.price}>10000,00 TL</Text>
-
-        <TouchableOpacity style={styles.addBasket}>
-          <Text>SEPETE EKLE</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.favoritebuton}>
-          <Image
-            source={require("../../assets/icons/favorite.png")}
-            resizeMode="contain"
-            style={{
-              width: 20,
-              height: 20,
-            }}
-          />
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.sharebuton}>
-          <Image
-            source={require("../../assets/icons/share.png")}
-            resizeMode="contain"
-            style={{
-              width: 20,
-              height: 20,
-            }}
-          />
-        </TouchableOpacity>
-      </TouchableOpacity>
-      <TouchableOpacity style={styles.productcard}>
-        <Image
-          source={require("../../assets/image/home/superfiyat1.jpeg")}
-          resizeMode="stretch"
-          style={styles.productImage}
-        />
-        <Text numberOfLines={2} style={styles.productname}>
-          Hikoki WH18DD 18V/5Ah. 140Nm Kömürsüz Şarjlı Darbeli Torklu Vidalama
-        </Text>
-        <View style={styles.star}>
-          <Image
-            source={require("../../assets/icons/star.png")}
-            resizeMode="stretch"
-            style={styles.starIcon}
-          />
-          <Image
-            source={require("../../assets/icons/star.png")}
-            resizeMode="stretch"
-            style={styles.starIcon}
-          />
-          <Image
-            source={require("../../assets/icons/star.png")}
-            resizeMode="stretch"
-            style={styles.starIcon}
-          />
-          <Image
-            source={require("../../assets/icons/star.png")}
-            resizeMode="stretch"
-            style={styles.starIcon}
-          />
-          <Image
-            source={require("../../assets/icons/star.png")}
-            resizeMode="stretch"
-            style={styles.starIcon}
-          />
-          <Text>(0)</Text>
-        </View>
-
-        <Text style={styles.price}>10000,00 TL</Text>
-
-        <TouchableOpacity style={styles.addBasket}>
-          <Text>SEPETE EKLE</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.favoritebuton}>
-          <Image
-            source={require("../../assets/icons/favorite.png")}
-            resizeMode="contain"
-            style={{
-              width: 20,
-              height: 20,
-            }}
-          />
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.sharebuton}>
-          <Image
-            source={require("../../assets/icons/share.png")}
-            resizeMode="contain"
-            style={{
-              width: 20,
-              height: 20,
-            }}
-          />
-        </TouchableOpacity>
-      </TouchableOpacity>
+        ))}
     </View>
   );
 };
@@ -273,8 +171,8 @@ const styles = StyleSheet.create({
     // height: '100%',
     flexDirection: "row",
     flexWrap: "wrap",
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: "flex-start",
+    justifyContent: "flex-start",
 
     marginBottom: 20,
   },

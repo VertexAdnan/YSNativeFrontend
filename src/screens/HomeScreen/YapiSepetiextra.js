@@ -9,9 +9,11 @@ import {
   ActivityIndicator,
 } from "react-native";
 import Footyer from "../../component/home/Footyer";
+import { useNavigation } from "@react-navigation/native";
 
 const YapiSepetiextra = () => {
   const [extraInfo, setExtrainfo] = useState([]);
+  const navigation = useNavigation();
 
   const extraApi = async () => {
     try {

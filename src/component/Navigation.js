@@ -38,7 +38,7 @@ const Navigation = () => {
           tabBarStyle: {
             backgroundColor: '#ffffff',
             elevation: 11,
-            height: 100,
+            height: 90,
             padding: 10,
             borderTopWidth: 3,
             borderTopColor: '#ff3d4e',

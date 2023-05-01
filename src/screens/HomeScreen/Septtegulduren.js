@@ -12,10 +12,12 @@ import {
 import Footyer from "../../component/home/Footyer";
 import Stars from "react-native-stars";
 import { AuthContext } from "../../context/AuthContext";
+import { useNavigation } from "@react-navigation/native";
 
 const Septtegulduren = () => {
   const [smileInfo, setSmileinfo] = useState([]);
   const { userInfo } = useContext(AuthContext);
+  const navigation = useNavigation();
 
   const sepetteguldurenApi = async () => {
     try {
@@ -84,7 +86,6 @@ const Septtegulduren = () => {
   const addBasket = async (id) => {
     console.log(id);
     try {
-   
       const response = await fetch(
         `https://webv1.yapisepeti.com.tr/cart/addToCart/${id}`,
         {
@@ -110,6 +111,7 @@ const Septtegulduren = () => {
       console.log("addBasket  " + error);
     }
   };
+  
 
   return (
     <SafeAreaView style={styles.container}>
@@ -144,7 +146,18 @@ const Septtegulduren = () => {
           </View>
           <View style={styles.category}>
             {smileInfo?.products?.map((item, index) => (
-              <TouchableOpacity key={index} style={styles.productcard}>
+              <TouchableOpacity
+                onPress={() =>
+                  navigation.navigate("Category", {
+                    screen: "Urun Detayı",
+                    params: {
+                      id: item.product_id,
+                    },
+                  })
+                }
+                key={index}
+                style={styles.productcard}
+              >
                 <Image
                   source={{ uri: item.image }}
                   resizeMode="stretch"

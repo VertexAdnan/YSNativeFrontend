@@ -61,9 +61,12 @@ const Home = () => {
     }
   };
 
+
   useEffect(() => {
     homecategoryApi();
   }, []);
+
+
 
   return (
     <SafeAreaView style={styles.container}>

@@ -73,7 +73,6 @@ const Offer = ({ title, secondScroll, type }) => {
       console.log("addBasket  " + error);
     }
   };
-  console.log(products)
 
   return (
     <View style={styles.sliderContainer}>

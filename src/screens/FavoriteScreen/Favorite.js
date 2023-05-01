@@ -24,7 +24,7 @@ const Favorite = ({ navigation }) => {
   const [modalfiyataraligi, setModalfiyataraligi] = useState(false);
   const [modalsatici, setModalfSatici] = useState(false);
   const [modaldaegerlendirme, setModaldegerlendirme] = useState(false);
-
+  const [onerilenproduct, setOnerilenproduct] = useState([]);
   const { userInfo } = useContext(AuthContext);
 
   const [favoriteproduct, setFavoriteproduct] = useState([]);
@@ -53,6 +53,32 @@ const Favorite = ({ navigation }) => {
       }
     } catch (error) {
       console.log("faovriteApi " + error);
+    }
+  };
+  const önerilenApi = async () => {
+    try {
+      const response = await fetch(
+        `https://webv1.yapisepeti.com.tr/product/getCustomerProducts?customer_id=55`,
+        {
+          method: "GET",
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+          },
+        }
+      );
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+      const result = await response.json();
+
+      if (result) {
+        setOnerilenproduct(result.products);
+      } else {
+        setOnerilenproduct([]);
+      }
+    } catch (error) {
+      console.log("önerilenApi " + error);
     }
   };
 
@@ -191,7 +217,10 @@ const Favorite = ({ navigation }) => {
         <View
           style={{ flex: 1, justifyContent: "center", alignItems: "center" }}
         >
-          <Text style={{ fontSize: 16, color: "white" }}>Favorilerim (5)</Text>
+          <Text style={{ fontSize: 16, color: "white" }}>
+            Favorilerim{" "}
+            {favoriteproduct[0] !== undefined && `(${favoriteproduct.length})`}
+          </Text>
         </View>
       </LinearGradient>
 
@@ -628,6 +657,69 @@ const Favorite = ({ navigation }) => {
         <View style={styles.productBody}>
           {favoriteproduct &&
             favoriteproduct.map((item, index) => (
+              <TouchableOpacity
+                key={index}
+                onPress={() =>
+                  navigation.navigate("Category", {
+                    screen: "Urun Detayı",
+                    params: {
+                      id: item.product_id,
+                    },
+                  })
+                }
+                style={styles.productcard}
+              >
+                <Image
+                  source={{ uri: item.image }}
+                  resizeMode="stretch"
+                  style={styles.productImage}
+                />
+                <Text numberOfLines={2} style={styles.productname}>
+                  {item.name}
+                </Text>
+                <View style={styles.star}>
+                  <Stars
+                    default={item.rating}
+                    count={5}
+                    half={false}
+                    starSize={50}
+                    disabled={true}
+                    fullStar={
+                      <Image
+                        source={require("../../assets/icons/star.png")}
+                        resizeMode="stretch"
+                        style={[styles.starIcon, { tintColor: "#FFD700" }]}
+                      />
+                    }
+                    emptyStar={
+                      <Image
+                        source={require("../../assets/icons/star.png")}
+                        resizeMode="stretch"
+                        style={styles.starIcon}
+                      />
+                    }
+                  />
+                  <Text>({item.total_rating})</Text>
+                </View>
+
+                <Text style={styles.price}>{item.price} TL</Text>
+                <TouchableOpacity style={styles.addBasket}>
+                  <Text>SEPETE EKLE</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={styles.favoritebuton}>
+                  <Image
+                    source={require("../../assets/icons/favorite.png")}
+                    resizeMode="contain"
+                    style={{
+                      width: 30,
+                      height: 30,
+                    }}
+                  />
+                </TouchableOpacity>
+              </TouchableOpacity>
+            ))}
+              {onerilenproduct &&
+            onerilenproduct.map((item, index) => (
               <TouchableOpacity
                 key={index}
                 onPress={() =>

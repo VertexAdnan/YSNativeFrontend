@@ -189,6 +189,7 @@ const ProductDetail = ({ navigation, route }) => {
     }
   };
 
+
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: "white" }}>
       <ScrollView style={{ flex: 1, height: "100%" }}>
@@ -324,7 +325,13 @@ const ProductDetail = ({ navigation, route }) => {
               <TouchableOpacity
                 style={styles.shop_container}
                 onPress={() => {
-                  navigation.navigate("Satıcı");
+                  // navigation.navigate("Satıcı");
+                  navigation.navigate("Category", {
+                    screen: "Satıcı",
+                    params: {
+                      id: productInfo.seller_id,
+                    },
+                  })
                 }}
               >
                 <Text style={styles.shop_title}>Satıcı:</Text>
@@ -337,7 +344,7 @@ const ProductDetail = ({ navigation, route }) => {
             {/* option kısmı */}
             {productInfo &&
               productInfo.options[0] !== undefined &&
-              productInfo.option.map((item, index) => (
+              productInfo?.option?.map((item, index) => (
                 <View key={index} style={styles.size_container}>
                   <View style={styles.size_text_container}>
                     <Text style={styles.size_t}>{item.name}</Text>
