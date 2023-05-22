@@ -20,9 +20,10 @@ const kategoriRenkleri = [
 ];
 
 const Category = () => {
-  const [allcategorys, setAllcategorys] = useState([]);
-  const navigation = useNavigation();
   
+  const navigation = useNavigation();
+  const [allcategorys, setAllcategorys] = useState([]);
+
   const getAllcategories = async () => {
     try {
       const response = await fetch(
@@ -40,7 +41,7 @@ const Category = () => {
       }
 
       const result = await response.json();
-
+    
       if (result) {
         setAllcategorys(result);
       }
@@ -65,8 +66,8 @@ const Category = () => {
           allcategorys.map((item, index) => (
             <TouchableOpacity
               onPress={() =>
-                navigation.navigate("Category", {
-                  screen: "Kategori Detayı",
+                navigation.navigate("Home", {
+                  screen: "Kategoriler",
                   params: {
                     id: item.category_id,
                     name: item.name,

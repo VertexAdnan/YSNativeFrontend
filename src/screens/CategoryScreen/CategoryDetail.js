@@ -379,7 +379,12 @@ const CategoryDetail = ({ route, navigation }) => {
 
   const renderFooter = () => {
     if (loading || filterloading) {
-      return <ActivityIndicator size="large" color="#ff6000" />;
+      return <View style={{
+        alignItems: "center", justifyContent: "center", flex: 1
+      }}>
+        <Image source={require("../../assets/animated/loading.gif")}
+          style={{ width: 120, height: 120 }} />
+      </View>
     }
     return <Footyer visible={true} />;
   };
@@ -392,9 +397,20 @@ const CategoryDetail = ({ route, navigation }) => {
         start={{ x: 0, y: 0.5 }}
         end={{ x: 1, y: 0.5 }}
       >
-        <Text></Text>
+        <TouchableOpacity onPress={() => navigation.goBack()}>
+          <Image
+            source={require("../../assets/icons/left.png")}
+            resizeMode="contain"
+            style={{
+              width: 25,
+              height: 25,
+              // marginRight:15,
+              tintColor: "#fff",
+            }}
+          />
+        </TouchableOpacity>
         <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>
-          {name}({id})
+          {name}({products?.length})
         </Text>
         <TouchableOpacity onPress={handlePrevButton}>
           <Image
@@ -919,7 +935,8 @@ const CategoryDetail = ({ route, navigation }) => {
             justifyContent: "center",
           }}
         >
-          <ActivityIndicator size="large" color="#ff6000" />
+          <Image source={require("../../assets/animated/loading.gif")}
+            style={{ width: 120, height: 120 }} />
         </View>
       )}
     </SafeAreaView>

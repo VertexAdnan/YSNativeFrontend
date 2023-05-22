@@ -73,12 +73,14 @@ const LoginScreen = ({ navigation }) => {
   const [smsgonderloading, setSmsgonderloading] = useState(false);
   const [smsmodal, setSmsmodal] = useState(false);
   const [smskod, setSmskod] = useState("");
-  const { login, userInfo, smscontrol, setSmscontrol, logout, isLoading } =
+  const { userInfo, logout, isLoading, kullanicikaydet } =
     useContext(AuthContext);
   const [foronay, setForonay] = useState("");
   const [timsestart, setTimestart] = useState(false);
   const [countdown, setCountdown] = useState(60);
   const [secondcountdown, setSecondCountdown] = useState(120);
+  const [loginloading, setLoginloading] = useState(false);
+  const [userinfo, setUserinfo] = useState(null);
 
   useEffect(() => {
     if (timsestart) {
@@ -94,7 +96,48 @@ const LoginScreen = ({ navigation }) => {
       return () => clearInterval(timer);
     }
   }, [timsestart]);
- 
+
+  const login = async (kullaniciadi, password) => {
+    console.log("login çalıştı");
+    try {
+      setLoginloading(true);
+      const response = await fetch(`https://webv1.yapisepeti.com.tr/login`, {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          email: kullaniciadi.trim(),
+          password: password.trim(),
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
+      console.log(result);
+      if (result.error === false) {
+        setSmsmodal(true);
+        setTimestart(true);
+        setLoginloading(false);
+        setUserinfo(result);
+      } else {
+        setLoginloading(false);
+        setUserinfo(null);
+        setModalmsg(result);
+        setModalVisible(true);
+      }
+    } catch (error) {
+      console.log("login  " + error);
+      setLoginloading(false);
+      setUserinfo(null);
+      Alert.alert("Yapı Sepeti", `${error}`);
+    }
+  };
+
   const register = async (
     firstname,
     lastname,
@@ -104,18 +147,17 @@ const LoginScreen = ({ navigation }) => {
     telno,
     gsm
   ) => {
-    setIsloadingregister(true);
-
     try {
-      const response = await fetch(`http://193.31.116.20/register`, {
+      setIsloadingregister(true);
+      const response = await fetch(`https://webv1.yapisepeti.com.tr/register`, {
         method: "POST",
         headers: {
-          "Content-Type": "application/json",
           Accept: "application/json",
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          firstname: firstname,
-          lastname: lastname,
+          firstname: firstname.trim(),
+          lastname: lastname.trim(),
           gender: gender,
           email: email,
           password: sifre,
@@ -145,7 +187,8 @@ const LoginScreen = ({ navigation }) => {
       } else {
         setIsloadingregister(false);
         setModalVisible(false);
-        Alert.alert("Yapı Sepeti", "Bir Hata Oluştu Tekrar Deneyiniz!");
+        setModalmsg(result);
+        setModalVisible(true);
       }
     } catch (error) {
       console.log("register  " + error);
@@ -154,12 +197,12 @@ const LoginScreen = ({ navigation }) => {
     }
   };
 
-  useEffect(() => {
-    if (smscontrol) {
-      setSmsmodal(true);
-      setTimestart(true);
-    }
-  }, [smscontrol]);
+  // useEffect(() => {
+  //   if (smscontrol) {
+  //     setSmsmodal(true);
+  //     setTimestart(true);
+  //   }
+  // }, [smscontrol]);
 
   const sendsmsonay = async () => {
     console.log(smskod);
@@ -172,13 +215,13 @@ const LoginScreen = ({ navigation }) => {
         console.log(
           JSON.stringify({
             email: foronay,
-            customer_id: userInfo.customer_id,
+            customer_id: userinfo.customer_id,
             verify_code: smskod,
-            token: userInfo.token,
+            token: userinfo.token,
           })
         );
         const response = await fetch(
-          `http://193.31.116.20/customer/smsverify`,
+          `https://webv1.yapisepeti.com.tr/customer/smsverify`,
           {
             method: "POST",
             headers: {
@@ -187,9 +230,9 @@ const LoginScreen = ({ navigation }) => {
             },
             body: JSON.stringify({
               email: foronay,
-              customer_id: userInfo.customer_id,
+              customer_id: userinfo.customer_id,
               verify_code: smskod,
-              token: userInfo.token,
+              token: userinfo.token,
             }),
           }
         );
@@ -205,7 +248,7 @@ const LoginScreen = ({ navigation }) => {
 
         if (result.error === false) {
           setSmsgonderloading(false);
-          setSmscontrol(false);
+          kullanicikaydet(userinfo);
           setSmsmodal(false);
           navigation.navigate("Home", {
             screen: "Account",
@@ -213,14 +256,14 @@ const LoginScreen = ({ navigation }) => {
           setTimestart(false);
         } else {
           setSmsgonderloading(false);
-          setSmscontrol(true);
+          setUserinfo(null);
         }
       } catch (error) {
         console.log("login  " + error);
         setSmsgonderloading(false);
-        setSmscontrol(false);
         setSmsmodal(false);
         Alert.alert("Yapı Sepeti", "Bir hata oluştu!");
+        setUserinfo(null);
       }
     }
   };
@@ -231,7 +274,7 @@ const LoginScreen = ({ navigation }) => {
     setSmskod("");
     try {
       const response = await fetch(
-        `http://193.31.116.20/customer/sendverifysms`,
+        `https://webv1.yapisepeti.com.tr/customer/sendverifysms`,
         {
           method: "POST",
           headers: {
@@ -239,8 +282,8 @@ const LoginScreen = ({ navigation }) => {
             Accept: "application/json",
           },
           body: JSON.stringify({
-            customer_id: userInfo.customer_id,
-            token: userInfo.token,
+            customer_id: userinfo.customer_id,
+            token: userinfo.token,
           }),
         }
       );
@@ -253,7 +296,6 @@ const LoginScreen = ({ navigation }) => {
       console.log(result);
       if (result.error === false) {
         setTekrarloading(false);
-        setSmscontrol(true);
         setSecondCountdown(120);
         setCountdown(60);
       }
@@ -267,15 +309,15 @@ const LoginScreen = ({ navigation }) => {
   const expiresms = async () => {
     console.log("zaman sonra silinecek herşey");
     try {
-      const response = await fetch(`http://193.31.116.20/customer/expiresms`, {
+      const response = await fetch(`https://webv1.yapisepeti.com.tr/customer/expiresms`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Accept: "application/json",
         },
         body: JSON.stringify({
-          customer_id: userInfo.customer_id,
-          token: userInfo.token,
+          customer_id: userinfo.customer_id,
+          token: userinfo.token,
         }),
       });
 
@@ -302,40 +344,55 @@ const LoginScreen = ({ navigation }) => {
       expiresms();
       setSecondCountdown(120);
       setTimestart(false);
-      setSmscontrol(false);
       setSmsmodal(false);
       logout();
     }
   }, [secondcountdown]);
 
   const formik = useFormik({
-    initialValues: initialValues(),
+    initialValues: initialValues(control),
     validationSchema: yup.object(validationSchema(control)),
     validateOnChange: false,
-    onSubmit: (form) => {
-      console.log("form çalışıyor");
-      if (!control) {
-        login(form.kullaniciadi, form.password);
-        setForonay(form.kullaniciadi);
-      } else if (control) {
-        register(
-          form.firstname,
-          form.lastname,
-          form.gender,
-          form.email,
-          form.sifre,
-          form.telno,
-          form.gsm
-        );
-      }
-    },
+    onSubmit: !control
+      ? (form) => {
+          login(form.kullaniciadi, form.password);
+          setForonay(form.kullaniciadi);
+        }
+      : (form) => {
+          register(
+            form.firstname,
+            form.lastname,
+            form.gender,
+            form.email,
+            form.sifre,
+            form.telno,
+            form.gsm
+          );
+        },
+    // onSubmit: (form) => {
+    //   console.log("form çalışıyor");
+    //   if (!control) {
+    //     login(form.kullaniciadi, form.password);
+    //     setForonay(form.kullaniciadi);
+    //   } else {
+    //     register(
+    //       form.firstname,
+    //       form.lastname,
+    //       form.gender,
+    //       form.email,
+    //       form.sifre,
+    //       form.telno,
+    //       form.gsm
+    //     );
+    //   }
+    // },
   });
 
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <Image
-          source={require("../../assets/icons/home/yapisepetilogo.png")}
+          source={require("../../assets/icons/musteripaneli/ys_logo.png")}
           resizeMode="contain"
           style={{
             width: 150,
@@ -395,7 +452,11 @@ const LoginScreen = ({ navigation }) => {
             </Text>
             <View style={styles.inputGroup}>
               <Text style={styles.inputext}>Kullanıcı Adı</Text>
-              <Text style={styles.textError}>{formik.errors.kullaniciadi}</Text>
+              {formik.errors.kullaniciadi && (
+                <Text style={styles.textError}>
+                  {formik.errors.kullaniciadi}
+                </Text>
+              )}
               <TextInput
                 style={styles.input}
                 placeholder="email veya telefon ile giriş yap"
@@ -406,12 +467,14 @@ const LoginScreen = ({ navigation }) => {
                   formik.setFieldValue("kullaniciadi", text)
                 }
                 value={formik.values.kullaniciadi}
-                returnKeyType="done"
-                onSubmitEditing={() => Keyboard.dismiss()}
+                // returnKeyType="done"
+                // onSubmitEditing={() => Keyboard.dismiss()}
                 autoCorrect={false}
               />
               <Text style={styles.inputext}>Şifre</Text>
-              <Text style={styles.textError}>{formik.errors.password}</Text>
+              {formik.errors.password && (
+                <Text style={styles.textError}>{formik.errors.password}</Text>
+              )}
               <TextInput
                 style={styles.input}
                 placeholder="Şifrenizi Yazınız"
@@ -420,24 +483,21 @@ const LoginScreen = ({ navigation }) => {
                 numberOfLines={1}
                 onChangeText={(text) => formik.setFieldValue("password", text)}
                 value={formik.values.password}
-                returnKeyType="done"
-                onSubmitEditing={() => Keyboard.dismiss()}
+                // returnKeyType="done"
+                // onSubmitEditing={() => Keyboard.dismiss()}
                 autoCorrect={false}
               />
               <TouchableOpacity onPress={logout}>
                 <Text style={styles.forgotpassword}>Şifremi Unuttum</Text>
               </TouchableOpacity>
             </View>
-            <TouchableOpacity
-              onPress={formik.handleSubmit}
-              style={styles.login}
-            >
-              {isLoading ? (
+            <Pressable onPress={formik.handleSubmit} style={styles.login}>
+              {loginloading ? (
                 <ActivityIndicator size="small" color="#fff" />
               ) : (
                 <Text style={styles.buttontext}>Giriş</Text>
               )}
-            </TouchableOpacity>
+            </Pressable>
             <View style={styles.sosyalGroup}>
               <TouchableOpacity style={styles.sosyallogin}>
                 <Image
@@ -598,7 +658,9 @@ const LoginScreen = ({ navigation }) => {
           <View style={{ marginTop: 20 }}>
             <View style={styles.secondinputGroup}>
               <Text style={styles.inputext}>Adınız</Text>
-              <Text style={styles.textError}>{formik.errors.firstname}</Text>
+              {formik.errors.firstname && (
+                <Text style={styles.textError}>{formik.errors.firstname}</Text>
+              )}
               <TextInput
                 style={styles.input}
                 placeholder="Adınızı Yazınız"
@@ -612,7 +674,9 @@ const LoginScreen = ({ navigation }) => {
                 autoCorrect={false}
               />
               <Text style={styles.inputext}>Soyadınız</Text>
-              <Text style={styles.textError}>{formik.errors.lastname}</Text>
+              {formik.errors.lastname && (
+                <Text style={styles.textError}>{formik.errors.lastname}</Text>
+              )}
               <TextInput
                 style={styles.input}
                 placeholder="Soyadınızı Yazınız"
@@ -626,7 +690,9 @@ const LoginScreen = ({ navigation }) => {
                 autoCorrect={false}
               />
               <Text style={styles.inputext}>Email Adresiniz</Text>
-              <Text style={styles.textError}>{formik.errors.email}</Text>
+              {formik.errors.email && (
+                <Text style={styles.textError}>{formik.errors.email}</Text>
+              )}
               <TextInput
                 style={styles.input}
                 placeholder="Email"
@@ -639,8 +705,9 @@ const LoginScreen = ({ navigation }) => {
                 onSubmitEditing={() => Keyboard.dismiss()}
                 autoCorrect={false}
               />
-
-              <Text style={styles.textError}>{formik.errors.gender}</Text>
+              {formik.errors.gender && (
+                <Text style={styles.textError}>{formik.errors.gender}</Text>
+              )}
               <Dropdown
                 style={styles.genderdropdown}
                 data={gender}
@@ -654,8 +721,12 @@ const LoginScreen = ({ navigation }) => {
                   formik.setFieldValue("gender", item.value);
                 }}
               />
-              <Text style={styles.textError}>{formik.errors.telno}</Text>
-              <Text style={styles.textError}>{formik.errors.gsm}</Text>
+              {formik.errors.telno && (
+                <Text style={styles.textError}>{formik.errors.telno}</Text>
+              )}
+              {formik.errors.gsm && (
+                <Text style={styles.textError}>{formik.errors.gsm}</Text>
+              )}
               <View
                 style={{
                   flexDirection: "row",
@@ -699,12 +770,14 @@ const LoginScreen = ({ navigation }) => {
                 />
               </View>
               <Text style={styles.inputext}>Şifre</Text>
-              <Text style={styles.textError}>{formik.errors.sifre}</Text>
+              {formik.errors.sifre && (
+                <Text style={styles.textError}>{formik.errors.sifre}</Text>
+              )}
               <View style={styles.boxtwo}>
                 <TextInput
                   style={styles.inputtwo}
                   placeholder="En az 6 haneli"
-                  autoCapitalize="characters"
+                  autoCapitalize="none"
                   placeholderTextColor={"grey"}
                   numberOfLines={1}
                   onChangeText={(text) => formik.setFieldValue("sifre", text)}
@@ -728,13 +801,17 @@ const LoginScreen = ({ navigation }) => {
               </View>
 
               <Text style={styles.inputext}>Şifre Tekrar</Text>
-              <Text style={styles.textError}>{formik.errors.sifretekrari}</Text>
+              {formik.errors.sifretekrari && (
+                <Text style={styles.textError}>
+                  {formik.errors.sifretekrari}
+                </Text>
+              )}
               <View style={styles.boxtwo}>
                 <TextInput
                   autoComplete="password-new"
                   style={styles.inputtwo}
                   placeholder="En az 6 haneli"
-                  autoCapitalize="characters"
+                  autoCapitalize="none"
                   placeholderTextColor={"grey"}
                   numberOfLines={1}
                   onChangeText={(text) =>
@@ -778,16 +855,13 @@ const LoginScreen = ({ navigation }) => {
                 ’nı okuduğunuzu ve kabul ettiğinizi onaylıyorsunuz.
               </Text>
             </View>
-            <TouchableOpacity
-              style={styles.login}
-              onPress={formik.handleSubmit}
-            >
+            <Pressable style={styles.login} onPress={formik.handleSubmit}>
               {registerisLoading ? (
                 <ActivityIndicator size="small" color="#fff" />
               ) : (
                 <Text style={styles.buttontext}>Kaydol</Text>
               )}
-            </TouchableOpacity>
+            </Pressable>
             <Text
               style={{
                 marginTop: 20,
@@ -1065,18 +1139,23 @@ const LoginScreen = ({ navigation }) => {
   );
 };
 
-function initialValues() {
-  return {
-    kullaniciadi: "",
-    password: "",
-    telno: "",
-    sifre: "",
-    sifretekrari: "",
-    firstname: "",
-    lastname: "",
-    email: "",
-    gsm: "",
-  };
+function initialValues(control) {
+  if (!control) {
+    return {
+      kullaniciadi: "",
+      password: "",
+    };
+  } else {
+    return {
+      telno: "",
+      sifre: "",
+      sifretekrari: "",
+      firstname: "",
+      lastname: "",
+      email: "",
+      gsm: "",
+    };
+  }
 }
 
 function validationSchema(control) {
@@ -1085,7 +1164,7 @@ function validationSchema(control) {
       kullaniciadi: yup.string().required("Kullanıcı Adınızı Yazınız.!"),
       password: yup.string().required("Şifrenizi Yazınız.!"),
     };
-  } else if (control) {
+  } else {
     return {
       email: yup
         .string()

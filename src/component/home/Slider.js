@@ -29,7 +29,7 @@ const Slider = () => {
         throw new Error(`Error! status: ${response.status}`);
       }
       const result = await response.json();
- 
+      
       if (result) {
         setSlider(result);
       } else {

@@ -228,7 +228,7 @@ const Basket = ({ navigation }) => {
                     tintColor: "#ff3d4e",
                   }}
                 />
-              </TouchableOpacity>{" "}
+              </TouchableOpacity>
             </>
           )}
         </View>

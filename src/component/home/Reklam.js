@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Image, StyleSheet, View } from "react-native";
+import { Image, StyleSheet, View, ScrollView } from "react-native";
 import Swiper from "react-native-swiper";
 
 const Reklam = () => {
@@ -38,7 +38,7 @@ const Reklam = () => {
 
   return (
     <View style={styles.sliderContainer}>
-      <Swiper
+      {/* <Swiper
         // autoplay
         removeClippedSubviews={false} // slayt bittiğimde titreme sorununu çöcer
         showsPagination={false} // sayfalandırma
@@ -46,6 +46,12 @@ const Reklam = () => {
         horizontal={true} // dikey dönmesi
         height={200}
         activeDotColor="#FF6347"
+      > */}
+      <ScrollView
+        pagingEnabled={false}
+        horizontal
+        style={{ marginRight: 20 }}
+        showsHorizontalScrollIndicator={false}
       >
         {slider &&
           slider.map((item, index) => (
@@ -59,24 +65,8 @@ const Reklam = () => {
               />
             </View>
           ))}
-
-        {/* <View style={styles.slide}>
-          <Image
-            source={require('../../assets/image/home/info.webp')}
-            resizeMode="stretch"
-            style={styles.sliderImage}
-            size={200}
-          />
-        </View>
-        <View style={styles.slide}>
-          <Image
-            source={require('../../assets/image/home/hizlikargo_3.webp')}
-            resizeMode="stretch"
-            style={styles.sliderImage}
-            size={200}
-          />
-        </View> */}
-      </Swiper>
+      </ScrollView>
+      {/* </Swiper> */}
     </View>
   );
 };
@@ -90,13 +80,16 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     marginTop: 15,
 
-    marginBottom: 40,
+    marginBottom: 20,
   },
   slide: {
-    flex: 1,
+    // flex: 1,
     justifyContent: "center",
     backgroundColor: "transparent",
     borderRadius: 8,
+    margin: 10,
+    width: 300
+
   },
   sliderImage: {
     height: "100%",

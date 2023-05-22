@@ -17,10 +17,14 @@ import Teknolojik from "../../component/home/Teknolojik";
 import CategoryOffer from "../../component/home/CategoryOffer";
 import Footyer from "../../component/home/Footyer";
 import { AuthContext } from "../../context/AuthContext";
+import { debounce } from 'lodash';
 
 const Home = () => {
   const { userInfo } = useContext(AuthContext);
   const [stickyTop, setStickyTop] = useState(0);
+
+  // font-family: "Poppins", sans-serif;
+
   const handleScroll = (event) => {
     const offsetY = event.nativeEvent.contentOffset.y;
     setStickyTop(Math.max(0, offsetY));
@@ -66,11 +70,9 @@ const Home = () => {
     homecategoryApi();
   }, []);
 
-
-
   return (
     <SafeAreaView style={styles.container}>
-      {stickyTop > 4 && (
+      {/* {stickyTop > 1 ?
         <View style={styles.stickyElement}>
           <View style={styles.boxtwo}>
             <Image
@@ -89,14 +91,15 @@ const Home = () => {
               numberOfLines={1}
             />
           </View>
-        </View>
-      )}
+        </View> : <Header />
+      } */}
+      <Header />
       <ScrollView
         scrollEventThrottle={16}
         style={styles.scroll}
         onScroll={handleScroll}
       >
-        {stickyTop < 4 && <Header />}
+
         <Category />
         <Slider />
         <Slider2 />
@@ -173,6 +176,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.27,
     shadowRadius: 2.65,
     elevation: 6,
+
   },
 });
 

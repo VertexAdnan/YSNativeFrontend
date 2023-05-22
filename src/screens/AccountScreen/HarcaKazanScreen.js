@@ -13,11 +13,105 @@ import {
   ImageBackground,
 } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
+import { Dropdown } from "react-native-element-dropdown";
+import Swiper from "react-native-swiper";
 
-const HarcaKazanScreen = () => {
+const leftdata = [
+  { label: "Siparişiniz Alındı", value: "1" },
+  { label: "Hazırlanıyor", value: "2" },
+  { label: "Kargoya Verildi", value: "3" },
+  { label: "Teslim Edildi ", value: "4" },
+  { label: "İade Edildi", value: "5" },
+  { label: "İptal Ettiklerim", value: "6" },
+  { label: "İptal Edilenler", value: "7" },
+  { label: "Tümü", value: "8" },
+];
+
+const rightdata = [
+  { label: "Kullanıldı", value: "1" },
+  { label: "Kullanılmadı", value: "2" },
+  { label: "Bekliyor", value: "3" },
+  { label: "Geri Alındı", value: "4" },
+  { label: "Tümü", value: "5" },
+];
+
+const Card = ({ setAltmodal }) => {
+  const [isPressed, setIsPressed] = useState(false);
+
+  const handlePress = () => {
+    setIsPressed(!isPressed);
+  };
+  return (
+    <Pressable
+      style={[
+        styles.newcard,
+        { backgroundColor: isPressed ? "#E8F8FF" : "#fff" },
+      ]}
+      onPress={handlePress}
+    >
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          flex: 1,
+        }}
+      >
+        <View style={{ width: "35%" }}>
+          <Text style={styles.leftcardtext}>Sipariş No</Text>
+          <Text style={styles.leftcardtext}>Sipariş Tar.</Text>
+          <Text style={styles.leftcardtext}>Sipariş Drumu</Text>
+          <Text style={styles.leftcardtext}>Sipariş Tutarı</Text>
+          <Text style={styles.leftcardtext}>Durumu</Text>
+        </View>
+        <View>
+          <Text style={styles.rightcardtext}>: 22022154223</Text>
+          <Text style={styles.rightcardtext}>: 24.01.2023</Text>
+          <TouchableOpacity onPress={() => setAltmodal(true)}>
+            <Text style={styles.durumcardtext}>: Siparişiniz Alındı</Text>
+          </TouchableOpacity>
+
+          <Text style={styles.rightcardtext}>: 704,99₺</Text>
+          <Text style={styles.rightcardtext}>: Bekliyor</Text>
+        </View>
+      </View>
+      <View
+        style={{
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <Image
+          resizeMode="stretch"
+          style={{
+            width: 50,
+            height: 50,
+          }}
+          source={require("../../assets/icons/musteripaneli/harcakazan.png")}
+        />
+        <Text
+          style={{
+            color: "#333333",
+            fontSize: 14,
+            fontWeight: "bold",
+          }}
+        >
+          100
+        </Text>
+      </View>
+    </Pressable>
+  );
+};
+
+const HarcaKazanScreen = ({ navigation }) => {
   const [modalVisible, setModalVisible] = useState(false);
   const [puanmodal, setPuanModal] = useState(false);
   const [tlmodal, setTlModal] = useState(false);
+  const [page, setPage] = useState(0);
+  const [leftfilter, setLeftfilter] = useState("");
+  const [rightfilter, setRightfilter] = useState("");
+  const [dokunModal, setDokunmodal] = useState(true);
+  const [altModal, setAltmodal] = useState(false);
+  const [altfiltre, setAltfiltre] = useState(2);
 
   const [harcakazan, setHarcakazan] = useState([]);
   const customer_id = 3356;
@@ -62,42 +156,42 @@ const HarcaKazanScreen = () => {
       const pointAsNumber = Number(curr.point);
       return acc + (isNaN(pointAsNumber) ? 0 : pointAsNumber);
     }, 0);
-  
+
     if (isNaN(toplamPuan)) {
       console.log("Hata: Geçersiz puan değeri var.");
     }
   } else {
     console.log("Hata: 'orderPoints' dizi tanımlı değil.");
   }
-  
+
   console.log(toplamPuan);
-  
+
   function convertPoints() {
     const postData = {
       customer_id: 3356,
-      point: 50 ,//toplamPuan,
+      point: 50, //toplamPuan,
     };
 
-    fetch('http://193.31.116.20/userpoint/convertpoints', {
-      method: 'POST',
+    fetch("http://193.31.116.20/userpoint/convertpoints", {
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json'
+        "Content-Type": "application/json",
       },
-      body: JSON.stringify(postData)
+      body: JSON.stringify(postData),
     })
-    .then(response => {
-      console.log(`REQUEST: ${JSON.stringify(postData)}`);
-      if (!response.ok) {
-        throw new Error(`Error! status: ${response.status}`);
-      }
-      return response.json();
-    })
-    .then(data => {
-      console.log(`RESPONSE: ${JSON.stringify(data)}`);
-    })
-    .catch(error => {
-      console.error(error);
-    });
+      .then((response) => {
+        console.log(`REQUEST: ${JSON.stringify(postData)}`);
+        if (!response.ok) {
+          throw new Error(`Error! status: ${response.status}`);
+        }
+        return response.json();
+      })
+      .then((data) => {
+        console.log(`RESPONSE: ${JSON.stringify(data)}`);
+      })
+      .catch((error) => {
+        console.error(error);
+      });
   }
 
   // burada pointlere karşılık gelen Tl değerlerini yazıp toplam Tl değerini hesaplayacağım
@@ -112,14 +206,14 @@ const HarcaKazanScreen = () => {
     300: 30,
     400: 40,
     500: 50,
-    1000:150,
-    2.000:250,
-    3000:350,
-    4000:450,
-    5000:550,
-    7500:650,
-    10000:750,
-    15000:1500,
+    1000: 150,
+    2.0: 250,
+    3000: 350,
+    4000: 450,
+    5000: 550,
+    7500: 650,
+    10000: 750,
+    15000: 1500,
   };
 
   const [harcakazanTL, setHarcakazanTL] = useState([]);
@@ -132,7 +226,7 @@ const HarcaKazanScreen = () => {
           return pointToTL[point];
         });
       setHarcakazanTL(harcakazanTLArray);
-      console.log(harcakazanTLArray)
+      console.log(harcakazanTLArray);
     }
   }, [harcakazan]);
   console.log(harcakazanTL);
@@ -140,16 +234,16 @@ const HarcaKazanScreen = () => {
   // toplam tlyi bulmak için
   const sumArray = (arr) => {
     return arr.reduce((acc, curr) => {
-      if (typeof curr === 'number' && !isNaN(curr)) {
+      if (typeof curr === "number" && !isNaN(curr)) {
         return acc + curr;
       } else {
         return acc;
       }
     }, 0);
-  }
+  };
   const totalTL = sumArray(harcakazanTL);
-console.log(totalTL);
 
+  console.log(altModal);
   return (
     <SafeAreaView style={styles.container}>
       <LinearGradient
@@ -158,209 +252,2065 @@ console.log(totalTL);
         start={{ x: 0, y: 0.5 }}
         end={{ x: 1, y: 0.5 }}
       >
+        <TouchableOpacity
+          onPress={() => navigation.goBack()}
+          style={styles.iconcontainer}
+        >
+          <Image
+            source={require("../../assets/icons/newleft.png")}
+            style={styles.newlefticon}
+          />
+        </TouchableOpacity>
         <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>
           Harca Kazan
         </Text>
+        <Text></Text>
       </LinearGradient>
+
       <View style={styles.butongroup}>
-        <View>
-          <Text style={styles.btntext}>
-            Birikmiş Puan{""}
-            <Text
-              style={{ fontSize: 22, color: "#424242", fontWeight: "bold" }}
-            >
-              {harcakazan.userPoint}
+        <ScrollView
+          pagingEnabled={false}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+        >
+          <TouchableOpacity
+            onPress={() => setPage(0)}
+            style={page === 0 ? styles.cizgiview : styles.cizgisizview}
+          >
+            <Text style={page === 0 ? styles.cizgitext : styles.cizgisiztext}>
+              Puanlarım
             </Text>
-          </Text>
-        </View>
-        <TouchableOpacity
-          style={{
-            borderWidth: 1,
-            borderColor: "#ff6000",
-            padding: 10,
-            borderRadius: 5,
-          }}
-          onPress={() => {
-            setModalVisible(true);
-          }}
-        >
-          <Text style={[styles.btntext, { color: "#ff6000" }]}>
-            Puanlarımı Kupona Çevir
-          </Text>
-        </TouchableOpacity>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => setPage(1)}
+            style={page === 1 ? styles.cizgiview : styles.cizgisizview}
+          >
+            <Text style={page === 1 ? styles.cizgitext : styles.cizgisiztext}>
+              Harca Kazan Tablosu
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => setPage(2)}
+            style={page === 2 ? styles.cizgiview : styles.cizgisizview}
+          >
+            <Text style={page === 2 ? styles.cizgitext : styles.cizgisiztext}>
+              Puan-TL Tablosu
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => setPage(3)}
+            style={page === 3 ? styles.cizgiview : styles.cizgisizview}
+          >
+            <Text style={page === 2 ? styles.cizgitext : styles.cizgisiztext}>
+              Nasıl Kazanırım?
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => setPage(4)}
+            style={page === 4 ? styles.cizgiview : styles.cizgisizview}
+          >
+            <Text style={page === 4 ? styles.cizgitext : styles.cizgisiztext}>
+              Nasıl Kullanırım?
+            </Text>
+          </TouchableOpacity>
+        </ScrollView>
       </View>
-      <View style={styles.headerbody2}>
-        <TouchableOpacity
-          onPress={() => setPuanModal(true)}
-          style={styles.icongroup}
-        >
-          <Text style={styles.icontext}>Puan Tablosu</Text>
-        </TouchableOpacity>
-        <View
-          style={{
-            borderWidth: 1,
-            width: 1,
-            height: "70%",
-            borderColor: "lightgrey",
-          }}
-        />
-        <TouchableOpacity
-          onPress={() => setTlModal(true)}
-          style={styles.icongroup}
-        >
-          <Text style={styles.icontext}>TL Tablosu</Text>
-        </TouchableOpacity>
-      </View>
+
       <ScrollView style={styles.body}>
-        {/* <View style={styles.card}>
-          <View style={styles.info}>
-            <Text style={styles.lefttext}>Sipariş No</Text>
-            <Text style={styles.righttext}>: 22022154223</Text>
-          </View>
-          <View style={styles.info}>
-            <Text style={styles.lefttext}>Sipariş Drumu </Text>
-            <Text
-              style={[styles.righttext, {fontWeight: 'bold', fontSize: 15}]}>
-              : Siparişiniz Alındı
-            </Text>
-          </View>
-          <View style={styles.info}>
-            <Text style={styles.lefttext}>Sipariş Tutarı</Text>
-            <Text style={styles.righttext}>: 704,99₺</Text>
-          </View>
-        </View>
-        <View
-          style={[
-            styles.card,
-            {
-              flexDirection: 'row',
-              width: '100%',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-            },
-          ]}>
-          <View style={{flex: 1}}>
-            <View style={styles.info}>
-              <Text style={styles.lefttext}>Sipariş No</Text>
-              <Text style={styles.righttext}>: 22022154223</Text>
-            </View>
-            <View style={styles.info}>
-              <Text style={styles.lefttext}>Sipariş Drumu </Text>
-              <Text
-                style={[styles.righttext, {fontWeight: 'bold', fontSize: 15}]}>
-                : Tamamlandı
-              </Text>
-            </View>
-            <View style={styles.info}>
-              <Text style={styles.lefttext}>Sipariş Tutarı</Text>
-              <Text style={styles.righttext}>: 704,99₺</Text>
-            </View>
-          </View>
-          <View style={{marginRight: 10}}>
-            <Image
-              source={require('../../assets/icons/account/gold.png')}
-              resizeMode="center"
-              style={{
-                width: 50,
-                height: 50,
-              }}
-            />
-            <Text style={styles.plus}>+100</Text>
-          </View>
-        </View>
-        <View
-          style={[
-            styles.card,
-            {
-              flexDirection: 'row',
-              width: '100%',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-            },
-          ]}>
-          <View style={{flex: 1}}>
-            <View style={styles.info}>
-              <Text style={styles.lefttext}>Sipariş No</Text>
-              <Text style={styles.righttext}>: 22022154223</Text>
-            </View>
-            <View style={styles.info}>
-              <Text style={styles.lefttext}>Sipariş Drumu </Text>
-              <Text
-                style={[styles.righttext, {fontWeight: 'bold', fontSize: 15}]}>
-                : İptal Edildi
-              </Text>
-            </View>
-            <View style={styles.info}>
-              <Text style={styles.lefttext}>Sipariş Tutarı</Text>
-              <Text style={styles.righttext}>: 704,99₺</Text>
-            </View>
-          </View>
-          <View style={{marginRight: 10}}>
-            <Image
-              source={require('../../assets/icons/account/gold.png')}
-              resizeMode="center"
-              style={{
-                width: 50,
-                height: 50,
-              }}
-            />
-            <Text style={styles.plus}>-100</Text>
-          </View>
-        </View> */}
-
-        {harcakazan.orderPoints && harcakazan.orderPoints.length > 0 ? (
-          harcakazan.orderPoints.map((orderPoint, index) => (
-            <View
-              key={index}
-              style={[
-                styles.card,
-                {
-                  flexDirection: "row",
-                  width: "100%",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                },
-              ]}
-            >
-              <View style={{ flex: 1 }}>
-                <View style={styles.info}>
-                  <Text style={styles.lefttext}>Sipariş No</Text>
-                  <Text style={styles.righttext}>: {orderPoint.order_id}</Text>
-                </View>
-                <View style={styles.info}>
-                  <Text style={styles.lefttext}>Sipariş Durumu </Text>
-                  <Text
-                    style={[
-                      styles.righttext,
-                      { fontWeight: "bold", fontSize: 15 },
-                    ]}
-                  >
-                    : {orderPoint.name}
-                  </Text>
-                </View>
-                <View style={styles.info}>
-                  <Text style={styles.lefttext}>Sipariş Tutarı</Text>
-                  <Text style={styles.righttext}>: {orderPoint.total}₺</Text>
-                </View>
-              </View>
-              <View style={{ marginRight: 10 }}>
-                <Image
-                  source={require("../../assets/icons/account/gold.png")}
-                  resizeMode="center"
+        {page === 0 && (
+          <View style={{ padding: 10, marginBottom: 50 }}>
+            <View style={styles.headercard}>
+              <View style={styles.dairecontainer}>
+                <LinearGradient
+                  colors={["#fda13d", "#ff3d4e"]}
+                  style={styles.dairegradient}
+                  start={{ x: 0, y: 0.5 }}
+                  end={{ x: 1, y: 0.5 }}
+                >
+                  <View style={styles.daireici}>
+                    <Image
+                      resizeMode="stretch"
+                      style={{
+                        width: 50,
+                        height: 50,
+                      }}
+                      source={require("../../assets/icons/musteripaneli/harcakazan.png")}
+                    />
+                    <Text
+                      style={{
+                        color: "#333333",
+                        fontSize: 16,
+                        fontWeight: "bold",
+                      }}
+                    >
+                      14.850
+                    </Text>
+                  </View>
+                </LinearGradient>
+                <Text
                   style={{
-                    width: 50,
-                    height: 50,
+                    color: "#333333",
+                    fontSize: 14,
+                    fontWeight: "bold",
+                    marginTop: 10,
                   }}
-                />
-                <Text style={styles.plus}>+{orderPoint.point}</Text>
+                >
+                  Toplam
+                </Text>
+              </View>
+              <View style={styles.dairecontainer}>
+                <LinearGradient
+                  colors={["#fda13d", "#ff3d4e"]}
+                  style={styles.dairegradient}
+                  start={{ x: 0, y: 0.5 }}
+                  end={{ x: 1, y: 0.5 }}
+                >
+                  <View style={styles.daireici}>
+                    <Image
+                      resizeMode="stretch"
+                      style={{
+                        width: 50,
+                        height: 50,
+                      }}
+                      source={require("../../assets/icons/musteripaneli/harcakazan.png")}
+                    />
+                    <Text
+                      style={{
+                        color: "#333333",
+                        fontSize: 16,
+                        fontWeight: "bold",
+                      }}
+                    >
+                      14.850
+                    </Text>
+                  </View>
+                </LinearGradient>
+                <Text
+                  style={{
+                    color: "#333333",
+                    fontSize: 14,
+                    fontWeight: "bold",
+                    marginTop: 10,
+                  }}
+                >
+                  Kullanılan
+                </Text>
+              </View>
+              <View style={styles.dairecontainer}>
+                <LinearGradient
+                  colors={["#fda13d", "#ff3d4e"]}
+                  style={styles.dairegradient}
+                  start={{ x: 0, y: 0.5 }}
+                  end={{ x: 1, y: 0.5 }}
+                >
+                  <View style={styles.daireici}>
+                    <Image
+                      resizeMode="stretch"
+                      style={{
+                        width: 50,
+                        height: 50,
+                      }}
+                      source={require("../../assets/icons/musteripaneli/harcakazan.png")}
+                    />
+                    <Text
+                      style={{
+                        color: "#333333",
+                        fontSize: 16,
+                        fontWeight: "bold",
+                      }}
+                    >
+                      14.850
+                    </Text>
+                  </View>
+                </LinearGradient>
+                <Text
+                  style={{
+                    color: "#333333",
+                    fontSize: 14,
+                    fontWeight: "bold",
+                    marginTop: 10,
+                  }}
+                >
+                  Kullanılmayan
+                </Text>
               </View>
             </View>
-          ))
-        ) : (
-          <Text></Text>
+            <View style={styles.filtrecontainer}>
+              <Dropdown
+                style={styles.dropdown}
+                data={leftdata}
+                search={false}
+                // maxHeight={200}
+                labelField="label"
+                valueField="value"
+                placeholder="Kullanım Durumu"
+                onChange={(item) => setLeftfilter(item.value)}
+                value={leftfilter}
+              />
+              <Dropdown
+                style={styles.dropdown}
+                data={rightdata}
+                search={false}
+                // maxHeight={200}
+                labelField="label"
+                valueField="value"
+                placeholder="Sipariş Durumu"
+                onChange={(item) => setRightfilter(item.value)}
+                value={rightfilter}
+              />
+            </View>
+            <View
+              style={{
+                marginTop: 10,
+                width: "99%",
+                alignSelf: "center",
+              }}
+            >
+              <LinearGradient
+                colors={["#FF2EE1", "#CE2EC6"]}
+                style={styles.buttongradient}
+                start={{ x: 0, y: 0.5 }}
+                end={{ x: 1, y: 0.5 }}
+              >
+                <TouchableOpacity>
+                  <Text style={styles.btntext}>Kupon Oluştur</Text>
+                </TouchableOpacity>
+              </LinearGradient>
+            </View>
+            <Card setAltmodal={setAltmodal} />
+            <Card setAltmodal={setAltmodal} />
+            <Card setAltmodal={setAltmodal} />
+          </View>
         )}
-
-       
+        {page === 1 && (
+          <View style={{ padding: 10, marginBottom: 50 }}>
+            <SafeAreaView style={styles.centeredViewpuan}>
+              <View style={styles.modalView}>
+                <ScrollView>
+                  <View style={styles.infogroup}>
+                    <Text
+                      style={{
+                        fontSize: 14,
+                        color: "#252525",
+                        fontWeight: "600",
+                      }}
+                    >
+                      50,00₺ - 100,00₺
+                    </Text>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Text
+                        style={{
+                          fontSize: 18,
+                          color: "#252525",
+                          fontWeight: "700",
+                        }}
+                      >
+                        10
+                      </Text>
+                      <Image
+                        source={require("../../assets/icons/account/gold.png")}
+                        resizeMode="center"
+                        style={{
+                          width: 50,
+                          height: 50,
+                          marginLeft: 15,
+                        }}
+                      />
+                    </View>
+                  </View>
+                  <View style={styles.cizgi} />
+                  <View style={styles.infogroup}>
+                    <Text
+                      style={{
+                        fontSize: 14,
+                        color: "#252525",
+                        fontWeight: "600",
+                      }}
+                    >
+                      100,01₺ - 200,00₺
+                    </Text>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Text
+                        style={{
+                          fontSize: 18,
+                          color: "#252525",
+                          fontWeight: "700",
+                        }}
+                      >
+                        20
+                      </Text>
+                      <Image
+                        source={require("../../assets/icons/account/gold.png")}
+                        resizeMode="center"
+                        style={{
+                          width: 50,
+                          height: 50,
+                          marginLeft: 15,
+                        }}
+                      />
+                    </View>
+                  </View>
+                  <View style={styles.cizgi} />
+                  <View style={styles.infogroup}>
+                    <Text
+                      style={{
+                        fontSize: 14,
+                        color: "#252525",
+                        fontWeight: "600",
+                      }}
+                    >
+                      200,01₺ - 300,00₺
+                    </Text>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Text
+                        style={{
+                          fontSize: 18,
+                          color: "#252525",
+                          fontWeight: "700",
+                        }}
+                      >
+                        30
+                      </Text>
+                      <Image
+                        source={require("../../assets/icons/account/gold.png")}
+                        resizeMode="center"
+                        style={{
+                          width: 50,
+                          height: 50,
+                          marginLeft: 15,
+                        }}
+                      />
+                    </View>
+                  </View>
+                  <View style={styles.cizgi} />
+                  <View style={styles.infogroup}>
+                    <Text
+                      style={{
+                        fontSize: 14,
+                        color: "#252525",
+                        fontWeight: "600",
+                      }}
+                    >
+                      300,01 ₺ - 400,00₺
+                    </Text>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Text
+                        style={{
+                          fontSize: 18,
+                          color: "#252525",
+                          fontWeight: "700",
+                        }}
+                      >
+                        40
+                      </Text>
+                      <Image
+                        source={require("../../assets/icons/account/gold.png")}
+                        resizeMode="center"
+                        style={{
+                          width: 50,
+                          height: 50,
+                          marginLeft: 15,
+                        }}
+                      />
+                    </View>
+                  </View>
+                  <View style={styles.cizgi} />
+                  <View style={styles.infogroup}>
+                    <Text
+                      style={{
+                        fontSize: 14,
+                        color: "#252525",
+                        fontWeight: "600",
+                      }}
+                    >
+                      400,01₺ - 500,00₺
+                    </Text>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Text
+                        style={{
+                          fontSize: 18,
+                          color: "#252525",
+                          fontWeight: "700",
+                        }}
+                      >
+                        50
+                      </Text>
+                      <Image
+                        source={require("../../assets/icons/account/gold.png")}
+                        resizeMode="center"
+                        style={{
+                          width: 50,
+                          height: 50,
+                          marginLeft: 15,
+                        }}
+                      />
+                    </View>
+                  </View>
+                  <View style={styles.cizgi} />
+                  <View style={styles.infogroup}>
+                    <Text
+                      style={{
+                        fontSize: 14,
+                        color: "#252525",
+                        fontWeight: "600",
+                      }}
+                    >
+                      500,01₺ - 1000,00₺
+                    </Text>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Text
+                        style={{
+                          fontSize: 18,
+                          color: "#252525",
+                          fontWeight: "700",
+                        }}
+                      >
+                        100
+                      </Text>
+                      <Image
+                        source={require("../../assets/icons/account/gold.png")}
+                        resizeMode="center"
+                        style={{
+                          width: 50,
+                          height: 50,
+                          marginLeft: 15,
+                        }}
+                      />
+                    </View>
+                  </View>
+                  <View style={styles.cizgi} />
+                  <View style={styles.infogroup}>
+                    <Text
+                      style={{
+                        fontSize: 14,
+                        color: "#252525",
+                        fontWeight: "600",
+                      }}
+                    >
+                      1000,01₺ - 2000,00₺
+                    </Text>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Text
+                        style={{
+                          fontSize: 18,
+                          color: "#252525",
+                          fontWeight: "700",
+                        }}
+                      >
+                        200
+                      </Text>
+                      <Image
+                        source={require("../../assets/icons/account/gold.png")}
+                        resizeMode="center"
+                        style={{
+                          width: 50,
+                          height: 50,
+                          marginLeft: 15,
+                        }}
+                      />
+                    </View>
+                  </View>
+                  <View style={styles.cizgi} />
+                  <View style={styles.infogroup}>
+                    <Text
+                      style={{
+                        fontSize: 14,
+                        color: "#252525",
+                        fontWeight: "600",
+                      }}
+                    >
+                      2000,01₺ - 3000,00₺
+                    </Text>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Text
+                        style={{
+                          fontSize: 18,
+                          color: "#252525",
+                          fontWeight: "700",
+                        }}
+                      >
+                        300
+                      </Text>
+                      <Image
+                        source={require("../../assets/icons/account/gold.png")}
+                        resizeMode="center"
+                        style={{
+                          width: 50,
+                          height: 50,
+                          marginLeft: 15,
+                        }}
+                      />
+                    </View>
+                  </View>
+                  <View style={styles.cizgi} />
+                  <View style={styles.infogroup}>
+                    <Text
+                      style={{
+                        fontSize: 14,
+                        color: "#252525",
+                        fontWeight: "600",
+                      }}
+                    >
+                      3000,01₺ - 4000,00₺
+                    </Text>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Text
+                        style={{
+                          fontSize: 18,
+                          color: "#252525",
+                          fontWeight: "700",
+                        }}
+                      >
+                        400
+                      </Text>
+                      <Image
+                        source={require("../../assets/icons/account/gold.png")}
+                        resizeMode="center"
+                        style={{
+                          width: 50,
+                          height: 50,
+                          marginLeft: 15,
+                        }}
+                      />
+                    </View>
+                  </View>
+                  <View style={styles.cizgi} />
+                  <View style={styles.infogroup}>
+                    <Text
+                      style={{
+                        fontSize: 14,
+                        color: "#252525",
+                        fontWeight: "600",
+                      }}
+                    >
+                      4000,01₺ - 5000,00₺
+                    </Text>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Text
+                        style={{
+                          fontSize: 18,
+                          color: "#252525",
+                          fontWeight: "700",
+                        }}
+                      >
+                        500
+                      </Text>
+                      <Image
+                        source={require("../../assets/icons/account/gold.png")}
+                        resizeMode="center"
+                        style={{
+                          width: 50,
+                          height: 50,
+                          marginLeft: 15,
+                        }}
+                      />
+                    </View>
+                  </View>
+                  <View style={styles.cizgi} />
+                  <View style={styles.infogroup}>
+                    <Text
+                      style={{
+                        fontSize: 14,
+                        color: "#252525",
+                        fontWeight: "600",
+                      }}
+                    >
+                      5000,01₺ - 10.000,00₺
+                    </Text>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Text
+                        style={{
+                          fontSize: 18,
+                          color: "#252525",
+                          fontWeight: "700",
+                        }}
+                      >
+                        1.000
+                      </Text>
+                      <Image
+                        source={require("../../assets/icons/account/gold.png")}
+                        resizeMode="center"
+                        style={{
+                          width: 50,
+                          height: 50,
+                          marginLeft: 15,
+                        }}
+                      />
+                    </View>
+                  </View>
+                  <View style={styles.cizgi} />
+                  <View style={styles.infogroup}>
+                    <Text
+                      style={{
+                        fontSize: 14,
+                        color: "#252525",
+                        fontWeight: "600",
+                      }}
+                    >
+                      10.000,01₺ - 20,000,00₺
+                    </Text>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Text
+                        style={{
+                          fontSize: 18,
+                          color: "#252525",
+                          fontWeight: "700",
+                        }}
+                      >
+                        2.000
+                      </Text>
+                      <Image
+                        source={require("../../assets/icons/account/gold.png")}
+                        resizeMode="center"
+                        style={{
+                          width: 50,
+                          height: 50,
+                          marginLeft: 15,
+                        }}
+                      />
+                    </View>
+                  </View>
+                  <View style={styles.cizgi} />
+                  <View style={styles.infogroup}>
+                    <Text
+                      style={{
+                        fontSize: 14,
+                        color: "#252525",
+                        fontWeight: "600",
+                      }}
+                    >
+                      20.000,01₺ - 30.000,00₺
+                    </Text>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Text
+                        style={{
+                          fontSize: 18,
+                          color: "#252525",
+                          fontWeight: "700",
+                        }}
+                      >
+                        3.000
+                      </Text>
+                      <Image
+                        source={require("../../assets/icons/account/gold.png")}
+                        resizeMode="center"
+                        style={{
+                          width: 50,
+                          height: 50,
+                          marginLeft: 15,
+                        }}
+                      />
+                    </View>
+                  </View>
+                  <View style={styles.cizgi} />
+                  <View style={styles.infogroup}>
+                    <Text
+                      style={{
+                        fontSize: 14,
+                        color: "#252525",
+                        fontWeight: "600",
+                      }}
+                    >
+                      30.000,01₺ - 40.000,00₺
+                    </Text>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Text
+                        style={{
+                          fontSize: 18,
+                          color: "#252525",
+                          fontWeight: "700",
+                        }}
+                      >
+                        4.000
+                      </Text>
+                      <Image
+                        source={require("../../assets/icons/account/gold.png")}
+                        resizeMode="center"
+                        style={{
+                          width: 50,
+                          height: 50,
+                          marginLeft: 15,
+                        }}
+                      />
+                    </View>
+                  </View>
+                  <View style={styles.cizgi} />
+                  <View style={styles.infogroup}>
+                    <Text
+                      style={{
+                        fontSize: 14,
+                        color: "#252525",
+                        fontWeight: "600",
+                      }}
+                    >
+                      40.000,01₺ - 50.000,00₺
+                    </Text>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Text
+                        style={{
+                          fontSize: 18,
+                          color: "#252525",
+                          fontWeight: "700",
+                        }}
+                      >
+                        5.000
+                      </Text>
+                      <Image
+                        source={require("../../assets/icons/account/gold.png")}
+                        resizeMode="center"
+                        style={{
+                          width: 50,
+                          height: 50,
+                          marginLeft: 15,
+                        }}
+                      />
+                    </View>
+                  </View>
+                  <View style={styles.cizgi} />
+                  <View style={styles.infogroup}>
+                    <Text
+                      style={{
+                        fontSize: 14,
+                        color: "#252525",
+                        fontWeight: "600",
+                      }}
+                    >
+                      50.000,01₺ - 75.000,00₺
+                    </Text>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Text
+                        style={{
+                          fontSize: 18,
+                          color: "#252525",
+                          fontWeight: "700",
+                        }}
+                      >
+                        7.500
+                      </Text>
+                      <Image
+                        source={require("../../assets/icons/account/gold.png")}
+                        resizeMode="center"
+                        style={{
+                          width: 50,
+                          height: 50,
+                          marginLeft: 15,
+                        }}
+                      />
+                    </View>
+                  </View>
+                  <View style={styles.cizgi} />
+                  <View style={styles.infogroup}>
+                    <Text
+                      style={{
+                        fontSize: 14,
+                        color: "#252525",
+                        fontWeight: "600",
+                      }}
+                    >
+                      75.000,01₺ - 100.000,00₺
+                    </Text>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Text
+                        style={{
+                          fontSize: 18,
+                          color: "#252525",
+                          fontWeight: "700",
+                        }}
+                      >
+                        10.000
+                      </Text>
+                      <Image
+                        source={require("../../assets/icons/account/gold.png")}
+                        resizeMode="center"
+                        style={{
+                          width: 50,
+                          height: 50,
+                          marginLeft: 15,
+                        }}
+                      />
+                    </View>
+                  </View>
+                  <View style={styles.cizgi} />
+                  <View style={styles.infogroup}>
+                    <Text
+                      style={{
+                        fontSize: 14,
+                        color: "#252525",
+                        fontWeight: "600",
+                      }}
+                    >
+                      100.000,01₺ ve Üzeri
+                    </Text>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Text
+                        style={{
+                          fontSize: 18,
+                          color: "#252525",
+                          fontWeight: "700",
+                        }}
+                      >
+                        15.000
+                      </Text>
+                      <Image
+                        source={require("../../assets/icons/account/gold.png")}
+                        resizeMode="center"
+                        style={{
+                          width: 50,
+                          height: 50,
+                          marginLeft: 15,
+                        }}
+                      />
+                    </View>
+                  </View>
+                </ScrollView>
+              </View>
+            </SafeAreaView>
+          </View>
+        )}
+        {page === 2 && (
+          <View style={{ padding: 10, marginBottom: 50 }}>
+            <SafeAreaView style={styles.centeredViewpuan}>
+              <View style={styles.modalView}>
+                <ScrollView>
+                  <View style={styles.infogroup}>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Image
+                        source={require("../../assets/icons/account/gold.png")}
+                        resizeMode="center"
+                        style={{
+                          width: 50,
+                          height: 50,
+                          marginRight: 10,
+                        }}
+                      />
+                      <Text
+                        style={{
+                          fontSize: 18,
+                          color: "#252525",
+                          fontWeight: "700",
+                        }}
+                      >
+                        10
+                      </Text>
+                    </View>
+                    <Text
+                      style={{
+                        fontSize: 16,
+                        color: "#252525",
+                        fontWeight: "600",
+                      }}
+                    >
+                      1,00₺
+                    </Text>
+                  </View>
+                  <View style={styles.cizgi} />
+                  <View style={styles.infogroup}>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Image
+                        source={require("../../assets/icons/account/gold.png")}
+                        resizeMode="center"
+                        style={{
+                          width: 50,
+                          height: 50,
+                          marginRight: 10,
+                        }}
+                      />
+                      <Text
+                        style={{
+                          fontSize: 18,
+                          color: "#252525",
+                          fontWeight: "700",
+                        }}
+                      >
+                        20
+                      </Text>
+                    </View>
+                    <Text
+                      style={{
+                        fontSize: 16,
+                        color: "#252525",
+                        fontWeight: "600",
+                      }}
+                    >
+                      2,00₺
+                    </Text>
+                  </View>
+                  <View style={styles.cizgi} />
+                  <View style={styles.infogroup}>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Image
+                        source={require("../../assets/icons/account/gold.png")}
+                        resizeMode="center"
+                        style={{
+                          width: 50,
+                          height: 50,
+                          marginRight: 10,
+                        }}
+                      />
+                      <Text
+                        style={{
+                          fontSize: 18,
+                          color: "#252525",
+                          fontWeight: "700",
+                        }}
+                      >
+                        30
+                      </Text>
+                    </View>
+                    <Text
+                      style={{
+                        fontSize: 16,
+                        color: "#252525",
+                        fontWeight: "600",
+                      }}
+                    >
+                      3,00₺
+                    </Text>
+                  </View>
+                  <View style={styles.cizgi} />
+                  <View style={styles.infogroup}>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Image
+                        source={require("../../assets/icons/account/gold.png")}
+                        resizeMode="center"
+                        style={{
+                          width: 50,
+                          height: 50,
+                          marginRight: 10,
+                        }}
+                      />
+                      <Text
+                        style={{
+                          fontSize: 18,
+                          color: "#252525",
+                          fontWeight: "700",
+                        }}
+                      >
+                        40
+                      </Text>
+                    </View>
+                    <Text
+                      style={{
+                        fontSize: 16,
+                        color: "#252525",
+                        fontWeight: "600",
+                      }}
+                    >
+                      4,00₺
+                    </Text>
+                  </View>
+                  <View style={styles.cizgi} />
+                  <View style={styles.infogroup}>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Image
+                        source={require("../../assets/icons/account/gold.png")}
+                        resizeMode="center"
+                        style={{
+                          width: 50,
+                          height: 50,
+                          marginRight: 10,
+                        }}
+                      />
+                      <Text
+                        style={{
+                          fontSize: 18,
+                          color: "#252525",
+                          fontWeight: "700",
+                        }}
+                      >
+                        50
+                      </Text>
+                    </View>
+                    <Text
+                      style={{
+                        fontSize: 16,
+                        color: "#252525",
+                        fontWeight: "600",
+                      }}
+                    >
+                      5,00₺
+                    </Text>
+                  </View>
+                  <View style={styles.cizgi} />
+                  <View style={styles.infogroup}>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Image
+                        source={require("../../assets/icons/account/gold.png")}
+                        resizeMode="center"
+                        style={{
+                          width: 50,
+                          height: 50,
+                          marginRight: 10,
+                        }}
+                      />
+                      <Text
+                        style={{
+                          fontSize: 18,
+                          color: "#252525",
+                          fontWeight: "700",
+                        }}
+                      >
+                        100
+                      </Text>
+                    </View>
+                    <Text
+                      style={{
+                        fontSize: 16,
+                        color: "#252525",
+                        fontWeight: "600",
+                      }}
+                    >
+                      10,00₺
+                    </Text>
+                  </View>
+                  <View style={styles.cizgi} />
+                  <View style={styles.infogroup}>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Image
+                        source={require("../../assets/icons/account/gold.png")}
+                        resizeMode="center"
+                        style={{
+                          width: 50,
+                          height: 50,
+                          marginRight: 10,
+                        }}
+                      />
+                      <Text
+                        style={{
+                          fontSize: 18,
+                          color: "#252525",
+                          fontWeight: "700",
+                        }}
+                      >
+                        200
+                      </Text>
+                    </View>
+                    <Text
+                      style={{
+                        fontSize: 16,
+                        color: "#252525",
+                        fontWeight: "600",
+                      }}
+                    >
+                      20,00₺
+                    </Text>
+                  </View>
+                  <View style={styles.cizgi} />
+                  <View style={styles.infogroup}>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Image
+                        source={require("../../assets/icons/account/gold.png")}
+                        resizeMode="center"
+                        style={{
+                          width: 50,
+                          height: 50,
+                          marginRight: 10,
+                        }}
+                      />
+                      <Text
+                        style={{
+                          fontSize: 18,
+                          color: "#252525",
+                          fontWeight: "700",
+                        }}
+                      >
+                        300
+                      </Text>
+                    </View>
+                    <Text
+                      style={{
+                        fontSize: 16,
+                        color: "#252525",
+                        fontWeight: "600",
+                      }}
+                    >
+                      30,00₺
+                    </Text>
+                  </View>
+                  <View style={styles.cizgi} />
+                  <View style={styles.infogroup}>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Image
+                        source={require("../../assets/icons/account/gold.png")}
+                        resizeMode="center"
+                        style={{
+                          width: 50,
+                          height: 50,
+                          marginRight: 10,
+                        }}
+                      />
+                      <Text
+                        style={{
+                          fontSize: 18,
+                          color: "#252525",
+                          fontWeight: "700",
+                        }}
+                      >
+                        400
+                      </Text>
+                    </View>
+                    <Text
+                      style={{
+                        fontSize: 16,
+                        color: "#252525",
+                        fontWeight: "600",
+                      }}
+                    >
+                      40,00₺
+                    </Text>
+                  </View>
+                  <View style={styles.cizgi} />
+                  <View style={styles.infogroup}>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Image
+                        source={require("../../assets/icons/account/gold.png")}
+                        resizeMode="center"
+                        style={{
+                          width: 50,
+                          height: 50,
+                          marginRight: 10,
+                        }}
+                      />
+                      <Text
+                        style={{
+                          fontSize: 18,
+                          color: "#252525",
+                          fontWeight: "700",
+                        }}
+                      >
+                        500
+                      </Text>
+                    </View>
+                    <Text
+                      style={{
+                        fontSize: 16,
+                        color: "#252525",
+                        fontWeight: "600",
+                      }}
+                    >
+                      50,00₺
+                    </Text>
+                  </View>
+                  <View style={styles.cizgi} />
+                  <View style={styles.infogroup}>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Image
+                        source={require("../../assets/icons/account/gold.png")}
+                        resizeMode="center"
+                        style={{
+                          width: 50,
+                          height: 50,
+                          marginRight: 10,
+                        }}
+                      />
+                      <Text
+                        style={{
+                          fontSize: 18,
+                          color: "#252525",
+                          fontWeight: "700",
+                        }}
+                      >
+                        1.000
+                      </Text>
+                    </View>
+                    <Text
+                      style={{
+                        fontSize: 16,
+                        color: "#252525",
+                        fontWeight: "600",
+                      }}
+                    >
+                      150,00₺
+                    </Text>
+                  </View>
+                  <View style={styles.cizgi} />
+                  <View style={styles.infogroup}>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Image
+                        source={require("../../assets/icons/account/gold.png")}
+                        resizeMode="center"
+                        style={{
+                          width: 50,
+                          height: 50,
+                          marginRight: 10,
+                        }}
+                      />
+                      <Text
+                        style={{
+                          fontSize: 18,
+                          color: "#252525",
+                          fontWeight: "700",
+                        }}
+                      >
+                        2.000
+                      </Text>
+                    </View>
+                    <Text
+                      style={{
+                        fontSize: 16,
+                        color: "#252525",
+                        fontWeight: "600",
+                      }}
+                    >
+                      250,00₺
+                    </Text>
+                  </View>
+                  <View style={styles.cizgi} />
+                  <View style={styles.infogroup}>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Image
+                        source={require("../../assets/icons/account/gold.png")}
+                        resizeMode="center"
+                        style={{
+                          width: 50,
+                          height: 50,
+                          marginRight: 10,
+                        }}
+                      />
+                      <Text
+                        style={{
+                          fontSize: 18,
+                          color: "#252525",
+                          fontWeight: "700",
+                        }}
+                      >
+                        3.000
+                      </Text>
+                    </View>
+                    <Text
+                      style={{
+                        fontSize: 16,
+                        color: "#252525",
+                        fontWeight: "600",
+                      }}
+                    >
+                      350,00₺
+                    </Text>
+                  </View>
+                  <View style={styles.cizgi} />
+                  <View style={styles.infogroup}>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Image
+                        source={require("../../assets/icons/account/gold.png")}
+                        resizeMode="center"
+                        style={{
+                          width: 50,
+                          height: 50,
+                          marginRight: 10,
+                        }}
+                      />
+                      <Text
+                        style={{
+                          fontSize: 18,
+                          color: "#252525",
+                          fontWeight: "700",
+                        }}
+                      >
+                        4.000
+                      </Text>
+                    </View>
+                    <Text
+                      style={{
+                        fontSize: 16,
+                        color: "#252525",
+                        fontWeight: "600",
+                      }}
+                    >
+                      450,00₺
+                    </Text>
+                  </View>
+                  <View style={styles.cizgi} />
+                  <View style={styles.infogroup}>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Image
+                        source={require("../../assets/icons/account/gold.png")}
+                        resizeMode="center"
+                        style={{
+                          width: 50,
+                          height: 50,
+                          marginRight: 10,
+                        }}
+                      />
+                      <Text
+                        style={{
+                          fontSize: 18,
+                          color: "#252525",
+                          fontWeight: "700",
+                        }}
+                      >
+                        5.000
+                      </Text>
+                    </View>
+                    <Text
+                      style={{
+                        fontSize: 16,
+                        color: "#252525",
+                        fontWeight: "600",
+                      }}
+                    >
+                      550,00₺
+                    </Text>
+                  </View>
+                  <View style={styles.cizgi} />
+                  <View style={styles.infogroup}>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Image
+                        source={require("../../assets/icons/account/gold.png")}
+                        resizeMode="center"
+                        style={{
+                          width: 50,
+                          height: 50,
+                          marginRight: 10,
+                        }}
+                      />
+                      <Text
+                        style={{
+                          fontSize: 18,
+                          color: "#252525",
+                          fontWeight: "700",
+                        }}
+                      >
+                        7.500
+                      </Text>
+                    </View>
+                    <Text
+                      style={{
+                        fontSize: 16,
+                        color: "#252525",
+                        fontWeight: "600",
+                      }}
+                    >
+                      650,00₺
+                    </Text>
+                  </View>
+                  <View style={styles.cizgi} />
+                  <View style={styles.infogroup}>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Image
+                        source={require("../../assets/icons/account/gold.png")}
+                        resizeMode="center"
+                        style={{
+                          width: 50,
+                          height: 50,
+                          marginRight: 10,
+                        }}
+                      />
+                      <Text
+                        style={{
+                          fontSize: 18,
+                          color: "#252525",
+                          fontWeight: "700",
+                        }}
+                      >
+                        10.000
+                      </Text>
+                    </View>
+                    <Text
+                      style={{
+                        fontSize: 16,
+                        color: "#252525",
+                        fontWeight: "600",
+                      }}
+                    >
+                      750,00₺
+                    </Text>
+                  </View>
+                  <View style={styles.cizgi} />
+                  <View style={styles.infogroup}>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <Image
+                        source={require("../../assets/icons/account/gold.png")}
+                        resizeMode="center"
+                        style={{
+                          width: 50,
+                          height: 50,
+                          marginRight: 10,
+                        }}
+                      />
+                      <Text
+                        style={{
+                          fontSize: 18,
+                          color: "#252525",
+                          fontWeight: "700",
+                        }}
+                      >
+                        15.000
+                      </Text>
+                    </View>
+                    <Text
+                      style={{
+                        fontSize: 16,
+                        color: "#252525",
+                        fontWeight: "600",
+                      }}
+                    >
+                      1500,00₺
+                    </Text>
+                  </View>
+                </ScrollView>
+              </View>
+            </SafeAreaView>
+          </View>
+        )}
+        {page === 3 && (
+          <View style={{ padding: 10, marginBottom: 50 }}>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "flex-start",
+                marginBottom: 10,
+              }}
+            >
+              <Image
+                source={require("../../assets/icons/nokta.webp")}
+                style={{
+                  width: 10,
+                  height: 10,
+                  tintColor: "lightgrey",
+                  marginTop: 8,
+                }}
+              />
+              <Text
+                style={{
+                  fontSize: 14,
+                  color: "#333333",
+                  fontWeight: "500",
+                  marginLeft: 5,
+                  lineHeight: 24,
+                }}
+              >
+                Yapı Sepeti’nde yapmış olduğunuz her harcama için puan
+                kazanmanıza olanak sağlayan bir sistemdir.
+              </Text>
+            </View>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "flex-start",
+                marginBottom: 10,
+              }}
+            >
+              <Image
+                source={require("../../assets/icons/nokta.webp")}
+                style={{
+                  width: 10,
+                  height: 10,
+                  tintColor: "lightgrey",
+                  marginTop: 8,
+                }}
+              />
+              <Text
+                style={{
+                  fontSize: 14,
+                  color: "#333333",
+                  fontWeight: "500",
+                  marginLeft: 5,
+                  lineHeight: 24,
+                }}
+              >
+                Puan her siparişiniz için ayrı ayrı hesaplanarak hesabınıza
+                tanımlanır.
+              </Text>
+            </View>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "flex-start",
+                marginBottom: 10,
+              }}
+            >
+              <Image
+                source={require("../../assets/icons/nokta.webp")}
+                style={{
+                  width: 10,
+                  height: 10,
+                  tintColor: "lightgrey",
+                  marginTop: 8,
+                }}
+              />
+              <Text
+                style={{
+                  fontSize: 14,
+                  color: "#333333",
+                  fontWeight: "500",
+                  marginLeft: 5,
+                  lineHeight: 24,
+                }}
+              >
+                Kupon kullanarak oluşturduğunuz siparişlerden de tekrar puan
+                kazanmaya devam edebilirsiniz.
+              </Text>
+            </View>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "flex-start",
+                marginBottom: 10,
+              }}
+            >
+              <Image
+                source={require("../../assets/icons/nokta.webp")}
+                style={{
+                  width: 10,
+                  height: 10,
+                  tintColor: "lightgrey",
+                  marginTop: 8,
+                }}
+              />
+              <Text
+                style={{
+                  fontSize: 14,
+                  color: "#333333",
+                  fontWeight: "500",
+                  marginLeft: 5,
+                  lineHeight: 24,
+                }}
+              >
+                Sipariş toplamına karşılık gelen puanlara,{" "}
+                <Text style={{ fontWeight: "bold" }}>Harca Kazan</Text>{" "}
+                tablosundan ulaşabilirsiniz.
+              </Text>
+            </View>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "flex-start",
+                marginBottom: 10,
+              }}
+            >
+              <Image
+                source={require("../../assets/icons/nokta.webp")}
+                style={{
+                  width: 10,
+                  height: 10,
+                  tintColor: "lightgrey",
+                  marginTop: 8,
+                }}
+              />
+              <Text
+                style={{
+                  fontSize: 14,
+                  color: "#333333",
+                  fontWeight: "500",
+                  marginLeft: 5,
+                  lineHeight: 24,
+                }}
+              >
+                Siparişiniz Alındı , Hazırlanıyor veya Kargo Sürecinde olan
+                siparişlerinizden kazandığınız puanlar{" "}
+                <Text style={{ fontWeight: "bold" }}> “Bekliyor” </Text>{" "}
+                durumundadır ve kupona dönüştüremezsiniz.
+              </Text>
+            </View>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "flex-start",
+                marginBottom: 10,
+              }}
+            >
+              <Image
+                source={require("../../assets/icons/nokta.webp")}
+                style={{
+                  width: 10,
+                  height: 10,
+                  tintColor: "lightgrey",
+                  marginTop: 8,
+                }}
+              />
+              <Text
+                style={{
+                  fontSize: 14,
+                  color: "#333333",
+                  fontWeight: "500",
+                  marginLeft: 5,
+                  lineHeight: 24,
+                }}
+              >
+                Puanlarınızı kullanabilmeniz için siparişinizin teslim
+                tarihinden itibaren 14 günlük iade süresinin dolmuş olması ve
+                “Tamamlandı” durumuna gelmiş olması gerekir.
+              </Text>
+            </View>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "flex-start",
+                marginBottom: 10,
+              }}
+            >
+              <Image
+                source={require("../../assets/icons/nokta.webp")}
+                style={{
+                  width: 10,
+                  height: 10,
+                  tintColor: "lightgrey",
+                  marginTop: 8,
+                }}
+              />
+              <Text
+                style={{
+                  fontSize: 14,
+                  color: "#333333",
+                  fontWeight: "500",
+                  marginLeft: 5,
+                  lineHeight: 24,
+                }}
+              >
+                Siparişiniz <Text style={{ fontWeight: "bold" }}> iptal </Text>{" "}
+                veya <Text style={{ fontWeight: "bold" }}> iade </Text> edişmiş
+                ise kazandığınız puanlar hesabınızdan{" "}
+                <Text style={{ fontWeight: "bold" }}> geri alınır. </Text>
+              </Text>
+            </View>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "flex-start",
+                marginBottom: 10,
+              }}
+            >
+              <Image
+                source={require("../../assets/icons/nokta.webp")}
+                style={{
+                  width: 10,
+                  height: 10,
+                  tintColor: "lightgrey",
+                  marginTop: 8,
+                }}
+              />
+              <Text
+                style={{
+                  fontSize: 14,
+                  color: "#333333",
+                  fontWeight: "500",
+                  marginLeft: 5,
+                  lineHeight: 24,
+                }}
+              >
+                Bir defa Kupona dönüştürdüğünüz puanlarınızı ikinci defa
+                kullanamazsınız.
+              </Text>
+            </View>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "flex-start",
+                marginBottom: 10,
+              }}
+            >
+              <Image
+                source={require("../../assets/icons/nokta.webp")}
+                style={{
+                  width: 10,
+                  height: 10,
+                  tintColor: "lightgrey",
+                  marginTop: 8,
+                }}
+              />
+              <Text
+                style={{
+                  fontSize: 14,
+                  color: "#333333",
+                  fontWeight: "500",
+                  marginLeft: 5,
+                  lineHeight: 24,
+                }}
+              >
+                Kupona dönüştürdüğünüz puanlarınızı{" "}
+                <Text style={{ fontWeight: "bold" }}>“Kullanıldı”</Text>{" "}
+                durumuna göre,dönüştürmediğiniz puanlarınızı{" "}
+                <Text style={{ fontWeight: "bold" }}>“Kullanılmadı”</Text>{" "}
+                durumuna göre filitreleyebilirsiniz.
+              </Text>
+            </View>
+          </View>
+        )}
+        {page === 4 && (
+          <View style={{ padding: 15, marginBottom: 50 }}>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "flex-start",
+                marginBottom: 10,
+              }}
+            >
+              <Image
+                source={require("../../assets/icons/nokta.webp")}
+                style={{
+                  width: 10,
+                  height: 10,
+                  tintColor: "lightgrey",
+                  marginTop: 8,
+                }}
+              />
+              <Text
+                style={{
+                  fontSize: 14,
+                  color: "#333333",
+                  fontWeight: "500",
+                  marginLeft: 5,
+                  lineHeight: 24,
+                }}
+              >
+                Öncelikle{" "}
+                <Text style={{ fontWeight: "bold" }}>“Kullanılmadı”</Text> ve
+                <Text style={{ fontWeight: "bold" }}>“Tamamlandı”</Text>{" "}
+                durumundaki puanlarınızı filitreleyin ve listenin baş kısmında
+                bulunan{" "}
+                <Image
+                  source={require("../../assets/icons/checkbox.png")}
+                  style={{ width: 20, height: 20, tintColor: "grey" }}
+                  resizeMode="stretch"
+                />{" "}
+                kutucuğa tıklayarak seçin.
+              </Text>
+            </View>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "flex-start",
+                marginBottom: 10,
+              }}
+            >
+              <Image
+                source={require("../../assets/icons/nokta.webp")}
+                style={{
+                  width: 10,
+                  height: 10,
+                  tintColor: "lightgrey",
+                  marginTop: 8,
+                }}
+              />
+              <Text
+                style={{
+                  fontSize: 14,
+                  color: "#333333",
+                  fontWeight: "500",
+                  marginLeft: 5,
+                  lineHeight: 24,
+                }}
+              >
+                Seçtiğiniz puanları kupona dönüştürmek için{" "}
+                <Text style={{ fontWeight: "bold" }}>“Kupon Oluştur”</Text>
+                butonuna tıklayın.
+              </Text>
+            </View>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "flex-start",
+                marginBottom: 10,
+              }}
+            >
+              <Image
+                source={require("../../assets/icons/nokta.webp")}
+                style={{
+                  width: 10,
+                  height: 10,
+                  tintColor: "lightgrey",
+                  marginTop: 8,
+                }}
+              />
+              <Text
+                style={{
+                  fontSize: 14,
+                  color: "#333333",
+                  fontWeight: "500",
+                  marginLeft: 5,
+                  lineHeight: 24,
+                }}
+              >
+                Oluşturduğunuz indirim kuponu hesabınıza tanımlanacaktır.
+                Dönüştürdüğünüz kuponlarınıza{" "}
+                <Text style={{ fontWeight: "bold" }}>“Kuponlarım”</Text>{" "}
+                alanında{" "}
+                <Text style={{ fontWeight: "bold" }}>
+                  “Harca Kazan Kuponları”
+                </Text>{" "}
+                başlığı altında görüntüleyebilirsiniz.
+              </Text>
+            </View>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "flex-start",
+                marginBottom: 10,
+              }}
+            >
+              <Image
+                source={require("../../assets/icons/nokta.webp")}
+                style={{
+                  width: 10,
+                  height: 10,
+                  tintColor: "lightgrey",
+                  marginTop: 8,
+                }}
+              />
+              <Text
+                style={{
+                  fontSize: 14,
+                  color: "#333333",
+                  fontWeight: "500",
+                  marginLeft: 5,
+                  lineHeight: 24,
+                }}
+              >
+                Kuponlarınızı{" "}
+                <Text style={{ fontWeight: "bold" }}>“Sepetim”</Text>{" "}
+                sayfasındayken
+                <Text style={{ fontWeight: "bold" }}>“Kupon Kullan”</Text>{" "}
+                butonuna tıklayarak,kupon listenizden seçebilir ve
+                kullanabilirsiniz.
+              </Text>
+            </View>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "flex-start",
+                marginBottom: 10,
+              }}
+            >
+              <Image
+                source={require("../../assets/icons/nokta.webp")}
+                style={{
+                  width: 10,
+                  height: 10,
+                  tintColor: "lightgrey",
+                  marginTop: 8,
+                }}
+              />
+              <Text
+                style={{
+                  fontSize: 14,
+                  color: "#333333",
+                  fontWeight: "500",
+                  marginLeft: 5,
+                  lineHeight: 24,
+                }}
+              >
+                Kuponlarınızı oluşturulma tarihinden itibaren geçerli olmak
+                üzere 90 Gün içerisinde kullanabilirsiniz.
+              </Text>
+            </View>
+          </View>
+        )}
       </ScrollView>
 
       <Modal
@@ -368,7 +2318,6 @@ console.log(totalTL);
         transparent={true}
         visible={modalVisible}
         onRequestClose={() => {
-          Alert.alert("Modal has been closed.");
           setModalVisible(!modalVisible);
         }}
       >
@@ -407,7 +2356,7 @@ console.log(totalTL);
                       color: "black",
                     }}
                   >
-                   {toplamPuan}
+                    {toplamPuan}
                   </Text>
                   <Text
                     style={{
@@ -479,1381 +2428,194 @@ console.log(totalTL);
           </View>
         </View>
       </Modal>
+
+      {/* dokun modalı */}
       <Modal
-        animationType="slide"
+        animationType="none"
         transparent={true}
-        visible={puanmodal}
-        onRequestClose={() => {
-          Alert.alert("Modal has been closed.");
-          setPuanModal(!puanmodal);
-        }}
+        onBackdropPress={() => setDokunmodal(!dokunModal)}
+        // backdropColor="rgba(0,0,0,0.5)"
+        visible={dokunModal}
+        onRequestClose={() => setDokunmodal(!dokunModal)}
       >
-        <SafeAreaView style={styles.centeredViewpuan}>
-          <LinearGradient
-            colors={["#fda13d", "#ff3d4e"]}
-            style={styles.gradient}
-            start={{ x: 0, y: 0.5 }}
-            end={{ x: 1, y: 0.5 }}
+        <Pressable
+          onPress={() => setDokunmodal(!dokunModal)}
+          style={{
+            flex: 1,
+            alignItems: "center",
+            justifyContent: "center",
+            backgroundColor: "rgba(0, 0, 0, 0.5)",
+          }}
+        >
+          <View
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              justifyContent: "center",
+            }}
           >
-            <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>
-              Harcama Puan Tablosu
-            </Text>
-          </LinearGradient>
-          <View style={styles.modalView}>
-            <ScrollView>
-              <View style={styles.infogroup}>
-                <Text
-                  style={{ fontSize: 14, color: "#252525", fontWeight: "600" }}
-                >
-                  50,00₺ - 100,00₺
-                </Text>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Text
-                    style={{
-                      fontSize: 18,
-                      color: "#252525",
-                      fontWeight: "700",
-                    }}
-                  >
-                    10
-                  </Text>
-                  <Image
-                    source={require("../../assets/icons/account/gold.png")}
-                    resizeMode="center"
-                    style={{
-                      width: 50,
-                      height: 50,
-                      marginLeft: 15,
-                    }}
-                  />
-                </View>
-              </View>
-              <View style={styles.cizgi} />
-              <View style={styles.infogroup}>
-                <Text
-                  style={{ fontSize: 14, color: "#252525", fontWeight: "600" }}
-                >
-                  100,01₺ - 200,00₺
-                </Text>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Text
-                    style={{
-                      fontSize: 18,
-                      color: "#252525",
-                      fontWeight: "700",
-                    }}
-                  >
-                    20
-                  </Text>
-                  <Image
-                    source={require("../../assets/icons/account/gold.png")}
-                    resizeMode="center"
-                    style={{
-                      width: 50,
-                      height: 50,
-                      marginLeft: 15,
-                    }}
-                  />
-                </View>
-              </View>
-              <View style={styles.cizgi} />
-              <View style={styles.infogroup}>
-                <Text
-                  style={{ fontSize: 14, color: "#252525", fontWeight: "600" }}
-                >
-                  200,01₺ - 300,00₺
-                </Text>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Text
-                    style={{
-                      fontSize: 18,
-                      color: "#252525",
-                      fontWeight: "700",
-                    }}
-                  >
-                    30
-                  </Text>
-                  <Image
-                    source={require("../../assets/icons/account/gold.png")}
-                    resizeMode="center"
-                    style={{
-                      width: 50,
-                      height: 50,
-                      marginLeft: 15,
-                    }}
-                  />
-                </View>
-              </View>
-              <View style={styles.cizgi} />
-              <View style={styles.infogroup}>
-                <Text
-                  style={{ fontSize: 14, color: "#252525", fontWeight: "600" }}
-                >
-                  300,01 ₺ - 400,00₺
-                </Text>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Text
-                    style={{
-                      fontSize: 18,
-                      color: "#252525",
-                      fontWeight: "700",
-                    }}
-                  >
-                    40
-                  </Text>
-                  <Image
-                    source={require("../../assets/icons/account/gold.png")}
-                    resizeMode="center"
-                    style={{
-                      width: 50,
-                      height: 50,
-                      marginLeft: 15,
-                    }}
-                  />
-                </View>
-              </View>
-              <View style={styles.cizgi} />
-              <View style={styles.infogroup}>
-                <Text
-                  style={{ fontSize: 14, color: "#252525", fontWeight: "600" }}
-                >
-                  400,01₺ - 500,00₺
-                </Text>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Text
-                    style={{
-                      fontSize: 18,
-                      color: "#252525",
-                      fontWeight: "700",
-                    }}
-                  >
-                    50
-                  </Text>
-                  <Image
-                    source={require("../../assets/icons/account/gold.png")}
-                    resizeMode="center"
-                    style={{
-                      width: 50,
-                      height: 50,
-                      marginLeft: 15,
-                    }}
-                  />
-                </View>
-              </View>
-              <View style={styles.cizgi} />
-              <View style={styles.infogroup}>
-                <Text
-                  style={{ fontSize: 14, color: "#252525", fontWeight: "600" }}
-                >
-                  500,01₺ - 1000,00₺
-                </Text>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Text
-                    style={{
-                      fontSize: 18,
-                      color: "#252525",
-                      fontWeight: "700",
-                    }}
-                  >
-                    100
-                  </Text>
-                  <Image
-                    source={require("../../assets/icons/account/gold.png")}
-                    resizeMode="center"
-                    style={{
-                      width: 50,
-                      height: 50,
-                      marginLeft: 15,
-                    }}
-                  />
-                </View>
-              </View>
-              <View style={styles.cizgi} />
-              <View style={styles.infogroup}>
-                <Text
-                  style={{ fontSize: 14, color: "#252525", fontWeight: "600" }}
-                >
-                  1000,01₺ - 2000,00₺
-                </Text>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Text
-                    style={{
-                      fontSize: 18,
-                      color: "#252525",
-                      fontWeight: "700",
-                    }}
-                  >
-                    200
-                  </Text>
-                  <Image
-                    source={require("../../assets/icons/account/gold.png")}
-                    resizeMode="center"
-                    style={{
-                      width: 50,
-                      height: 50,
-                      marginLeft: 15,
-                    }}
-                  />
-                </View>
-              </View>
-              <View style={styles.cizgi} />
-              <View style={styles.infogroup}>
-                <Text
-                  style={{ fontSize: 14, color: "#252525", fontWeight: "600" }}
-                >
-                  2000,01₺ - 3000,00₺
-                </Text>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Text
-                    style={{
-                      fontSize: 18,
-                      color: "#252525",
-                      fontWeight: "700",
-                    }}
-                  >
-                    300
-                  </Text>
-                  <Image
-                    source={require("../../assets/icons/account/gold.png")}
-                    resizeMode="center"
-                    style={{
-                      width: 50,
-                      height: 50,
-                      marginLeft: 15,
-                    }}
-                  />
-                </View>
-              </View>
-              <View style={styles.cizgi} />
-              <View style={styles.infogroup}>
-                <Text
-                  style={{ fontSize: 14, color: "#252525", fontWeight: "600" }}
-                >
-                  3000,01₺ - 4000,00₺
-                </Text>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Text
-                    style={{
-                      fontSize: 18,
-                      color: "#252525",
-                      fontWeight: "700",
-                    }}
-                  >
-                    400
-                  </Text>
-                  <Image
-                    source={require("../../assets/icons/account/gold.png")}
-                    resizeMode="center"
-                    style={{
-                      width: 50,
-                      height: 50,
-                      marginLeft: 15,
-                    }}
-                  />
-                </View>
-              </View>
-              <View style={styles.cizgi} />
-              <View style={styles.infogroup}>
-                <Text
-                  style={{ fontSize: 14, color: "#252525", fontWeight: "600" }}
-                >
-                  4000,01₺ - 5000,00₺
-                </Text>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Text
-                    style={{
-                      fontSize: 18,
-                      color: "#252525",
-                      fontWeight: "700",
-                    }}
-                  >
-                    500
-                  </Text>
-                  <Image
-                    source={require("../../assets/icons/account/gold.png")}
-                    resizeMode="center"
-                    style={{
-                      width: 50,
-                      height: 50,
-                      marginLeft: 15,
-                    }}
-                  />
-                </View>
-              </View>
-              <View style={styles.cizgi} />
-              <View style={styles.infogroup}>
-                <Text
-                  style={{ fontSize: 14, color: "#252525", fontWeight: "600" }}
-                >
-                  5000,01₺ - 10.000,00₺
-                </Text>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Text
-                    style={{
-                      fontSize: 18,
-                      color: "#252525",
-                      fontWeight: "700",
-                    }}
-                  >
-                    1.000
-                  </Text>
-                  <Image
-                    source={require("../../assets/icons/account/gold.png")}
-                    resizeMode="center"
-                    style={{
-                      width: 50,
-                      height: 50,
-                      marginLeft: 15,
-                    }}
-                  />
-                </View>
-              </View>
-              <View style={styles.cizgi} />
-              <View style={styles.infogroup}>
-                <Text
-                  style={{ fontSize: 14, color: "#252525", fontWeight: "600" }}
-                >
-                  10.000,01₺ - 20,000,00₺
-                </Text>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Text
-                    style={{
-                      fontSize: 18,
-                      color: "#252525",
-                      fontWeight: "700",
-                    }}
-                  >
-                    2.000
-                  </Text>
-                  <Image
-                    source={require("../../assets/icons/account/gold.png")}
-                    resizeMode="center"
-                    style={{
-                      width: 50,
-                      height: 50,
-                      marginLeft: 15,
-                    }}
-                  />
-                </View>
-              </View>
-              <View style={styles.cizgi} />
-              <View style={styles.infogroup}>
-                <Text
-                  style={{ fontSize: 14, color: "#252525", fontWeight: "600" }}
-                >
-                  20.000,01₺ - 30.000,00₺
-                </Text>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Text
-                    style={{
-                      fontSize: 18,
-                      color: "#252525",
-                      fontWeight: "700",
-                    }}
-                  >
-                    3.000
-                  </Text>
-                  <Image
-                    source={require("../../assets/icons/account/gold.png")}
-                    resizeMode="center"
-                    style={{
-                      width: 50,
-                      height: 50,
-                      marginLeft: 15,
-                    }}
-                  />
-                </View>
-              </View>
-              <View style={styles.cizgi} />
-              <View style={styles.infogroup}>
-                <Text
-                  style={{ fontSize: 14, color: "#252525", fontWeight: "600" }}
-                >
-                  30.000,01₺ - 40.000,00₺
-                </Text>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Text
-                    style={{
-                      fontSize: 18,
-                      color: "#252525",
-                      fontWeight: "700",
-                    }}
-                  >
-                    4.000
-                  </Text>
-                  <Image
-                    source={require("../../assets/icons/account/gold.png")}
-                    resizeMode="center"
-                    style={{
-                      width: 50,
-                      height: 50,
-                      marginLeft: 15,
-                    }}
-                  />
-                </View>
-              </View>
-              <View style={styles.cizgi} />
-              <View style={styles.infogroup}>
-                <Text
-                  style={{ fontSize: 14, color: "#252525", fontWeight: "600" }}
-                >
-                  40.000,01₺ - 50.000,00₺
-                </Text>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Text
-                    style={{
-                      fontSize: 18,
-                      color: "#252525",
-                      fontWeight: "700",
-                    }}
-                  >
-                    5.000
-                  </Text>
-                  <Image
-                    source={require("../../assets/icons/account/gold.png")}
-                    resizeMode="center"
-                    style={{
-                      width: 50,
-                      height: 50,
-                      marginLeft: 15,
-                    }}
-                  />
-                </View>
-              </View>
-              <View style={styles.cizgi} />
-              <View style={styles.infogroup}>
-                <Text
-                  style={{ fontSize: 14, color: "#252525", fontWeight: "600" }}
-                >
-                  50.000,01₺ - 75.000,00₺
-                </Text>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Text
-                    style={{
-                      fontSize: 18,
-                      color: "#252525",
-                      fontWeight: "700",
-                    }}
-                  >
-                    7.500
-                  </Text>
-                  <Image
-                    source={require("../../assets/icons/account/gold.png")}
-                    resizeMode="center"
-                    style={{
-                      width: 50,
-                      height: 50,
-                      marginLeft: 15,
-                    }}
-                  />
-                </View>
-              </View>
-              <View style={styles.cizgi} />
-              <View style={styles.infogroup}>
-                <Text
-                  style={{ fontSize: 14, color: "#252525", fontWeight: "600" }}
-                >
-                  75.000,01₺ - 100.000,00₺
-                </Text>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Text
-                    style={{
-                      fontSize: 18,
-                      color: "#252525",
-                      fontWeight: "700",
-                    }}
-                  >
-                    10.000
-                  </Text>
-                  <Image
-                    source={require("../../assets/icons/account/gold.png")}
-                    resizeMode="center"
-                    style={{
-                      width: 50,
-                      height: 50,
-                      marginLeft: 15,
-                    }}
-                  />
-                </View>
-              </View>
-              <View style={styles.cizgi} />
-              <View style={styles.infogroup}>
-                <Text
-                  style={{ fontSize: 14, color: "#252525", fontWeight: "600" }}
-                >
-                  100.000,01₺ ve Üzeri
-                </Text>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Text
-                    style={{
-                      fontSize: 18,
-                      color: "#252525",
-                      fontWeight: "700",
-                    }}
-                  >
-                    15.000
-                  </Text>
-                  <Image
-                    source={require("../../assets/icons/account/gold.png")}
-                    resizeMode="center"
-                    style={{
-                      width: 50,
-                      height: 50,
-                      marginLeft: 15,
-                    }}
-                  />
-                </View>
-              </View>
-              <View style={styles.cizgi} />
-            </ScrollView>
-            <LinearGradient
-              colors={["#fda13d", "#ff3d4e"]}
-              style={styles.buttongradient}
-              start={{ x: 0, y: 0.5 }}
-              end={{ x: 1, y: 0.5 }}
-            >
-              <Pressable onPress={() => setPuanModal(!puanmodal)}>
-                <Text
-                  style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}
-                >
-                  Kapat
-                </Text>
-              </Pressable>
-            </LinearGradient>
+            <Image
+              source={require("../../assets/icons/dokun.png")}
+              style={{
+                width: 80,
+                height: 80,
+                tintColor: "#fff",
+              }}
+              resizeMode="stretch"
+            />
+            <View>
+              <Text
+                style={{
+                  color: "#fff",
+                  fontWeight: "700",
+                  fontSize: 20,
+                  textAlign: "center",
+                  marginLeft: 5,
+                }}
+              >
+                Seçmek için
+              </Text>
+              <Text
+                style={{
+                  color: "#fff",
+                  fontWeight: "700",
+                  fontSize: 20,
+                  textAlign: "center",
+                  marginLeft: 5,
+                }}
+              >
+                1 sn dokunun
+              </Text>
+            </View>
           </View>
-        </SafeAreaView>
+        </Pressable>
       </Modal>
+      {/* alt filtre modalı */}
       <Modal
-        animationType="slide"
+        animationType="fade"
         transparent={true}
-        visible={tlmodal}
+        onBackdropPress={() => setAltmodal(false)}
+        visible={altModal}
         onRequestClose={() => {
-          Alert.alert("Modal has been closed.");
-          setTlModal(!tlmodal);
+          setAltmodal(!altModal);
         }}
       >
-        <SafeAreaView style={styles.centeredViewpuan}>
-          <LinearGradient
-            colors={["#fda13d", "#ff3d4e"]}
-            style={styles.gradient}
-            start={{ x: 0, y: 0.5 }}
-            end={{ x: 1, y: 0.5 }}
+        <View
+          // onPress={() => setAltmodal(!altModal)}
+          style={{
+            flex: 1,
+            alignItems: "center",
+            justifyContent: "flex-end",
+            backgroundColor: "rgba(0, 0, 0, 0.5)",
+          }}
+        >
+          <View
+            style={{
+              width: "100%",
+              backgroundColor: "#fff",
+              minHeight: 250,
+              borderTopLeftRadius: 20,
+              borderTopRightRadius: 20,
+              padding: 20,
+            }}
           >
-            <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>
-              Puan-TL Tablosu
-            </Text>
-          </LinearGradient>
-          <View style={styles.modalView}>
-            <ScrollView>
-              <View style={styles.infogroup}>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Image
-                    source={require("../../assets/icons/account/gold.png")}
-                    resizeMode="center"
-                    style={{
-                      width: 50,
-                      height: 50,
-                      marginRight: 10,
-                    }}
-                  />
-                  <Text
-                    style={{
-                      fontSize: 18,
-                      color: "#252525",
-                      fontWeight: "700",
-                    }}
-                  >
-                    10
-                  </Text>
-                </View>
-                <Text
-                  style={{
-                    fontSize: 16,
-                    color: "#252525",
-                    fontWeight: "600",
-                  }}
-                >
-                  1,00₺
-                </Text>
-              </View>
-              <View style={styles.cizgi} />
-              <View style={styles.infogroup}>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Image
-                    source={require("../../assets/icons/account/gold.png")}
-                    resizeMode="center"
-                    style={{
-                      width: 50,
-                      height: 50,
-                      marginRight: 10,
-                    }}
-                  />
-                  <Text
-                    style={{
-                      fontSize: 18,
-                      color: "#252525",
-                      fontWeight: "700",
-                    }}
-                  >
-                    20
-                  </Text>
-                </View>
-                <Text
-                  style={{
-                    fontSize: 16,
-                    color: "#252525",
-                    fontWeight: "600",
-                  }}
-                >
-                  2,00₺
-                </Text>
-              </View>
-              <View style={styles.cizgi} />
-              <View style={styles.infogroup}>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Image
-                    source={require("../../assets/icons/account/gold.png")}
-                    resizeMode="center"
-                    style={{
-                      width: 50,
-                      height: 50,
-                      marginRight: 10,
-                    }}
-                  />
-                  <Text
-                    style={{
-                      fontSize: 18,
-                      color: "#252525",
-                      fontWeight: "700",
-                    }}
-                  >
-                    30
-                  </Text>
-                </View>
-                <Text
-                  style={{
-                    fontSize: 16,
-                    color: "#252525",
-                    fontWeight: "600",
-                  }}
-                >
-                  3,00₺
-                </Text>
-              </View>
-              <View style={styles.cizgi} />
-              <View style={styles.infogroup}>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Image
-                    source={require("../../assets/icons/account/gold.png")}
-                    resizeMode="center"
-                    style={{
-                      width: 50,
-                      height: 50,
-                      marginRight: 10,
-                    }}
-                  />
-                  <Text
-                    style={{
-                      fontSize: 18,
-                      color: "#252525",
-                      fontWeight: "700",
-                    }}
-                  >
-                    40
-                  </Text>
-                </View>
-                <Text
-                  style={{
-                    fontSize: 16,
-                    color: "#252525",
-                    fontWeight: "600",
-                  }}
-                >
-                  4,00₺
-                </Text>
-              </View>
-              <View style={styles.cizgi} />
-              <View style={styles.infogroup}>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Image
-                    source={require("../../assets/icons/account/gold.png")}
-                    resizeMode="center"
-                    style={{
-                      width: 50,
-                      height: 50,
-                      marginRight: 10,
-                    }}
-                  />
-                  <Text
-                    style={{
-                      fontSize: 18,
-                      color: "#252525",
-                      fontWeight: "700",
-                    }}
-                  >
-                    50
-                  </Text>
-                </View>
-                <Text
-                  style={{
-                    fontSize: 16,
-                    color: "#252525",
-                    fontWeight: "600",
-                  }}
-                >
-                  5,00₺
-                </Text>
-              </View>
-              <View style={styles.cizgi} />
-              <View style={styles.infogroup}>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Image
-                    source={require("../../assets/icons/account/gold.png")}
-                    resizeMode="center"
-                    style={{
-                      width: 50,
-                      height: 50,
-                      marginRight: 10,
-                    }}
-                  />
-                  <Text
-                    style={{
-                      fontSize: 18,
-                      color: "#252525",
-                      fontWeight: "700",
-                    }}
-                  >
-                    100
-                  </Text>
-                </View>
-                <Text
-                  style={{
-                    fontSize: 16,
-                    color: "#252525",
-                    fontWeight: "600",
-                  }}
-                >
-                  10,00₺
-                </Text>
-              </View>
-              <View style={styles.cizgi} />
-              <View style={styles.infogroup}>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Image
-                    source={require("../../assets/icons/account/gold.png")}
-                    resizeMode="center"
-                    style={{
-                      width: 50,
-                      height: 50,
-                      marginRight: 10,
-                    }}
-                  />
-                  <Text
-                    style={{
-                      fontSize: 18,
-                      color: "#252525",
-                      fontWeight: "700",
-                    }}
-                  >
-                    200
-                  </Text>
-                </View>
-                <Text
-                  style={{
-                    fontSize: 16,
-                    color: "#252525",
-                    fontWeight: "600",
-                  }}
-                >
-                  20,00₺
-                </Text>
-              </View>
-              <View style={styles.cizgi} />
-              <View style={styles.infogroup}>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Image
-                    source={require("../../assets/icons/account/gold.png")}
-                    resizeMode="center"
-                    style={{
-                      width: 50,
-                      height: 50,
-                      marginRight: 10,
-                    }}
-                  />
-                  <Text
-                    style={{
-                      fontSize: 18,
-                      color: "#252525",
-                      fontWeight: "700",
-                    }}
-                  >
-                    300
-                  </Text>
-                </View>
-                <Text
-                  style={{
-                    fontSize: 16,
-                    color: "#252525",
-                    fontWeight: "600",
-                  }}
-                >
-                  30,00₺
-                </Text>
-              </View>
-              <View style={styles.cizgi} />
-              <View style={styles.infogroup}>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Image
-                    source={require("../../assets/icons/account/gold.png")}
-                    resizeMode="center"
-                    style={{
-                      width: 50,
-                      height: 50,
-                      marginRight: 10,
-                    }}
-                  />
-                  <Text
-                    style={{
-                      fontSize: 18,
-                      color: "#252525",
-                      fontWeight: "700",
-                    }}
-                  >
-                    400
-                  </Text>
-                </View>
-                <Text
-                  style={{
-                    fontSize: 16,
-                    color: "#252525",
-                    fontWeight: "600",
-                  }}
-                >
-                  40,00₺
-                </Text>
-              </View>
-              <View style={styles.cizgi} />
-              <View style={styles.infogroup}>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Image
-                    source={require("../../assets/icons/account/gold.png")}
-                    resizeMode="center"
-                    style={{
-                      width: 50,
-                      height: 50,
-                      marginRight: 10,
-                    }}
-                  />
-                  <Text
-                    style={{
-                      fontSize: 18,
-                      color: "#252525",
-                      fontWeight: "700",
-                    }}
-                  >
-                    500
-                  </Text>
-                </View>
-                <Text
-                  style={{
-                    fontSize: 16,
-                    color: "#252525",
-                    fontWeight: "600",
-                  }}
-                >
-                  50,00₺
-                </Text>
-              </View>
-              <View style={styles.cizgi} />
-              <View style={styles.infogroup}>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Image
-                    source={require("../../assets/icons/account/gold.png")}
-                    resizeMode="center"
-                    style={{
-                      width: 50,
-                      height: 50,
-                      marginRight: 10,
-                    }}
-                  />
-                  <Text
-                    style={{
-                      fontSize: 18,
-                      color: "#252525",
-                      fontWeight: "700",
-                    }}
-                  >
-                    1.000
-                  </Text>
-                </View>
-                <Text
-                  style={{
-                    fontSize: 16,
-                    color: "#252525",
-                    fontWeight: "600",
-                  }}
-                >
-                  150,00₺
-                </Text>
-              </View>
-              <View style={styles.cizgi} />
-              <View style={styles.infogroup}>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Image
-                    source={require("../../assets/icons/account/gold.png")}
-                    resizeMode="center"
-                    style={{
-                      width: 50,
-                      height: 50,
-                      marginRight: 10,
-                    }}
-                  />
-                  <Text
-                    style={{
-                      fontSize: 18,
-                      color: "#252525",
-                      fontWeight: "700",
-                    }}
-                  >
-                    2.000
-                  </Text>
-                </View>
-                <Text
-                  style={{
-                    fontSize: 16,
-                    color: "#252525",
-                    fontWeight: "600",
-                  }}
-                >
-                  250,00₺
-                </Text>
-              </View>
-              <View style={styles.cizgi} />
-              <View style={styles.infogroup}>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Image
-                    source={require("../../assets/icons/account/gold.png")}
-                    resizeMode="center"
-                    style={{
-                      width: 50,
-                      height: 50,
-                      marginRight: 10,
-                    }}
-                  />
-                  <Text
-                    style={{
-                      fontSize: 18,
-                      color: "#252525",
-                      fontWeight: "700",
-                    }}
-                  >
-                    3.000
-                  </Text>
-                </View>
-                <Text
-                  style={{
-                    fontSize: 16,
-                    color: "#252525",
-                    fontWeight: "600",
-                  }}
-                >
-                  350,00₺
-                </Text>
-              </View>
-              <View style={styles.cizgi} />
-              <View style={styles.infogroup}>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Image
-                    source={require("../../assets/icons/account/gold.png")}
-                    resizeMode="center"
-                    style={{
-                      width: 50,
-                      height: 50,
-                      marginRight: 10,
-                    }}
-                  />
-                  <Text
-                    style={{
-                      fontSize: 18,
-                      color: "#252525",
-                      fontWeight: "700",
-                    }}
-                  >
-                    4.000
-                  </Text>
-                </View>
-                <Text
-                  style={{
-                    fontSize: 16,
-                    color: "#252525",
-                    fontWeight: "600",
-                  }}
-                >
-                  450,00₺
-                </Text>
-              </View>
-              <View style={styles.cizgi} />
-              <View style={styles.infogroup}>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Image
-                    source={require("../../assets/icons/account/gold.png")}
-                    resizeMode="center"
-                    style={{
-                      width: 50,
-                      height: 50,
-                      marginRight: 10,
-                    }}
-                  />
-                  <Text
-                    style={{
-                      fontSize: 18,
-                      color: "#252525",
-                      fontWeight: "700",
-                    }}
-                  >
-                    5.000
-                  </Text>
-                </View>
-                <Text
-                  style={{
-                    fontSize: 16,
-                    color: "#252525",
-                    fontWeight: "600",
-                  }}
-                >
-                  550,00₺
-                </Text>
-              </View>
-              <View style={styles.cizgi} />
-              <View style={styles.infogroup}>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Image
-                    source={require("../../assets/icons/account/gold.png")}
-                    resizeMode="center"
-                    style={{
-                      width: 50,
-                      height: 50,
-                      marginRight: 10,
-                    }}
-                  />
-                  <Text
-                    style={{
-                      fontSize: 18,
-                      color: "#252525",
-                      fontWeight: "700",
-                    }}
-                  >
-                    7.500
-                  </Text>
-                </View>
-                <Text
-                  style={{
-                    fontSize: 16,
-                    color: "#252525",
-                    fontWeight: "600",
-                  }}
-                >
-                  650,00₺
-                </Text>
-              </View>
-              <View style={styles.cizgi} />
-              <View style={styles.infogroup}>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Image
-                    source={require("../../assets/icons/account/gold.png")}
-                    resizeMode="center"
-                    style={{
-                      width: 50,
-                      height: 50,
-                      marginRight: 10,
-                    }}
-                  />
-                  <Text
-                    style={{
-                      fontSize: 18,
-                      color: "#252525",
-                      fontWeight: "700",
-                    }}
-                  >
-                    10.000
-                  </Text>
-                </View>
-                <Text
-                  style={{
-                    fontSize: 16,
-                    color: "#252525",
-                    fontWeight: "600",
-                  }}
-                >
-                  750,00₺
-                </Text>
-              </View>
-              <View style={styles.cizgi} />
-              <View style={styles.infogroup}>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <Image
-                    source={require("../../assets/icons/account/gold.png")}
-                    resizeMode="center"
-                    style={{
-                      width: 50,
-                      height: 50,
-                      marginRight: 10,
-                    }}
-                  />
-                  <Text
-                    style={{
-                      fontSize: 18,
-                      color: "#252525",
-                      fontWeight: "700",
-                    }}
-                  >
-                    15.000
-                  </Text>
-                </View>
-                <Text
-                  style={{
-                    fontSize: 16,
-                    color: "#252525",
-                    fontWeight: "600",
-                  }}
-                >
-                  1500,00₺
-                </Text>
-              </View>
-              <View style={styles.cizgi} />
-            </ScrollView>
-            <LinearGradient
-              colors={["#fda13d", "#ff3d4e"]}
-              style={styles.buttongradient}
-              start={{ x: 0, y: 0.5 }}
-              end={{ x: 1, y: 0.5 }}
+            <View
+              style={{
+                borderColor: "lightgrey",
+                borderWidth: 3,
+                alignSelf: "center",
+                width: 60,
+                marginBottom: 10,
+                borderRadius: 50,
+              }}
+            />
+            <View
+              style={{
+                height: 150,
+                width: "94%",
+                justifyContent: "center",
+                alignSelf: "center",
+                borderRadius: 8,
+                marginTop: 15,
+              }}
             >
-              <Pressable onPress={() => setTlModal(!tlmodal)}>
-                <Text
-                  style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}
+              <ScrollView>
+                <TouchableOpacity
+                  style={altfiltre === 0 ? styles.slide : styles.secondslide}
+                  onPress={() => setAltmodal(!altModal) || setAltfiltre(0)}
                 >
-                  Kapat
-                </Text>
-              </Pressable>
-            </LinearGradient>
+                  <Text
+                    style={
+                      altfiltre === 0 ? styles.alttext : styles.secondalttext
+                    }
+                  >
+                    Siparişiniz Alındı
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => setAltmodal(!altModal) || setAltfiltre(1)}
+                  style={altfiltre === 1 ? styles.slide : styles.secondslide}
+                >
+                  <Text
+                    style={
+                      altfiltre === 1 ? styles.alttext : styles.secondalttext
+                    }
+                  >
+                    Hazırlanıyor
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => setAltmodal(!altModal) || setAltfiltre(2)}
+                  style={altfiltre === 2 ? styles.slide : styles.secondslide}
+                >
+                  <Text
+                    style={
+                      altfiltre === 2 ? styles.alttext : styles.secondalttext
+                    }
+                  >
+                    Teslim Edildi
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => setAltmodal(!altModal) || setAltfiltre(3)}
+                  style={altfiltre === 3 ? styles.slide : styles.secondslide}
+                >
+                  <Text
+                    style={
+                      altfiltre === 3 ? styles.alttext : styles.secondalttext
+                    }
+                  >
+                    İade Edildi
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => setAltmodal(!altModal) || setAltfiltre(4)}
+                  style={altfiltre === 4 ? styles.slide : styles.secondslide}
+                >
+                  <Text
+                    style={
+                      altfiltre === 4 ? styles.alttext : styles.secondalttext
+                    }
+                  >
+                    İptal Edilenler
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => setAltmodal(!altModal) || setAltfiltre(5)}
+                  style={altfiltre === 5 ? styles.slide : styles.secondslide}
+                >
+                  <Text
+                    style={
+                      altfiltre === 5 ? styles.alttext : styles.secondalttext
+                    }
+                  >
+                    Tümü
+                  </Text>
+                </TouchableOpacity>
+              </ScrollView>
+            </View>
           </View>
-        </SafeAreaView>
+        </View>
       </Modal>
     </SafeAreaView>
   );
@@ -1869,89 +2631,21 @@ const styles = StyleSheet.create({
     height: 50,
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
-    padding: 15,
+    justifyContent: "space-between",
+    padding: 10,
   },
-  headerbody2: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-around",
-    height: "40%",
-    width: "90%",
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 1,
-    },
-    shadowOpacity: 0.22,
-    shadowRadius: 5.22,
-    elevation: 3,
-    backgroundColor: "#fff",
-    alignSelf: "center",
-    borderRadius: 5,
-    height: 50,
-    marginTop: 15,
-  },
-  icongroup: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  icontext: {
-    color: "#424242",
-    fontSize: 14,
-    fontWeight: "700",
-  },
+
   butongroup: {
-    margin: 15,
+    // margin: 10,
     padding: 10,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: "#fff",
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.3,
-    shadowRadius: 4.65,
-    borderRadius: 5,
-    elevation: 8,
   },
   body: {
     flex: 1,
-    padding: 15,
   },
-  card: {
-    width: "100%",
-    height: 90,
-    borderWidth: 1,
-    padding: 5,
-    borderColor: "lightgrey",
-    borderRadius: 5,
-    //  flexDirection: 'row',
-    alignItems: "flex-start",
-    justifyContent: "center",
-    marginBottom: 10,
-  },
-  lefttext: {
-    width: "35%",
-    color: "#424242",
-    fontWeight: "bold",
-    fontSize: 14,
-  },
-  righttext: { width: "65%", color: "#424242", fontSize: 14 },
-  info: {
-    flexDirection: "row",
-    width: "100%",
-    marginBottom: 5,
-  },
-  plus: {
-    fontSize: 16,
-    fontWeight: "bold",
-    color: "#252525",
-  },
+
   buttongradient: {
     alignSelf: "center",
     width: 100,
@@ -2026,6 +2720,184 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "lightgrey",
     marginBottom: 5,
+  },
+  iconcontainer: {
+    borderWidth: 2,
+    borderColor: "#fff",
+    borderRadius: 35,
+    padding: 10,
+    alignItems: "center",
+    justifyContent: "center",
+    width: 30,
+    height: 30,
+    alignSelf: "center",
+  },
+  newlefticon: {
+    tintColor: "#fff",
+    width: 20,
+    height: 20,
+  },
+  cizgiview: {
+    height: 40,
+    borderBottomWidth: 2,
+    borderColor: "#ff3d4e",
+    // width: 140,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  cizgisizview: {
+    // width: 140,
+    padding: 10,
+    alignItems: "center",
+    justifyContent: "center",
+    height: 40,
+  },
+  cizgitext: {
+    color: "#333333",
+    fontSize: 12,
+    fontWeight: "bold",
+    // textAlign: "center",
+  },
+  cizgisiztext: {
+    color: "#333333",
+    fontSize: 12,
+    fontWeight: "500",
+    // textAlign: "center",
+  },
+  headercard: {
+    width: "100%",
+    minHeight: 150,
+    backgroundColor: "#fff",
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 3,
+    },
+    shadowOpacity: 0.29,
+    shadowRadius: 4.65,
+
+    elevation: 7,
+    // margin: 5,
+    padding: 10,
+    borderRadius: 10,
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+  },
+  dairecontainer: {
+    margin: 5,
+    width: "30%",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  dairegradient: {
+    width: "100%",
+    height: 105,
+    borderRadius: 150,
+    padding: 5,
+  },
+  daireici: {
+    backgroundColor: "#fff",
+    borderRadius: 100,
+    width: "100%",
+    height: "100%",
+    alignItems: "center",
+    justifyContent: "flex-start",
+  },
+  filtrecontainer: {
+    width: "100%",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-around",
+    marginTop: 15,
+  },
+  dropdown: {
+    height: 45,
+    backgroundColor: "white",
+    borderRadius: 10,
+    padding: 5,
+    borderWidth: 1,
+    borderColor: "lightgrey",
+    width: "49%",
+    fontSize: 12,
+    marginRight: 5,
+    marginLeft: 5,
+  },
+  buttongradient: {
+    padding: 10,
+    borderRadius: 10,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    height: 45,
+  },
+  btntext: {
+    color: "#fff",
+    fontSize: 13,
+    fontWeight: "700",
+  },
+  newcard: {
+    width: "100%",
+    minHeight: 120,
+    marginTop: 15,
+    borderRadius: 15,
+    borderColor: "#B3B3B3",
+    borderWidth: 1,
+    padding: 10,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  leftcardtext: {
+    marginBottom: 5,
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#333333",
+  },
+  rightcardtext: {
+    marginBottom: 5,
+    fontSize: 14,
+    fontWeight: "500",
+    color: "#333333",
+  },
+  durumcardtext: {
+    marginBottom: 5,
+    fontSize: 14,
+    fontWeight: "700",
+    color: "#333333",
+  },
+  alttext: {
+    // alignSelf: "center",
+    fontSize: 16,
+    color: "#333333",
+    fontWeight: "bold",
+    // textAlign: "center",
+  },
+  secondalttext: {
+    fontSize: 14,
+    color: "#333333",
+  },
+  slide: {
+    // flex: 1,
+    justifyContent: "center",
+    // width: "100%",
+    padding: 10,
+    backgroundColor: "lightgrey",
+    height: 40,
+    width: "100%",
+    marginBottom: 0,
+    alignItems: "center",
+    borderRadius: 10,
+  },
+  secondslide: {
+    // flex: 1,
+    justifyContent: "center",
+    // width: "100%",
+    padding: 0,
+    height: 40,
+    width: "100%",
+    marginBottom: 0,
+    alignItems: "center",
   },
 });
 

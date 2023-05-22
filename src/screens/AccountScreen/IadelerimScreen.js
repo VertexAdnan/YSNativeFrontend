@@ -14,7 +14,7 @@ import {
 } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
 
-const IadelerimScreen = () => {
+const IadelerimScreen = ({ navigation }) => {
   const [modalDetay, setModalDetay] = useState(false);
   const [modalOdemedurum, setOdememodaldurum] = useState(false);
   const [iadecontrol, setIadecontrol] = useState(0);
@@ -22,6 +22,8 @@ const IadelerimScreen = () => {
   const [text, onChangeText] = useState("");
   const [value, setValue] = useState("");
   const [onaylaModal, setOnaylamodal] = useState(false);
+  const [filtre, setFiltre] = useState(6);
+  const [alttagid, setAlttagid] = useState("");
 
   // payback_status_id kısmı için
   // handle_status_id = () => {
@@ -40,10 +42,11 @@ const IadelerimScreen = () => {
 
   // tek bir iade için state kontrolu
   const [modalData, setModalData] = useState(null); // Modal için veri state'i
+
   useEffect(() => {
     console.log(modalData);
   }, [modalData]);
-  console.log(modalData);
+  console.log(filteredData);
 
   // listeyi getirmek için
   const [returnData, setReturnData] = useState([]);
@@ -76,7 +79,7 @@ const IadelerimScreen = () => {
   useEffect(() => {
     getReturns();
   }, []);
-  console.log(returnData);
+  console.log(modalData);
 
   // soru sor alanı açin post işlemi
   const [qa, setQa] = useState([]);
@@ -119,12 +122,25 @@ const IadelerimScreen = () => {
         start={{ x: 0, y: 0.5 }}
         end={{ x: 1, y: 0.5 }}
       >
+        <TouchableOpacity
+          onPress={() => navigation.goBack()}
+          style={styles.iconcontainer}
+        >
+          <Image
+            source={require("../../assets/icons/newleft.png")}
+            style={styles.newlefticon}
+          />
+        </TouchableOpacity>
         <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>
-          İade Detaylarım
+          İptal ve İadeler
         </Text>
+        <Text></Text>
       </LinearGradient>
       <View style={styles.butongroup}>
-        <Text style={styles.btntext}>Hızlı Filitre</Text>
+        <View style={styles.hizlifiltrecontainer}>
+          <Text style={styles.btntext}>Hızlı Filitre</Text>
+        </View>
+
         <ScrollView
           pagingEnabled={false}
           horizontal
@@ -132,151 +148,341 @@ const IadelerimScreen = () => {
         >
           <TouchableOpacity
             style={styles.hızlıfiltre}
-            onPress={() => handleFilter(0)}
+            onPress={() => setFiltre(6) || handleFilter(6)}
           >
-            <Text>İade Edildi</Text>
+            <Text
+              style={{
+                color: filtre === 6 ? "#ff6000" : "#333333",
+                fontWeight: "600",
+              }}
+            >
+              Tümü
+            </Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.hızlıfiltre}
-            onPress={() => handleFilter(1)}
+            onPress={() => setFiltre(0) || handleFilter(0)}
           >
-            <Text>İade Onaylandı</Text>
+            <Text
+              style={{
+                color: filtre === 0 ? "#ff6000" : "#333333",
+                fontWeight: "600",
+              }}
+            >
+              {/* İade Edildi */}
+              Hazırlanıyor
+            </Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.hızlıfiltre}
-            onPress={() => handleFilter(2)}
+            onPress={() => setFiltre(1) || handleFilter(1)}
           >
-            <Text>İade Ret Edildi</Text>
+            <Text
+              style={{
+                color: filtre === 1 ? "#ff6000" : "#333333",
+                fontWeight: "600",
+              }}
+            >
+              {/* İade Onaylandı */}
+              Kargoda
+            </Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.hızlıfiltre}
-            onPress={() => handleFilter(3)}
+            onPress={() => setFiltre(2) || handleFilter(2)}
           >
-            <Text>İade İtilaflı Ret Edildi </Text>
+            <Text
+              style={{
+                color: filtre === 2 ? "#ff6000" : "#333333",
+                fontWeight: "600",
+              }}
+            >
+              {/* İade Ret Edildi */}
+              Teslim Edildi
+            </Text>
+          </TouchableOpacity>
+          {/* <TouchableOpacity
+            style={styles.hızlıfiltre}
+            onPress={() => setFiltre(3) || handleFilter(3)}
+          >
+            <Text
+              style={{
+                color: filtre === 3 ? "#ff6000" : "#333333",
+                fontWeight: "600",
+              }}
+            >
+              İade İtilaflı Ret Edildi
+            </Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.hızlıfiltre}
-            onPress={() => handleFilter(4)}
+            onPress={() => setFiltre(4) || handleFilter(4)}
           >
-            <Text>Ödeme Bekleniyor</Text>
+            <Text
+              style={{
+                color: filtre === 4 ? "#ff6000" : "#333333",
+                fontWeight: "600",
+              }}
+            >
+              Ödeme Bekleniyor
+            </Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.hızlıfiltre}
-            onPress={() => handleFilter(5)}
+            onPress={() => setFiltre(5) || handleFilter(5)}
           >
-            <Text>Ödeme Gerçekleşti</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.hızlıfiltre}
-            onPress={() => handleFilter(6)}
-          >
-            <Text>Tümü</Text>
-          </TouchableOpacity>
+            <Text
+              style={{
+                color: filtre === 5 ? "#ff6000" : "#333333",
+                fontWeight: "600",
+              }}
+            >
+              Ödeme Gerçekleşti
+            </Text>
+          </TouchableOpacity> */}
         </ScrollView>
       </View>
       <ScrollView style={styles.body}>
-        {/* <Pressable
-          style={[styles.card, styles.flex]}
-          onPress={() => setModalDetay(true)}>
-          <View style={styles.cardbodyinfo}>
-            <View style={styles.leftinfo}>
-              <Text style={styles.leftinfotext}>Sipariş No</Text>
-              <Text style={styles.leftinfotext}>İade Tarihi</Text>
-              <Text style={styles.leftinfotext}>İade Durumu</Text>
-              <Text style={styles.leftinfotext}>İade Tutarı </Text>
-            </View>
-            <View style={styles.rightinfo}>
-              <Text style={styles.leftinfotext}>: 2202321254</Text>
-              <Text style={styles.leftinfotext}>: 25.01.2023 - 23:59</Text>
-              <Text style={styles.durum}>: İade Onay Bekliyor</Text>
-              <Text style={styles.leftinfotext}>: 704,99₺</Text>
-            </View>
-          </View>
-          <Image
-            source={require('../../assets/icons/rightarrow.png')}
-            resizeMode="stretch"
-            style={{
-              width: 40,
-              height: 40,
-            }}
-          />
-        </Pressable> */}
         {filteredData.length > 0
           ? filteredData.map((data) => (
-              <Pressable
-                style={[styles.card, styles.flex]}
-                onPress={() => {
-                  setModalDetay(true);
-                  setModalData(data);
-                  console.log(modalData);
-                }}
-                key={data.return_id}
-              >
-                <View style={styles.cardbodyinfo}>
-                  <View style={styles.leftinfo}>
-                    <Text style={styles.leftinfotext}>Sipariş No</Text>
-                    <Text style={styles.leftinfotext}>İade Tarihi</Text>
-                    <Text style={styles.leftinfotext}>İade Durumu</Text>
-                    <Text style={styles.leftinfotext}>İade Tutarı</Text>
+              <View style={styles.card}>
+                <Pressable
+                  style={[styles.cardicerik, styles.flex]}
+                  key={data.return_id}
+                >
+                  <View style={styles.cardbodyinfo}>
+                    <View
+                      style={{
+                        marginRight: 20,
+                        shadowColor: "#000",
+                        shadowOffset: {
+                          width: 0,
+                          height: 3,
+                        },
+                        shadowOpacity: 0.29,
+                        shadowRadius: 4.65,
+
+                        elevation: 7,
+                      }}
+                    >
+                      <Image
+                        source={require("../../assets/image/home/superfiyat1.jpeg")}
+                        style={[styles.leftimage, { zIndex: 1 }]}
+                        resizeMode="stretch"
+                      />
+                      <Image
+                        source={require("../../assets/image/home/superfiyat2.jpeg")}
+                        style={[
+                          styles.leftimage,
+                          { zIndex: 2, marginTop: -30 },
+                        ]}
+                        resizeMode="stretch"
+                      />
+                      <Image
+                        source={require("../../assets/image/home/superfiyat4.jpeg")}
+                        style={[
+                          styles.leftimage,
+                          { zIndex: 2, marginTop: -30 },
+                        ]}
+                        resizeMode="stretch"
+                      />
+                    </View>
+                    <View style={styles.leftinfo}>
+                      <Text style={styles.leftinfotext}>Sipariş No</Text>
+                      <Text style={styles.leftinfotext}>İşlem Tarihi</Text>
+
+                      <Text style={styles.leftinfotext}>İade Tutarı</Text>
+                    </View>
+                    <View style={styles.rightinfo}>
+                      <Text style={styles.leftinfotext}>: {data.order_id}</Text>
+                      <Text style={styles.leftinfotext}>
+                        : {data.return_date}
+                      </Text>
+
+                      <Text style={styles.leftinfotext}>
+                        : {data.return_total} TL
+                      </Text>
+                    </View>
                   </View>
-                  <View style={styles.rightinfo}>
-                    <Text style={styles.leftinfotext}>
-                      : {data.order_product_id}
-                    </Text>
-                    <Text style={styles.leftinfotext}>: {data.return_id}</Text>
-                    <Text style={styles.durum}>: {data.status}</Text>
-                    <Text style={styles.leftinfotext}>
-                      : {data.product_price} ₺
-                    </Text>
+                  <View style={styles.righticoncontainer}>
+                    <TouchableOpacity
+                      onPress={() => {
+                        setModalDetay(true);
+                        setModalData(data);
+                        console.log(modalData);
+                      }}
+                    >
+                      <Image
+                        source={require("../../assets/icons/rightarrow.png")}
+                        resizeMode="stretch"
+                        style={{
+                          width: 40,
+                          height: 40,
+                        }}
+                      />
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      onPress={() =>
+                        alttagid === ""
+                          ? setAlttagid(data.description)
+                          : alttagid !== data.description
+                          ? setAlttagid(data.description)
+                          : setAlttagid("")
+                      }
+                    >
+                      <Image
+                        source={require("../../assets/icons/updown.png")}
+                        resizeMode="stretch"
+                        style={{
+                          width: 20,
+                          height: 20,
+                          tintColor: "#4D4D4D",
+                        }}
+                      />
+                    </TouchableOpacity>
                   </View>
-                </View>
-                <Image
-                  source={require("../../assets/icons/rightarrow.png")}
-                  resizeMode="stretch"
-                  style={{
-                    width: 40,
-                    height: 40,
-                  }}
-                />
-              </Pressable>
+                </Pressable>
+                {alttagid === data.description && (
+                  <View style={styles.alttagcontainer}>
+                    <View style={styles.alttagheader}>
+                      <Text style={styles.alttagheadertext}>Satıcı</Text>
+                      <Text style={styles.alttagheadertext}>Ödeme Durumu</Text>
+                      <Text style={styles.alttagheadertext}>Durumu</Text>
+                    </View>
+                    <View style={styles.alttagheaderbody}>
+                      <Text style={styles.alttagheaderbodytext}>
+                        {data.seller_name}
+                      </Text>
+                      <Text style={styles.alttagheaderbodytext}>
+                        {data.reason}
+                      </Text>
+                      <Text style={styles.alttagheaderbodytext}>
+                        {data.status}
+                      </Text>
+                    </View>
+                  </View>
+                )}
+              </View>
             ))
           : returnData.map((data) => (
-              <Pressable
-                style={[styles.card, styles.flex]}
-                onPress={() => {
-                  setModalDetay(true);
-                  setModalData(data);
-                  console.log(modalData);
-                }}
-                key={data.return_id}
-              >
-                <View style={styles.cardbodyinfo}>
-                  <View style={styles.leftinfo}>
-                    <Text style={styles.leftinfotext}>Sipariş No</Text>
-                    <Text style={styles.leftinfotext}>İade Tarihi</Text>
-                    <Text style={styles.leftinfotext}>İade Durumu</Text>
-                    <Text style={styles.leftinfotext}>İade Tutarı</Text>
+              <View style={styles.card}>
+                <Pressable
+                  style={[styles.cardicerik, styles.flex]}
+                  key={data.return_id}
+                >
+                  <View style={styles.cardbodyinfo}>
+                    <View
+                      style={{
+                        marginRight: 20,
+                        shadowColor: "#000",
+                        shadowOffset: {
+                          width: 0,
+                          height: 3,
+                        },
+                        shadowOpacity: 0.29,
+                        shadowRadius: 4.65,
+
+                        elevation: 7,
+                      }}
+                    >
+                      <Image
+                        source={require("../../assets/image/home/superfiyat1.jpeg")}
+                        style={[styles.leftimage, { zIndex: 1 }]}
+                        resizeMode="stretch"
+                      />
+                      <Image
+                        source={require("../../assets/image/home/superfiyat2.jpeg")}
+                        style={[
+                          styles.leftimage,
+                          { zIndex: 2, marginTop: -30 },
+                        ]}
+                        resizeMode="stretch"
+                      />
+                      <Image
+                        source={require("../../assets/image/home/superfiyat4.jpeg")}
+                        style={[
+                          styles.leftimage,
+                          { zIndex: 2, marginTop: -30 },
+                        ]}
+                        resizeMode="stretch"
+                      />
+                    </View>
+                    <View style={styles.leftinfo}>
+                      <Text style={styles.leftinfotext}>Sipariş No</Text>
+                      <Text style={styles.leftinfotext}>İşlem Tarihi</Text>
+
+                      <Text style={styles.leftinfotext}>İade Tutarı</Text>
+                    </View>
+                    <View style={styles.rightinfo}>
+                      <Text style={styles.leftinfotext}>: {data.order_id}</Text>
+                      <Text style={styles.leftinfotext}>
+                        : {data.return_date}
+                      </Text>
+
+                      <Text style={styles.leftinfotext}>
+                        : {data.return_total} TL
+                      </Text>
+                    </View>
                   </View>
-                  <View style={styles.rightinfo}>
-                    <Text style={styles.leftinfotext}>
-                      : {data.order_product_id}
-                    </Text>
-                    <Text style={styles.leftinfotext}>: {data.return_id}</Text>
-                    <Text style={styles.durum}>: {data.status}</Text>
-                    <Text style={styles.leftinfotext}>
-                      : {data.product_price} ₺
-                    </Text>
+                  <View style={styles.righticoncontainer}>
+                    <TouchableOpacity
+                      onPress={() => {
+                        setModalDetay(true);
+                        setModalData(data);
+                        console.log(modalData);
+                      }}
+                    >
+                      <Image
+                        source={require("../../assets/icons/rightarrow.png")}
+                        resizeMode="stretch"
+                        style={{
+                          width: 40,
+                          height: 40,
+                        }}
+                      />
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      onPress={() =>
+                        alttagid === ""
+                          ? setAlttagid(data.description)
+                          : alttagid !== data.description
+                          ? setAlttagid(data.description)
+                          : setAlttagid("")
+                      }
+                    >
+                      <Image
+                        source={require("../../assets/icons/updown.png")}
+                        resizeMode="stretch"
+                        style={{
+                          width: 20,
+                          height: 20,
+                          tintColor: "#4D4D4D",
+                        }}
+                      />
+                    </TouchableOpacity>
                   </View>
-                </View>
-                <Image
-                  source={require("../../assets/icons/rightarrow.png")}
-                  resizeMode="stretch"
-                  style={{
-                    width: 40,
-                    height: 40,
-                  }}
-                />
-              </Pressable>
+                </Pressable>
+                {alttagid === data.description && (
+                  <View style={styles.alttagcontainer}>
+                    <View style={styles.alttagheader}>
+                      <Text style={styles.alttagheadertext}>Satıcı</Text>
+                      <Text style={styles.alttagheadertext}>Ödeme Durumu</Text>
+                      <Text style={styles.alttagheadertext}>Durumu</Text>
+                    </View>
+                    <View style={styles.alttagheaderbody}>
+                      <Text style={styles.alttagheaderbodytext}>
+                        {data.seller_name}
+                      </Text>
+                      <Text style={styles.alttagheaderbodytext}>
+                        {data.reason}
+                      </Text>
+                      <Text style={styles.alttagheaderbodytext}>
+                        {data.status}
+                      </Text>
+                    </View>
+                  </View>
+                )}
+              </View>
             ))}
       </ScrollView>
       <Modal
@@ -295,13 +501,115 @@ const IadelerimScreen = () => {
             start={{ x: 0, y: 0.5 }}
             end={{ x: 1, y: 0.5 }}
           >
+            <TouchableOpacity
+              onPress={() => setModalDetay(false)}
+              style={styles.iconcontainer}
+            >
+              <Image
+                source={require("../../assets/icons/newleft.png")}
+                style={styles.newlefticon}
+              />
+            </TouchableOpacity>
             <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>
-              İade Detaylarım
+              İptal ve İadeler
             </Text>
+            <Text></Text>
           </LinearGradient>
           <View style={styles.modalView}>
             <ScrollView>
               <View style={styles.modalheader}>
+                <View style={styles.modalheaderleft}>
+                  <Text style={styles.btntext}>Satıcı</Text>
+                </View>
+                <View style={styles.modalheaderRight}>
+                  <Image
+                    style={styles.kargoicon}
+                    resizeMode="stretch"
+                    source={require("../../assets/icons/hepsijet-kargo.png")}
+                  />
+                  <LinearGradient
+                    colors={["#3AADFC", "#3A83FC"]}
+                    style={styles.saticiyasorgradient}
+                    start={{ x: 0, y: 0.5 }}
+                    end={{ x: 1, y: 0.5 }}
+                  >
+                    <Pressable
+                      onPress={() => {
+                        setSaticiyasor(true);
+                      }}
+                    >
+                      <Text
+                        style={{
+                          color: "#fff",
+                          fontSize: 14,
+                          fontWeight: "700",
+                        }}
+                      >
+                        Satıcıya Sor?
+                      </Text>
+                    </Pressable>
+                  </LinearGradient>
+                </View>
+              </View>
+              <Text>
+                İade işleminiz satıcı tarafından onaylandığında 277,01 TL
+                tutarındaki geri ödemeniz ****5025 numaralı banka kartınıza iade
+                edilecektir.
+              </Text>
+              <View style={styles.card}>
+                <View style={styles.cardheader}>
+                  <Text style={styles.headertext} numberOfLines={2}>
+                    {modalData?.product_name}
+                  </Text>
+                </View>
+                <View style={styles.cardbody}>
+                  <Image
+                    source={{ uri: modalData?.image }}
+                    resizeMode="stretch"
+                    style={{
+                      width: 65,
+                      height: 65,
+                      borderRadius: 10,
+                      marginRight: 2,
+                    }}
+                  />
+                  <View style={styles.cardbodyinfo}>
+                    <View style={styles.leftinfo}>
+                      <Text style={styles.leftinfotext}>Adet</Text>
+                      <Text style={styles.leftinfotext}>Ürün Fiyatı</Text>
+                      <Text style={styles.leftinfotext}>Sipariş Tutarı</Text>
+                      <Text style={styles.leftinfotext}>İade Sebebi</Text>
+                      <Text style={styles.leftinfotext}>İade Red Sebebi</Text>
+                    </View>
+                    <View style={styles.rightinfo}>
+                      <Text style={styles.leftinfotext}>
+                        : {modalData?.quantity}
+                      </Text>
+                      <Text style={styles.leftinfotext}>
+                        : {modalData?.product_price}
+                      </Text>
+                      <Text style={styles.leftinfotext}>
+                        : {modalData?.return_total} TL
+                      </Text>
+                      <Text style={styles.durum}>
+                        : İade {modalData?.description}
+                      </Text>
+                      <Text style={styles.leftinfotext}>
+                        : {modalData?.reason}
+                      </Text>
+                    </View>
+                  </View>
+                </View>
+                <View style={styles.cardfooter}>
+                  <TouchableOpacity style={styles.degerlendir}>
+                    <Text style={styles.sepettext}>Değerlendir</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity style={styles.sepet}>
+                    <Text style={styles.sepettext}>Sepete Ekle</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+              {/* <View style={styles.modalheader}>
                 <Text style={styles.durum}>
                   Sipariş No : {modalData?.order_product_id}
                 </Text>
@@ -356,15 +664,6 @@ const IadelerimScreen = () => {
                       </Text>
                     </View>
                   </View>
-                  {/* <Image
-                    source={require("../../assets/icons/account/hepsijet.png")}
-                    resizeMode="stretch"
-                    style={{
-                      width: 55,
-                      height: 20,
-                      marginLeft: -30,
-                    }}
-                  /> */}
                 </View>
                 <View style={styles.cardfooter}>
                   <TouchableOpacity style={styles.sepet}>
@@ -397,282 +696,11 @@ const IadelerimScreen = () => {
                     <Text style={styles.saticiyasortext}>Satıcıya Sor?</Text>
                   </TouchableOpacity>
                 </View>
-              </View>
-              {/* <View style={styles.card}>
-                <View style={styles.cardheader}>
-                  <Text style={styles.headertext} numberOfLines={2}>
-                    Kablosuz Yaka Mikrofonu 3.5mm çok yönlü kondenser yaka
-                    mikrofon
-                  </Text>
-                </View>
-                <View style={styles.cardbody}>
-                  <Image
-                    source={require('../../assets/image/home/superfiyat1.jpeg')}
-                    resizeMode="stretch"
-                    style={{
-                      width: 65,
-                      height: 65,
-                      borderRadius: 10,
-                      marginRight: 2,
-                    }}
-                  />
-                  <View style={styles.cardbodyinfo}>
-                    <View style={styles.leftinfo}>
-                      <Text style={styles.leftinfotext}>İade Tarihi</Text>
-                      <Text style={styles.leftinfotext}>İade Miktarı</Text>
-                      <Text style={styles.leftinfotext}>İade Tutarı </Text>
-                      <Text style={styles.leftinfotext}>İade Durumu</Text>
-                      <Text style={styles.leftinfotext}>İade Sebebi</Text>
-                      <Text style={styles.leftinfotext}>Satıcı</Text>
-                    </View>
-                    <View style={styles.rightinfo}>
-                      <Text style={styles.leftinfotext}>: 24.02.2023</Text>
-                      <Text style={styles.leftinfotext}>: 10</Text>
-                      <Text style={styles.leftinfotext}>: 475,00</Text>
-                      <Text style={styles.durum}>: İade Onay Bekliyor</Text>
-                      <Text style={styles.leftinfotext}>
-                        : Eksik Hatalı Ürün
-                      </Text>
-                      <Text style={styles.leftinfotext}>: Alan Şanslı</Text>
-                    </View>
-                  </View>
-                  <Image
-                    source={require('../../assets/icons/account/hepsijet.png')}
-                    resizeMode="stretch"
-                    style={{
-                      width: 55,
-                      height: 20,
-                      marginLeft: -30,
-                    }}
-                  />
-                </View>
-                <View style={styles.cardfooter}>
-                  <TouchableOpacity style={styles.sepet}>
-                    <Text style={styles.sepettext}>Sepete Ekle</Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    onPress={() => setOdememodaldurum(true)}
-                    style={styles.odemedurum}>
-                    <Text style={styles.odemedurumtext}>Ödeme Durumu</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() => setSaticiyasor(true)}
-                    style={styles.saticiyasor}>
-                    <Image
-                      source={require('../../assets/icons/account/soru.png')}
-                      resizeMode="stretch"
-                      style={{
-                        width: 20,
-                        height: 20,
-                        marginRight: 5,
-                      }}
-                    />
-                    <Text style={styles.saticiyasortext}>Satıcıya Sor?</Text>
-                  </TouchableOpacity>
-                </View>
               </View> */}
             </ScrollView>
-            <LinearGradient
-              colors={["#fda13d", "#ff3d4e"]}
-              style={styles.buttongradient}
-              start={{ x: 0, y: 0.5 }}
-              end={{ x: 1, y: 0.5 }}
-            >
-              <Pressable onPress={() => setModalDetay(!modalDetay)}>
-                <Text
-                  style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}
-                >
-                  Kapat
-                </Text>
-              </Pressable>
-            </LinearGradient>
           </View>
         </SafeAreaView>
 
-        <Modal
-          animationType="slide"
-          transparent={true}
-          visible={modalOdemedurum}
-          onRequestClose={() => {
-            Alert.alert("Modal has been closed.");
-            setOdememodaldurum(!modalOdemedurum);
-          }}
-        >
-          <View style={styles.centeredView}>
-            {iadecontrol == 0 && (
-              <View style={styles.firstmodalView}>
-                <Text
-                  style={{ fontSize: 18, color: "#ff6000", fontWeight: "bold" }}
-                >
-                  İade Onay Bekliyor
-                </Text>
-                <Text style={[styles.modalText, { marginTop: 20 }]}>
-                  İade işleminiz satıcı tarafından onaylandığında{" "}
-                  {modalData?.product_price} TL tutarındaki geri ödemeniz
-                  ****5025 numaralı banka kartınıza iade edilecektir.
-                </Text>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <LinearGradient
-                    colors={["#fda13d", "#ff3d4e"]}
-                    style={styles.buttongradient}
-                    start={{ x: 0, y: 0.5 }}
-                    end={{ x: 1, y: 0.5 }}
-                  >
-                    <Pressable
-                      onPress={() => setOdememodaldurum(!modalOdemedurum)}
-                    >
-                      <Text
-                        style={{
-                          color: "#fff",
-                          fontSize: 18,
-                          fontWeight: "700",
-                        }}
-                      >
-                        Kapat
-                      </Text>
-                    </Pressable>
-                  </LinearGradient>
-                </View>
-              </View>
-            )}
-            {iadecontrol == 1 && (
-              <View style={styles.firstmodalView}>
-                <Text
-                  style={{ fontSize: 18, color: "#009640", fontWeight: "bold" }}
-                >
-                  İade Onaylandı
-                </Text>
-                <Text
-                  style={{
-                    fontSize: 16,
-                    color: "grey",
-                    fontWeight: "bold",
-                    marginTop: 5,
-                  }}
-                >
-                  iade Onay Tarihi : {modalData?.return_date}
-                </Text>
-                <Text style={[styles.modalText, { marginTop: 20 }]}>
-                  İade işleminiz satıcı tarafından onaylandığında{" "}
-                  {modalData?.product_price} TL tutarındaki geri ödemeniz
-                  ****5025 numaralı banka kartınıza iade edilecektir.
-                </Text>
-                <Text
-                  style={{
-                    fontSize: 16,
-                    color: "red",
-                    marginTop: 5,
-                    marginBottom: 10,
-                  }}
-                >
-                  Bankanızın bu tutarı kartınıza yansıtma süresi en geç 2 iş
-                  günüdür. Bu süre bankanız tarafından belirlenir. Belirtilen
-                  süre geçmesine rağmen geri ödemeniz yapılmadıysa bankanızla
-                  iletişime geçebilirsiniz.
-                </Text>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <LinearGradient
-                    colors={["#fda13d", "#ff3d4e"]}
-                    style={styles.buttongradient}
-                    start={{ x: 0, y: 0.5 }}
-                    end={{ x: 1, y: 0.5 }}
-                  >
-                    <Pressable
-                      onPress={() => setOdememodaldurum(!modalOdemedurum)}
-                    >
-                      <Text
-                        style={{
-                          color: "#fff",
-                          fontSize: 18,
-                          fontWeight: "700",
-                        }}
-                      >
-                        Kapat
-                      </Text>
-                    </Pressable>
-                  </LinearGradient>
-                </View>
-              </View>
-            )}
-            {iadecontrol == 2 && (
-              <View style={styles.firstmodalView}>
-                <Text
-                  style={{ fontSize: 18, color: "red", fontWeight: "bold" }}
-                >
-                  İade Ret Edildi
-                </Text>
-
-                <Text style={[styles.modalText, { marginTop: 20 }]}>
-                  İade ettiğiniz ürün, Kullanılmış Ürün gerekçesi ile satıcı
-                  tarafından ret edilmiştir.Ürün en kısa sürede tarafınıza
-                  tekrar kargolanacaktır.
-                </Text>
-                <View
-                  style={{
-                    backgroundColor: "#f5f5f5",
-                    padding: 10,
-                    borderRadius: 5,
-                  }}
-                >
-                  <Text
-                    style={{
-                      fontSize: 16,
-                      color: "#424242",
-                      marginTop: 5,
-                      marginBottom: 10,
-                    }}
-                  >
-                    Soru ve şikayetleriniz için 0850 2595995 numaralı müşteri
-                    hizmetleri numaramızdan müşteri temsilcilerimiz ile
-                    görüşebilirsiniz.
-                  </Text>
-                </View>
-
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <LinearGradient
-                    colors={["#fda13d", "#ff3d4e"]}
-                    style={styles.buttongradient}
-                    start={{ x: 0, y: 0.5 }}
-                    end={{ x: 1, y: 0.5 }}
-                  >
-                    <Pressable
-                      onPress={() => setOdememodaldurum(!modalOdemedurum)}
-                    >
-                      <Text
-                        style={{
-                          color: "#fff",
-                          fontSize: 18,
-                          fontWeight: "700",
-                        }}
-                      >
-                        Kapat
-                      </Text>
-                    </Pressable>
-                  </LinearGradient>
-                </View>
-              </View>
-            )}
-          </View>
-        </Modal>
         {/* satıcıya sor */}
         <Modal
           animationType="slide"
@@ -904,17 +932,17 @@ const styles = StyleSheet.create({
     height: 50,
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
-    padding: 15,
+    justifyContent: "space-between",
+    padding: 10,
   },
   flex: {
     flexDirection: "row",
-    alignItems: "center",
+
     justifyContent: "space-between",
   },
   butongroup: {
     margin: 10,
-    padding: 15,
+    padding: 10,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
@@ -926,15 +954,25 @@ const styles = StyleSheet.create({
     },
     shadowOpacity: 0.3,
     shadowRadius: 4.65,
-    borderRadius: 5,
+    borderRadius: 10,
     elevation: 8,
   },
+  hizlifiltrecontainer: {
+    width: "25%",
+    padding: 5,
+    borderRightColor: "#4D4D4D",
+    borderRightWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: 10,
+  },
+
   btntext: {
     fontWeight: "bold",
-    width: "30%",
+    color: "#333333",
   },
   hızlıfiltre: {
-    marginRight: 10,
+    marginRight: 12,
   },
   body: {
     flex: 1,
@@ -942,16 +980,22 @@ const styles = StyleSheet.create({
   },
   card: {
     width: "100%",
-    // height: 270,
-    borderWidth: 1,
-    borderColor: "grey",
+    minHeight: 110,
     backgroundColor: "#fff",
-    borderRadius: 5,
-    padding: 10,
+    borderRadius: 10,
+    // padding: 10,
     marginBottom: 10,
+
+    borderWidth: 1,
+    borderColor: "#B3B3B3",
+    marginTop: 10,
+  },
+  cardicerik: {
+    padding: 10,
   },
   cardheader: {
     width: "90%",
+    padding: 10,
   },
   headertext: {
     fontSize: 16,
@@ -967,20 +1011,21 @@ const styles = StyleSheet.create({
   cardbodyinfo: {
     height: "100%",
     flexDirection: "row",
-    alignItems: "center",
+    alignItems: "flex-start",
     justifyContent: "space-between",
+    padding: 10,
   },
   leftinfo: {
     marginRight: 5,
   },
   leftinfotext: {
-    fontSize: 16,
+    fontSize: 12,
     fontWeight: "600",
-    color: "#424242",
+    color: "#333333",
     marginBottom: 5,
   },
   durum: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: "bold",
     color: "#424242",
     marginBottom: 5,
@@ -988,13 +1033,20 @@ const styles = StyleSheet.create({
   cardfooter: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
+    justifyContent: "flex-end",
     marginTop: 20,
+    marginBottom: 10,
   },
   sepet: {
     backgroundColor: "#ff6000",
     padding: 10,
-    borderRadius: 5,
+    borderRadius: 10,
+    marginRight: 5,
+  },
+  degerlendir: {
+    backgroundColor: "#BC2DFF",
+    padding: 10,
+    borderRadius: 10,
     marginRight: 5,
   },
   sepettext: {
@@ -1078,6 +1130,7 @@ const styles = StyleSheet.create({
     padding: 10,
     margin: 10,
   },
+
   modalheader: {
     margin: 10,
   },
@@ -1102,6 +1155,102 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "bold",
     marginBottom: 5,
+  },
+  iconcontainer: {
+    borderWidth: 2,
+    borderColor: "#fff",
+    borderRadius: 35,
+    padding: 10,
+    alignItems: "center",
+    justifyContent: "center",
+    width: 30,
+    height: 30,
+    alignSelf: "center",
+  },
+  newlefticon: {
+    tintColor: "#fff",
+    width: 20,
+    height: 20,
+  },
+  leftimage: {
+    width: 45,
+    height: 45,
+    borderRadius: 40,
+    borderWidth: 1,
+    borderColor: "lightgrey",
+  },
+  righticoncontainer: {
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  alttagcontainer: {
+    // height: 100,
+    width: "100%",
+    marginTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: "#B3B3B3",
+    padding: 10,
+  },
+  alttagheader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 10,
+  },
+  alttagheadertext: {
+    color: "#333333",
+    fontWeight: "700",
+    textDecorationLine: "underline",
+  },
+  alttagheaderbody: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 10,
+  },
+  alttagheaderbodytext: {
+    color: "#333333",
+    fontWeight: "500",
+  },
+  modalheader: {
+    margin: 10,
+    padding: 10,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    backgroundColor: "#e6e6e6",
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 4.65,
+    borderRadius: 10,
+    elevation: 8,
+  },
+  modalheaderleft: {
+    width: "30%",
+    padding: 5,
+    borderRightColor: "#4D4D4D",
+    borderRightWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: 10,
+  },
+  saticiyasorgradient: {
+    alignItems: "center",
+    padding: 10,
+    borderRadius: 10,
+  },
+  modalheaderRight: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  kargoicon: {
+    width: 55,
+    height: 35,
+    marginRight: 10,
   },
 });
 

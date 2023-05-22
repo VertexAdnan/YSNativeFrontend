@@ -87,7 +87,7 @@ const Offer = ({ title, secondScroll, type }) => {
           products.map((item, index) => (
             <TouchableOpacity
               onPress={() =>
-                navigation.navigate("Category", {
+                navigation.navigate("Home", {
                   screen: "Urun Detayı",
                   params: {
                     id: item.product_id,
@@ -451,6 +451,8 @@ const styles = StyleSheet.create({
     padding: 5,
     width: "100%",
     alignItems: "center",
+    borderColor: "lightgrey",
+    borderRadius: 10
   },
 });
 export default Offer;

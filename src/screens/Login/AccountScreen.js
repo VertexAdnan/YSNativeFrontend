@@ -18,27 +18,38 @@ const AccountScreen = () => {
   const navigation = useNavigation();
 
   const cikisyap = () => {
-    console.log("logout")
+    // console.log("logout");
     navigation.navigate("Ana Sayfa");
-     logout();
-   
+    // logout();
   };
 
+  const cikis = () => {
+    // console.log("logout");
+    navigation.navigate("Ana Sayfa");
+    logout();
+  };
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.card}>
         <View style={styles.boxone}>
           <Image
-            source={require("../../assets/icons/home/yapisepetilogo.png")}
+            source={require("../../assets/icons/musteripaneli/ys_logo.png")}
             resizeMode="contain"
             style={{
               width: 120,
               height: 60,
             }}
           />
-          <View style={styles.boxoneright}>
+          <TouchableOpacity
+            onPress={() =>
+              navigation.navigate("Home", {
+                screen: "BildirimlerScreen",
+              })
+            }
+            style={styles.boxoneright}
+          >
             <Image
-              source={require("../../assets/icons/account/bildirim.png")}
+              source={require("../../assets/icons/musteripaneli/zil.png")}
               resizeMode="contain"
               style={{
                 width: 25,
@@ -49,9 +60,16 @@ const AccountScreen = () => {
             <View style={styles.ys}>
               <Text style={styles.ystext}>YS</Text>
             </View>
-          </View>
+          </TouchableOpacity>
         </View>
         <View style={styles.boxtwo}>
+          <TextInput
+            style={styles.input}
+            placeholder="Ürün,Kategori,Marka,Satıcı"
+            autoCapitalize="characters"
+            placeholderTextColor={"grey"}
+            numberOfLines={1}
+          />
           <Image
             source={require("../../assets/icons/home/search.png")}
             resizeMode="contain"
@@ -59,13 +77,6 @@ const AccountScreen = () => {
               width: 30,
               height: 30,
             }}
-          />
-          <TextInput
-            style={styles.input}
-            placeholder="Ürün,kategori veya mağaza ara"
-            autoCapitalize="characters"
-            placeholderTextColor={"grey"}
-            numberOfLines={1}
           />
         </View>
       </View>
@@ -76,6 +87,7 @@ const AccountScreen = () => {
             alignItems: "center",
             justifyContent: "flex-start",
             flexWrap: "wrap",
+            marginBottom: 20,
           }}
         >
           <TouchableOpacity
@@ -84,10 +96,10 @@ const AccountScreen = () => {
                 screen: "AccountSetting",
               })
             }
-            style={[styles.bodycard, { backgroundColor: "#F7D359" }]}
+            style={styles.bodycard}
           >
             <Image
-              source={require("../../assets/icons/account/hesap.png")}
+              source={require("../../assets/icons/musteripaneli/hesapayarlarim.png")}
               resizeMode="contain"
               style={{
                 width: 50,
@@ -102,10 +114,10 @@ const AccountScreen = () => {
                 screen: "SiparislerimScreen",
               })
             }
-            style={[styles.bodycard, { backgroundColor: "#D1AF94" }]}
+            style={styles.bodycard}
           >
             <Image
-              source={require("../../assets/icons/account/Siparislerim.png")}
+              source={require("../../assets/icons/musteripaneli/siparislerim.png")}
               resizeMode="contain"
               style={{
                 width: 50,
@@ -120,10 +132,10 @@ const AccountScreen = () => {
                 screen: "IadelerimScreen",
               })
             }
-            style={[styles.bodycard, { backgroundColor: "#BC8EBF" }]}
+            style={styles.bodycard}
           >
             <Image
-              source={require("../../assets/icons/account/iadelerim.png")}
+              source={require("../../assets/icons/musteripaneli/iadelerim.png")}
               resizeMode="contain"
               style={{
                 width: 50,
@@ -132,16 +144,36 @@ const AccountScreen = () => {
             />
             <Text style={styles.bodycardtext}>İadelerim</Text>
           </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() =>
+              navigation.navigate("Home", {
+                screen: "Takipettigimsatici",
+              })
+            }
+            style={styles.bodycard}
+          >
+            <Image
+              source={require("../../assets/icons/musteripaneli/takipettigimmagazalar.png")}
+              // resizeMode="contain"
+              style={{
+                width: 70,
+                height: 50,
+              }}
+            />
+            <Text style={styles.bodycardtext}>Takip Ettiğim Mağazalar</Text>
+          </TouchableOpacity>
+
           <TouchableOpacity
             onPress={() =>
               navigation.navigate("Home", {
                 screen: "SorularimScreen",
               })
             }
-            style={[styles.bodycard, { backgroundColor: "#97D5E0" }]}
+            style={styles.bodycard}
           >
             <Image
-              source={require("../../assets/icons/account/Sorularim.png")}
+              source={require("../../assets/icons/musteripaneli/sorularim.png")}
               resizeMode="contain"
               style={{
                 width: 50,
@@ -153,49 +185,13 @@ const AccountScreen = () => {
           <TouchableOpacity
             onPress={() =>
               navigation.navigate("Home", {
-                screen: "FaturaAdreslerimScreen",
-              })
-            }
-            style={[styles.bodycard, { backgroundColor: "#51506F" }]}
-          >
-            <Image
-              source={require("../../assets/icons/account/fatura.png")}
-              resizeMode="contain"
-              style={{
-                width: 50,
-                height: 50,
-              }}
-            />
-            <Text style={styles.bodycardtext}>Fatura Adreslerim</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() =>
-              navigation.navigate("Home", {
-                screen: "TeslimatAdreslerimScreen",
-              })
-            }
-            style={[styles.bodycard, { backgroundColor: "#88B14B" }]}
-          >
-            <Image
-              source={require("../../assets/icons/account/teslimat.png")}
-              resizeMode="contain"
-              style={{
-                width: 50,
-                height: 50,
-              }}
-            />
-            <Text style={styles.bodycardtext}>Teslimat Adreslerim</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() =>
-              navigation.navigate("Home", {
                 screen: "YorumlarimScreen",
               })
             }
-            style={[styles.bodycard, { backgroundColor: "#B79186" }]}
+            style={styles.bodycard}
           >
             <Image
-              source={require("../../assets/icons/account/Yorumlarim.png")}
+              source={require("../../assets/icons/musteripaneli/yorumlarim.png")}
               resizeMode="contain"
               style={{
                 width: 50,
@@ -210,10 +206,10 @@ const AccountScreen = () => {
                 screen: "KuponlarimScreen",
               })
             }
-            style={[styles.bodycard, { backgroundColor: "#3F666B" }]}
+            style={styles.bodycard}
           >
             <Image
-              source={require("../../assets/icons/account/Kuponlarim.png")}
+              source={require("../../assets/icons/musteripaneli/kuponlarim.png")}
               resizeMode="contain"
               style={{
                 width: 50,
@@ -228,20 +224,56 @@ const AccountScreen = () => {
                 screen: "HarcaKazanScreen",
               })
             }
-            style={[styles.bodycard, { backgroundColor: "#Ff9698" }]}
+            style={styles.bodycard}
           >
             <Image
-              source={require("../../assets/icons/account/loyalty.png")}
+              source={require("../../assets/icons/musteripaneli/harcakazan.png")}
               resizeMode="contain"
               style={{
                 width: 50,
                 height: 50,
-                tintColor: "#fff",
               }}
             />
             <Text style={styles.bodycardtext}>Harca Kazan</Text>
           </TouchableOpacity>
           <TouchableOpacity
+            onPress={() =>
+              navigation.navigate("Home", {
+                screen: "TeslimatAdreslerimScreen",
+              })
+            }
+            style={styles.bodycard}
+          >
+            <Image
+              source={require("../../assets/icons/musteripaneli/teslimatadreslerim.png")}
+              resizeMode="contain"
+              style={{
+                width: 50,
+                height: 50,
+              }}
+            />
+            <Text style={styles.bodycardtext}>Teslimat Adreslerim</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() =>
+              navigation.navigate("Home", {
+                screen: "FaturaAdreslerimScreen",
+              })
+            }
+            style={styles.bodycard}
+          >
+            <Image
+              source={require("../../assets/icons/musteripaneli/faturaadreslerim.png")}
+              resizeMode="contain"
+              style={{
+                width: 50,
+                height: 50,
+              }}
+            />
+            <Text style={styles.bodycardtext}>Fatura Adreslerim</Text>
+          </TouchableOpacity>
+
+          {/* <TouchableOpacity
             onPress={() =>
               navigation.navigate("Home", {
                 screen: "BildirimlerScreen",
@@ -258,16 +290,31 @@ const AccountScreen = () => {
               }}
             />
             <Text style={styles.bodycardtext}>Bildirimler</Text>
-          </TouchableOpacity>
+          </TouchableOpacity> */}
+
           <TouchableOpacity
-            onPress={cikisyap}
-            style={[styles.bodycard, { backgroundColor: "#EF562D" }]}
+            onPress={() =>
+              navigation.navigate("Home", {
+                screen: "Yapisepetiakademi",
+              })
+            }
+            style={styles.bodycard}
           >
+            <Image
+              source={require("../../assets/icons/musteripaneli/akademi.png")}
+              resizeMode="stretch"
+              style={{
+                width: 85,
+                height: 85,
+              }}
+            />
+          </TouchableOpacity>
+          <TouchableOpacity onPress={cikisyap} style={styles.bodycard}>
             {isLoading ? (
               <ActivityIndicator size="small" color="#fff" />
             ) : (
               <Image
-                source={require("../../assets/icons/account/Cikis.png")}
+                source={require("../../assets/icons/musteripaneli/ys_icon.png")}
                 resizeMode="contain"
                 style={{
                   width: 50,
@@ -276,7 +323,23 @@ const AccountScreen = () => {
               />
             )}
 
-            <Text style={styles.bodycardtext}>Çıkış</Text>
+            <Text style={styles.bodycardtext}>Alışverişe Devam Et</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={cikis} style={styles.bodycard}>
+            {isLoading ? (
+              <ActivityIndicator size="small" color="#fff" />
+            ) : (
+              <Image
+                source={require("../../assets/icons/logout2.png")}
+                resizeMode="contain"
+                style={{
+                  width: 50,
+                  height: 50,
+                }}
+              />
+            )}
+
+            <Text style={styles.bodycardtext}>Çıkış Yap</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>
@@ -292,14 +355,6 @@ const styles = StyleSheet.create({
   card: {
     height: 120,
     backgroundColor: "#fff",
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 5,
-    },
-    shadowOpacity: 0.27,
-    shadowRadius: 2.65,
-    elevation: 6,
   },
   boxone: {
     flexDirection: "row",
@@ -316,31 +371,25 @@ const styles = StyleSheet.create({
   },
   boxtwo: {
     backgroundColor: "#fff",
-    padding: 5,
+    padding: 10,
     margin: 10,
     borderRadius: 10,
     flexDirection: "row",
     borderWidth: 1,
     borderColor: "#95a99b",
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 1,
-    },
-    shadowOpacity: 0.22,
-    shadowRadius: 2.22,
-    elevation: 3,
     alignItems: "center",
     marginTop: 10,
+    height: 40,
   },
   input: {
-    width: "85%",
-    fontSize: 16,
+    fontSize: 14,
     height: "100%",
+    padding: 0,
+    flex: 1,
   },
   ys: {
-    borderWidth: 2,
-    borderColor: "#252525",
+    borderWidth: 1,
+    borderColor: "#333333",
     borderRadius: 50,
     padding: 8,
   },
@@ -354,11 +403,11 @@ const styles = StyleSheet.create({
   },
   bodycard: {
     width: "30%",
-    height: 120,
+    height: 110,
     alignItems: "center",
-    justifyContent: "center",
+    justifyContent: "flex-start",
     margin: 5,
-    borderRadius: 5,
+    borderRadius: 10,
     shadowColor: "#000",
     shadowOffset: {
       width: 0,
@@ -368,11 +417,13 @@ const styles = StyleSheet.create({
     shadowRadius: 4.27,
 
     elevation: 10,
+    backgroundColor: "#fff",
+    padding: 10,
   },
   bodycardtext: {
-    color: "#fff",
-    fontSize: 16,
-    fontWeight: "bold",
+    color: "#333333",
+    fontSize: 14,
+    fontWeight: "500",
     textAlign: "center",
     marginTop: 10,
   },

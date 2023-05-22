@@ -6,12 +6,15 @@ import {
   Text,
   ScrollView,
   TouchableOpacity,
+
 } from "react-native";
 import Stars from "react-native-stars";
 import { AuthContext } from "../../context/AuthContext";
+import { useNavigation } from "@react-navigation/native";
 
 const CategoryOffer = ({ image, products }) => {
   const { userInfo } = useContext(AuthContext);
+  const navigation = useNavigation();
 
   const addBasket = async (id) => {
     console.log(id);
@@ -53,7 +56,14 @@ const CategoryOffer = ({ image, products }) => {
       >
         {products &&
           products.map((item, index) => (
-            <View key={index} style={styles.slide}>
+            <TouchableOpacity onPress={() =>
+              navigation.navigate("Home", {
+                screen: "Urun Detayı",
+                params: {
+                  id: item.product_id,
+                },
+              })
+            } key={index} style={styles.slide}>
               <Image
                 source={{ uri: item.image }}
                 resizeMode="stretch"
@@ -105,7 +115,7 @@ const CategoryOffer = ({ image, products }) => {
               >
                 <Text>SEPETE EKLE</Text>
               </TouchableOpacity>
-            </View>
+            </TouchableOpacity>
           ))}
       </ScrollView>
     </View>
@@ -188,6 +198,8 @@ const styles = StyleSheet.create({
     padding: 5,
     width: "100%",
     alignItems: "center",
+    borderColor: "lightgrey",
+    borderRadius: 10
   },
   categoryImage: {
     width: "100%",

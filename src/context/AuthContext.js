@@ -49,11 +49,16 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const kullanicikaydet=async (user)=>{
+   await AsyncStorage.setItem("userbilgi", JSON.stringify(user));
+    setUserInfo(user)
+  }
+
   const logout = async () => {
     setIsLoading(true);
     console.log(userInfo);
     try {
-      const response = await fetch(`http://193.31.116.20/logout`, {
+      const response = await fetch(`https://webv1.yapisepeti.com.tr/logout`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -115,7 +120,7 @@ export const AuthProvider = ({ children }) => {
 
   return (
     <AuthContext.Provider
-      value={{ userInfo, isLoading, login, smscontrol, setSmscontrol, logout }}
+      value={{ userInfo, isLoading, logout,kullanicikaydet }}
     >
       {children}
     </AuthContext.Provider>

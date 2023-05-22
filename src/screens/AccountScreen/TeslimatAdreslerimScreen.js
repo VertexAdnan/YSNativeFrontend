@@ -12,7 +12,7 @@ import {
   Pressable,
   Alert,
   ActivityIndicator,
-  KeyboardAvoidingView
+  KeyboardAvoidingView,
 } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
 import { Dropdown } from "react-native-element-dropdown";
@@ -20,7 +20,7 @@ import CheckBox from "@react-native-community/checkbox";
 import { useFormik } from "formik";
 import * as yup from "yup";
 
-const TeslimatAdreslerimScreen = () => {
+const TeslimatAdreslerimScreen = ({ navigation }) => {
   const [page, setPage] = useState(false);
 
   const [isSelected, setSelection] = useState(false);
@@ -35,6 +35,11 @@ const TeslimatAdreslerimScreen = () => {
   const [modalmsg, setModalmsg] = useState("");
   const [updatepage, setUpdatepage] = useState(false);
   const [updateinfo, setUpdateinfo] = useState("");
+  const [adresAra, setAdresara] = useState("");
+  const [list, setList] = useState(null);
+
+  const [teslimataddModal, setTeslimataddmodal] = useState(false);
+  const [adresduzenleModal, setAdresduzenlemodal] = useState(false);
 
   const customer_id = 3356;
 
@@ -205,6 +210,7 @@ const TeslimatAdreslerimScreen = () => {
           company: "",
           tax_office: "",
           tax_no: "",
+          // status:isSelected
         }),
       });
 
@@ -270,6 +276,7 @@ const TeslimatAdreslerimScreen = () => {
             district_id: district,
             neighborhood_id: neighbord,
             home_no: kapino,
+            // status:isSelected
           }),
         }
       );
@@ -303,8 +310,6 @@ const TeslimatAdreslerimScreen = () => {
       Alert.alert("Yapı Sepeti", "Bir Hata Oluştu!");
     }
   };
-
-  console.log(adreslerim.length);
 
   const deleteAdres = async (id) => {
     if (adreslerim.length > 1) {
@@ -346,6 +351,20 @@ const TeslimatAdreslerimScreen = () => {
     }
   };
 
+  const handleSearch = (text) => {
+    const filteredList = adreslerim?.filter((item) => {
+      const searcedText = text.toLowerCase();
+      const adresTitle = item.address_1.toLowerCase();
+      return adresTitle.indexOf(searcedText) > -1;
+    });
+    if (text !== "") {
+      setList(filteredList);
+    } else {
+      setList(null);
+    }
+  };
+  console.log(list);
+
   const formik = useFormik({
     initialValues: initialValues(),
     validationSchema: yup.object(validationSchema()),
@@ -381,95 +400,248 @@ const TeslimatAdreslerimScreen = () => {
         start={{ x: 0, y: 0.5 }}
         end={{ x: 1, y: 0.5 }}
       >
-        {!page && !updatepage ? (
+        <TouchableOpacity
+          onPress={() => navigation.goBack()}
+          style={styles.iconcontainer}
+        >
+          <Image
+            source={require("../../assets/icons/newleft.png")}
+            style={styles.newlefticon}
+          />
+        </TouchableOpacity>
+        {page === false ? (
           <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>
             Fatura Bilgilerim
           </Text>
         ) : (
           <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>
-            {!updatepage
-              ? "Yeni Teslimat Adresi Ekle"
-              : "Teslimat Adresi Güncelle"}
+            Fatura Adresi Ekle/Düzenle
           </Text>
         )}
+        <Text></Text>
       </LinearGradient>
       {!page && !updatepage && (
         <>
           <View style={styles.butongroup}>
-            <TouchableOpacity>
-              <Text style={styles.btntext}>Hızlı İşlem</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
+            <View
               style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-between",
                 borderWidth: 1,
-                borderColor: "#ff6000",
-                padding: 5,
-                borderRadius: 5,
+                padding: 10,
+                borderColor: "lightgrey",
+                borderRadius: 10,
+                width: "48%",
               }}
-              onPress={() => setPage(true) || setUpdatepage(false)}
             >
-              <Text style={[styles.btntext, { color: "#ff6000" }]}>
-                Yeni Teslimat Adresi Ekle
-              </Text>
-            </TouchableOpacity>
+              <TextInput
+                // style={styles.input}
+                style={{ width: "80%" }}
+                placeholder="Adres Ara"
+                autoCapitalize="sentences"
+                autoCorrect={true}
+                placeholderTextColor={"grey"}
+                numberOfLines={1}
+                onChangeText={(text) => setAdresara(text) || handleSearch(text)}
+                value={adresAra}
+              />
+              <Image
+                source={require("../../assets/icons/search.png")}
+                resizeMode="stretch"
+                style={{
+                  width: 20,
+                  height: 20,
+                  marginRight: 5,
+                }}
+              />
+            </View>
+
+            <LinearGradient
+              colors={["#fda13d", "#ff3d4e"]}
+              style={[styles.adresgradient, { width: "50%" }]}
+              start={{ x: 0, y: 0.5 }}
+              end={{ x: 1, y: 0.5 }}
+            >
+              <Image
+                source={require("../../assets/icons/teslimatadreslerim.png")}
+                resizeMode="stretch"
+                style={{
+                  width: 20,
+                  height: 20,
+                  tintColor: "#fff",
+                  marginRight: 5,
+                }}
+              />
+              <TouchableOpacity
+                // onPress={() => setPage(true) || setUpdatepage(false)}
+                onPress={() => setTeslimataddmodal(true)}
+              >
+                <Text
+                  style={[styles.btntext, { color: "#fff", fontWeight: "700" }]}
+                >
+                  Teslimat Adresi Elle
+                </Text>
+              </TouchableOpacity>
+            </LinearGradient>
           </View>
           <ScrollView style={styles.body}>
             <View style={{ marginBottom: 50 }}>
               {adreslerim &&
-                adreslerim.map((item, index) => (
-                  <View key={index} style={styles.card}>
-                    <View>
-                      <Text style={styles.name}>{item.title}</Text>
-                      <Text numberOfLines={2} style={styles.adres}>
-                        {item.address_1}
-                      </Text>
-                    </View>
-                    <View>
-                      <TouchableOpacity
-                        onPress={() =>
-                          setUpdatepage(true) ||
-                          setUpdateinfo(item) ||
-                          setPage(false)
-                        }
-                      >
-                        <Image
-                          source={require("../../assets/icons/note.png")}
-                          resizeMode="stretch"
-                          style={{
-                            width: 25,
-                            height: 25,
+                (list !== null
+                  ? list.map((item, index) => (
+                      <View key={index} style={styles.card}>
+                        <View>
+                          <Text style={styles.name}>{item.title}</Text>
+                          <Text numberOfLines={2} style={styles.adres}>
+                            {item.address_1}
+                          </Text>
+                        </View>
+                        <View>
+                          <TouchableOpacity
+                            onPress={() =>
+                              setAdresduzenlemodal(true) || setUpdateinfo(item)
+                            }
+                            style={{
+                              padding: 5,
+                              backgroundColor: "#3AADFC",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              borderRadius: 10,
+                            }}
+                          >
+                            <Image
+                              source={require("../../assets/icons/duzenle.png")}
+                              resizeMode="stretch"
+                              style={{
+                                width: 20,
+                                height: 20,
 
-                            tintColor: "grey",
-                          }}
-                        />
-                      </TouchableOpacity>
-                      <TouchableOpacity
-                        onPress={() => deleteAdres(item.address_id)}
-                      >
-                        <Image
-                          source={require("../../assets/icons/delete.png")}
-                          resizeMode="stretch"
-                          style={{
-                            width: 20,
-                            height: 20,
-                            marginTop: 10,
-                            tintColor: "grey",
-                          }}
-                        />
-                      </TouchableOpacity>
-                    </View>
-                  </View>
-                ))}
+                                tintColor: "#fff",
+                              }}
+                            />
+                          </TouchableOpacity>
+                          <TouchableOpacity
+                            style={{
+                              padding: 5,
+                              backgroundColor: "#Ff4242",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              borderRadius: 10,
+                              marginTop: 5,
+                            }}
+                            onPress={() => deleteAdres(item.address_id)}
+                          >
+                            <Image
+                              source={require("../../assets/icons/sil.png")}
+                              resizeMode="stretch"
+                              style={{
+                                width: 20,
+                                height: 20,
+
+                                tintColor: "#fff",
+                              }}
+                            />
+                          </TouchableOpacity>
+                        </View>
+                      </View>
+                    ))
+                  : adreslerim.map((item, index) => (
+                      <View key={index} style={styles.card}>
+                        <View>
+                          <Text style={styles.name}>{item.title}</Text>
+                          <Text numberOfLines={2} style={styles.adres}>
+                            {item.address_1}
+                          </Text>
+                        </View>
+                        <View>
+                          <TouchableOpacity
+                            onPress={() =>
+                              setAdresduzenlemodal(true) || setUpdateinfo(item)
+                            }
+                            style={{
+                              padding: 5,
+                              backgroundColor: "#3AADFC",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              borderRadius: 10,
+                            }}
+                          >
+                            <Image
+                              source={require("../../assets/icons/duzenle.png")}
+                              resizeMode="stretch"
+                              style={{
+                                width: 20,
+                                height: 20,
+
+                                tintColor: "#fff",
+                              }}
+                            />
+                          </TouchableOpacity>
+                          <TouchableOpacity
+                            style={{
+                              padding: 5,
+                              backgroundColor: "#Ff4242",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              borderRadius: 10,
+                              marginTop: 5,
+                            }}
+                            onPress={() => deleteAdres(item.address_id)}
+                          >
+                            <Image
+                              source={require("../../assets/icons/sil.png")}
+                              resizeMode="stretch"
+                              style={{
+                                width: 20,
+                                height: 20,
+
+                                tintColor: "#fff",
+                              }}
+                            />
+                          </TouchableOpacity>
+                        </View>
+                      </View>
+                    )))}
             </View>
           </ScrollView>
         </>
       )}
-      {page && (
+      {/* {page && (
         <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
-          <ScrollView style={styles.body}>
+          <ScrollView style={styles.body}> */}
+
+      <Modal
+        animationType="fade"
+        transparent={true}
+        visible={teslimataddModal}
+        onRequestClose={() => {
+          Alert.alert("Modal has been closed.");
+          setTeslimataddmodal(!teslimataddModal);
+        }}
+      >
+        <View style={styles.centeredView}>
+          <View
+            style={{
+              margin: 20,
+              backgroundColor: "white",
+              borderRadius: 20,
+              padding: 25,
+              shadowColor: "#000",
+              shadowOffset: {
+                width: 0,
+                height: 2,
+              },
+              shadowOpacity: 0.25,
+              shadowRadius: 4,
+              elevation: 5,
+            }}
+          >
             <View style={styles.inputCard}>
               <Text style={styles.label}>Adres Başlığı</Text>
-              <Text style={styles.textError}>{formik.errors.adrestitle}</Text>
+              {formik.errors.adrestitle && (
+                <Text style={styles.textError}>{formik.errors.adrestitle}</Text>
+              )}
               <TextInput
                 style={styles.input}
                 placeholder="Yapı Sepeti A.ş"
@@ -477,8 +649,6 @@ const TeslimatAdreslerimScreen = () => {
                 autoCorrect={false}
                 placeholderTextColor={"grey"}
                 numberOfLines={1}
-                returnKeyType="done"
-                onSubmitEditing={() => Keyboard.dismiss()}
                 onChangeText={(text) =>
                   formik.setFieldValue("adrestitle", text)
                 }
@@ -486,7 +656,7 @@ const TeslimatAdreslerimScreen = () => {
               />
             </View>
             <View style={styles.inputCard}>
-              <Text style={styles.label}>Adres</Text>
+              <Text style={styles.label}>Teslimat Adresi</Text>
               <View
                 style={{
                   flexDirection: "row",
@@ -496,7 +666,9 @@ const TeslimatAdreslerimScreen = () => {
                 }}
               >
                 <View style={{ width: "50%" }}>
-                  <Text style={styles.textError}>{formik.errors.city}</Text>
+                  {formik.errors.city && (
+                    <Text style={styles.textError}>{formik.errors.city}</Text>
+                  )}
 
                   <Dropdown
                     style={styles.genderdropdown}
@@ -505,7 +677,7 @@ const TeslimatAdreslerimScreen = () => {
                     // maxHeight={200}
                     labelField="label"
                     valueField="value"
-                    placeholder="İl"
+                    placeholder="İL"
                     value={formik.values.city}
                     onChange={(item) => {
                       formik.setFieldValue("city", item.value);
@@ -515,7 +687,11 @@ const TeslimatAdreslerimScreen = () => {
                   />
                 </View>
                 <View style={{ width: "50%" }}>
-                  <Text style={styles.textError}>{formik.errors.district}</Text>
+                  {formik.errors.district && (
+                    <Text style={styles.textError}>
+                      {formik.errors.district}
+                    </Text>
+                  )}
                   <Dropdown
                     style={styles.genderdropdown}
                     data={ilce}
@@ -523,7 +699,7 @@ const TeslimatAdreslerimScreen = () => {
                     // maxHeight={200}
                     labelField="label"
                     valueField="value"
-                    placeholder="İlçe"
+                    placeholder="İLÇE"
                     value={formik.values.district}
                     onChange={(item) => {
                       formik.setFieldValue("district", item.value);
@@ -543,9 +719,11 @@ const TeslimatAdreslerimScreen = () => {
                 }}
               >
                 <View style={{ width: "50%" }}>
-                  <Text style={styles.textError}>
-                    {formik.errors.neighbord}
-                  </Text>
+                  {formik.errors.neighbord && (
+                    <Text style={styles.textError}>
+                      {formik.errors.neighbord}
+                    </Text>
+                  )}
                   <Dropdown
                     style={styles.genderdropdown}
                     data={mahalle}
@@ -553,7 +731,7 @@ const TeslimatAdreslerimScreen = () => {
                     // maxHeight={200}
                     labelField="label"
                     valueField="value"
-                    placeholder="Mahalle"
+                    placeholder="MAHALLE"
                     value={formik.values.neighbord}
                     onChange={(item) => {
                       formik.setFieldValue("neighbord", item.value);
@@ -561,7 +739,9 @@ const TeslimatAdreslerimScreen = () => {
                   />
                 </View>
                 <View style={{ width: "50%" }}>
-                  <Text style={styles.textError}>{formik.errors.kapino}</Text>
+                  {formik.errors.kapino && (
+                    <Text style={styles.textError}>{formik.errors.kapino}</Text>
+                  )}
                   <TextInput
                     style={styles.kapinput}
                     placeholder="Kapı No"
@@ -579,17 +759,18 @@ const TeslimatAdreslerimScreen = () => {
                 </View>
               </View>
             </View>
-
+            {formik.errors.text && (
+              <Text style={styles.textError}>{formik.errors.text}</Text>
+            )}
             <View
               style={{
                 backgroundColor: value,
                 borderColor: "lightgrey",
                 borderWidth: 1,
-                borderRadius: 5,
+                borderRadius: 15,
                 marginBottom: 10,
               }}
             >
-              <Text style={styles.textError}>{formik.errors.text}</Text>
               <TextInput
                 editable
                 multiline
@@ -599,10 +780,17 @@ const TeslimatAdreslerimScreen = () => {
                 placeholderTextColor={"grey"}
                 onChangeText={(text) => formik.setFieldValue("text", text)}
                 value={formik.values.text}
-                returnKeyType="done"
-                onSubmitEditing={() => Keyboard.dismiss()}
                 autoCorrect={false}
               />
+              <Text
+                style={{
+                  color: "grey",
+                  alignSelf: "flex-end",
+                  margin: 5,
+                }}
+              >
+                1/320
+              </Text>
             </View>
             <View style={styles.checkboxContainer}>
               <CheckBox
@@ -618,33 +806,87 @@ const TeslimatAdreslerimScreen = () => {
                 Geçerli Teslimat Adresi Olarak Kaydet
               </Text>
             </View>
-            <LinearGradient
-              colors={["#2fac66", "#009640"]}
-              style={[styles.buttongradient, { marginTop: 100 }]}
-              start={{ x: 0, y: 0.5 }}
-              end={{ x: 1, y: 0.5 }}
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "center",
+                marginTop: 10,
+              }}
             >
-              <TouchableOpacity onPress={formik.handleSubmit}>
-                {isLoading ? (
-                  <ActivityIndicator size="small" color="#fff" />
-                ) : (
-                  <Text
-                    style={{ fontSize: 16, color: "#fff", fontWeight: "600" }}
-                  >
-                    Kaydet
-                  </Text>
-                )}
-              </TouchableOpacity>
-            </LinearGradient>
-          </ScrollView>
-        </KeyboardAvoidingView>
-      )}
-      {updatepage && (
-        <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
-          <ScrollView style={styles.body}>
+              <LinearGradient
+                colors={["#FDA13D", "#Ff4051"]}
+                style={styles.buttongradient}
+                start={{ x: 0, y: 0.5 }}
+                end={{ x: 1, y: 0.5 }}
+              >
+                <TouchableOpacity
+                  onPress={() => setTeslimataddmodal(!teslimataddModal)}
+                >
+                  {isLoading ? (
+                    <ActivityIndicator size="small" color="#fff" />
+                  ) : (
+                    <Text
+                      style={{ fontSize: 16, color: "#fff", fontWeight: "600" }}
+                    >
+                      Kapat
+                    </Text>
+                  )}
+                </TouchableOpacity>
+              </LinearGradient>
+              <LinearGradient
+                colors={["#2fac66", "#009640"]}
+                style={styles.buttongradient}
+                start={{ x: 0, y: 0.5 }}
+                end={{ x: 1, y: 0.5 }}
+              >
+                <TouchableOpacity onPress={formik.handleSubmit}>
+                  {isLoading ? (
+                    <ActivityIndicator size="small" color="#fff" />
+                  ) : (
+                    <Text
+                      style={{ fontSize: 16, color: "#fff", fontWeight: "600" }}
+                    >
+                      Kaydet
+                    </Text>
+                  )}
+                </TouchableOpacity>
+              </LinearGradient>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal
+        animationType="fade"
+        transparent={true}
+        visible={adresduzenleModal}
+        onRequestClose={() => {
+          setAdresduzenlemodal(!adresduzenleModal);
+        }}
+      >
+        <View style={styles.centeredView}>
+          <View
+            style={{
+              margin: 20,
+              backgroundColor: "white",
+              borderRadius: 20,
+              padding: 25,
+              shadowColor: "#000",
+              shadowOffset: {
+                width: 0,
+                height: 2,
+              },
+              shadowOpacity: 0.25,
+              shadowRadius: 4,
+              elevation: 5,
+            }}
+          >
             <View style={styles.inputCard}>
               <Text style={styles.label}>Adres Başlığı</Text>
-              <Text style={styles.textError}>{formik.errors.adrestitle}</Text>
+              {formik.errors.adrestitle && (
+                <Text style={styles.textError}>{formik.errors.adrestitle}</Text>
+              )}
               <TextInput
                 style={styles.input}
                 placeholder={updateinfo.title}
@@ -653,7 +895,6 @@ const TeslimatAdreslerimScreen = () => {
                 placeholderTextColor={"grey"}
                 numberOfLines={1}
                 returnKeyType="done"
-                onSubmitEditing={() => Keyboard.dismiss()}
                 onChangeText={(text) =>
                   formik.setFieldValue("adrestitle", text)
                 }
@@ -661,7 +902,7 @@ const TeslimatAdreslerimScreen = () => {
               />
             </View>
             <View style={styles.inputCard}>
-              <Text style={styles.label}>Adres</Text>
+              <Text style={styles.label}>Teslimat Adresi</Text>
               <View
                 style={{
                   flexDirection: "row",
@@ -671,7 +912,9 @@ const TeslimatAdreslerimScreen = () => {
                 }}
               >
                 <View style={{ width: "50%" }}>
-                  <Text style={styles.textError}>{formik.errors.city}</Text>
+                  {formik.errors.city && (
+                    <Text style={styles.textError}>{formik.errors.city}</Text>
+                  )}
 
                   <Dropdown
                     style={styles.genderdropdown}
@@ -680,7 +923,7 @@ const TeslimatAdreslerimScreen = () => {
                     // maxHeight={200}
                     labelField="label"
                     valueField="value"
-                    placeholder="İl"
+                    placeholder="İL"
                     value={formik.values.city}
                     onChange={(item) => {
                       formik.setFieldValue("city", item.value);
@@ -690,7 +933,11 @@ const TeslimatAdreslerimScreen = () => {
                   />
                 </View>
                 <View style={{ width: "50%" }}>
-                  <Text style={styles.textError}>{formik.errors.district}</Text>
+                  {formik.errors.district && (
+                    <Text style={styles.textError}>
+                      {formik.errors.district}
+                    </Text>
+                  )}
                   <Dropdown
                     style={styles.genderdropdown}
                     data={ilce}
@@ -718,9 +965,11 @@ const TeslimatAdreslerimScreen = () => {
                 }}
               >
                 <View style={{ width: "50%" }}>
-                  <Text style={styles.textError}>
-                    {formik.errors.neighbord}
-                  </Text>
+                  {formik.errors.neighbord && (
+                    <Text style={styles.textError}>
+                      {formik.errors.neighbord}
+                    </Text>
+                  )}
                   <Dropdown
                     style={styles.genderdropdown}
                     data={mahalle}
@@ -728,7 +977,7 @@ const TeslimatAdreslerimScreen = () => {
                     // maxHeight={200}
                     labelField="label"
                     valueField="value"
-                    placeholder="Mahalle"
+                    placeholder="MAHALLE"
                     value={formik.values.neighbord}
                     onChange={(item) => {
                       formik.setFieldValue("neighbord", item.value);
@@ -736,15 +985,15 @@ const TeslimatAdreslerimScreen = () => {
                   />
                 </View>
                 <View style={{ width: "50%" }}>
-                  <Text style={styles.textError}>{formik.errors.kapino}</Text>
+                  {formik.errors.kapino && (
+                    <Text style={styles.textError}>{formik.errors.kapino}</Text>
+                  )}
                   <TextInput
                     style={styles.kapinput}
                     placeholder="Kapı No"
                     autoCapitalize="characters"
                     placeholderTextColor={"grey"}
                     numberOfLines={1}
-                    returnKeyType="done"
-                    onSubmitEditing={() => Keyboard.dismiss()}
                     onChangeText={(text) =>
                       formik.setFieldValue("kapino", text)
                     }
@@ -754,17 +1003,18 @@ const TeslimatAdreslerimScreen = () => {
                 </View>
               </View>
             </View>
-
+            {formik.errors.text && (
+              <Text style={styles.textError}>{formik.errors.text}</Text>
+            )}
             <View
               style={{
                 backgroundColor: value,
                 borderColor: "lightgrey",
                 borderWidth: 1,
-                borderRadius: 5,
+                borderRadius: 15,
                 marginBottom: 10,
               }}
             >
-              <Text style={styles.textError}>{formik.errors.text}</Text>
               <TextInput
                 editable
                 multiline
@@ -774,10 +1024,17 @@ const TeslimatAdreslerimScreen = () => {
                 placeholder="Açık Adres"
                 style={{ padding: 10, height: 100, color: "#252525" }}
                 placeholderTextColor={"grey"}
-                returnKeyType="done"
-                onSubmitEditing={() => Keyboard.dismiss()}
                 autoCorrect={false}
               />
+              <Text
+                style={{
+                  color: "grey",
+                  alignSelf: "flex-end",
+                  margin: 5,
+                }}
+              >
+                1/320
+              </Text>
             </View>
             <View style={styles.checkboxContainer}>
               <CheckBox
@@ -793,30 +1050,59 @@ const TeslimatAdreslerimScreen = () => {
                 Geçerli Teslimat Adresi Olarak Kaydet
               </Text>
             </View>
-            <LinearGradient
-              colors={["#2fac66", "#009640"]}
-              style={[styles.buttongradient, { marginTop: 100 }]}
-              start={{ x: 0, y: 0.5 }}
-              end={{ x: 1, y: 0.5 }}
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "center",
+                marginTop: 10,
+              }}
             >
-              <TouchableOpacity onPress={formik.handleSubmit}>
-                {isLoading ? (
-                  <ActivityIndicator size="small" color="#fff" />
-                ) : (
-                  <Text
-                    style={{ fontSize: 16, color: "#fff", fontWeight: "600" }}
-                  >
-                    Güncelle
-                  </Text>
-                )}
-              </TouchableOpacity>
-            </LinearGradient>
-          </ScrollView>
-        </KeyboardAvoidingView>
-      )}
+              <LinearGradient
+                colors={["#FDA13D", "#Ff4051"]}
+                style={styles.buttongradient}
+                start={{ x: 0, y: 0.5 }}
+                end={{ x: 1, y: 0.5 }}
+              >
+                <TouchableOpacity
+                  onPress={() => setAdresduzenlemodal(!adresduzenleModal)}
+                >
+                  {isLoading ? (
+                    <ActivityIndicator size="small" color="#fff" />
+                  ) : (
+                    <Text
+                      style={{ fontSize: 16, color: "#fff", fontWeight: "600" }}
+                    >
+                      Kapat
+                    </Text>
+                  )}
+                </TouchableOpacity>
+              </LinearGradient>
+              <LinearGradient
+                colors={["#2fac66", "#009640"]}
+                style={styles.buttongradient}
+                start={{ x: 0, y: 0.5 }}
+                end={{ x: 1, y: 0.5 }}
+              >
+                <TouchableOpacity onPress={formik.handleSubmit}>
+                  {isLoading ? (
+                    <ActivityIndicator size="small" color="#fff" />
+                  ) : (
+                    <Text
+                      style={{ fontSize: 16, color: "#fff", fontWeight: "600" }}
+                    >
+                      Güncelle
+                    </Text>
+                  )}
+                </TouchableOpacity>
+              </LinearGradient>
+            </View>
+          </View>
+        </View>
+      </Modal>
 
       <Modal
-        animationType="slide"
+        animationType="fade"
         transparent={true}
         visible={modalVisible}
         onRequestClose={() => {
@@ -900,19 +1186,20 @@ const styles = StyleSheet.create({
     height: 50,
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
-    padding: 15,
+    justifyContent: "space-between",
+    padding: 10,
   },
   buttongradient: {
     alignSelf: "center",
     width: 100,
     alignItems: "center",
-    borderRadius: 5,
+    borderRadius: 10,
 
     padding: 10,
+    margin: 5,
   },
   butongroup: {
-    margin: 15,
+    margin: 10,
     padding: 10,
     flexDirection: "row",
     alignItems: "center",
@@ -925,7 +1212,7 @@ const styles = StyleSheet.create({
     },
     shadowOpacity: 0.3,
     shadowRadius: 4.65,
-    borderRadius: 5,
+    borderRadius: 10,
     elevation: 8,
   },
   body: {
@@ -938,12 +1225,12 @@ const styles = StyleSheet.create({
     minHeight: 80,
     borderWidth: 1,
     padding: 10,
-    borderColor: "grey",
-    borderRadius: 5,
+    borderColor: "lightgrey",
+    borderRadius: 15,
     flexDirection: "row",
     alignItems: "flex-start",
     justifyContent: "space-between",
-    marginBottom: 5,
+    marginBottom: 10,
   },
   name: {
     fontSize: 16,
@@ -1018,7 +1305,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    marginTop: 22,
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
   },
   modalView: {
     margin: 20,
@@ -1048,6 +1335,29 @@ const styles = StyleSheet.create({
     marginBottom: 15,
     textAlign: "center",
     fontWeight: "700",
+  },
+  iconcontainer: {
+    borderWidth: 2,
+    borderColor: "#fff",
+    borderRadius: 35,
+    padding: 10,
+    alignItems: "center",
+    justifyContent: "center",
+    width: 30,
+    height: 30,
+    alignSelf: "center",
+  },
+  newlefticon: {
+    tintColor: "#fff",
+    width: 20,
+    height: 20,
+  },
+  adresgradient: {
+    padding: 10,
+    borderRadius: 10,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
   },
 });
 

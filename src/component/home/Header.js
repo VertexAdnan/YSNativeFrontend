@@ -57,7 +57,7 @@ const Header = () => {
     <View style={styles.card}>
       <View style={styles.boxone}>
         <Image
-          source={require("../../assets/icons/home/yapisepetilogo.png")}
+          source={require("../../assets/icons/musteripaneli/ys_logo.png")}
           resizeMode="contain"
           style={{
             width: 120,
@@ -65,7 +65,7 @@ const Header = () => {
           }}
         />
         <View style={styles.boxoneright}>
-          <Image
+          {/* <Image
             source={require("../../assets/icons/home/images.png")}
             resizeMode="contain"
             style={{
@@ -73,9 +73,16 @@ const Header = () => {
               height: 30,
               marginRight: 15,
             }}
-          />
+          /> */}
           {notificate[0] !== undefined ? (
-            <TouchableOpacity onPress={() => setModalvisible(!modalvisible)}>
+            <TouchableOpacity
+              onPress={() =>
+                navigation.navigate("Home", {
+                  screen: "BildirimlerScreen",
+                })
+              }
+              // onPress={() => setModalvisible(!modalvisible)}
+            >
               <Image
                 source={require("../../assets/icons/notificate.png")}
                 resizeMode="contain"
@@ -216,6 +223,7 @@ const styles = StyleSheet.create({
     width: "85%",
     fontSize: 14,
     height: "100%",
+    padding: 0,
   },
   centeredView: {
     flex: 1,

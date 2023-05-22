@@ -10,11 +10,12 @@ import {
   ActivityIndicator,
 } from "react-native";
 
-const Category = ({ navigation }) => {
+const Category = ({ navigation, route }) => {
   const [number, setNumber] = useState();
   const [categoryList, setCategorylist] = useState([]);
   const [category, setCategory] = useState();
   const [anacategory, setAnacategoryname] = useState("");
+  const { id, name } = route.params || {};
 
   const [allcategorys, setAllcategorys] = useState([]);
 
@@ -70,19 +71,29 @@ const Category = ({ navigation }) => {
     }
   };
 
+  console.log(id)
+
   useEffect(() => {
     getAllcategories();
     getCategoryList();
   }, []);
 
   useEffect(() => {
-    const firstcategory = allcategorys.find((item) => item.category_id);
-    // console.log(allcategorys[0].category_id)
-    if (firstcategory !== undefined) {
-      filterCategory(firstcategory.category_id);
+
+  }, [id, name])
+
+
+  useEffect(() => {
+    if (id, name) {
+      filterCategory(id, name)
+    } else {
+      const firstcategory = allcategorys.find((item) => item.category_id);
+      // console.log(allcategorys[0].category_id)
+      if (firstcategory !== undefined) {
+        filterCategory(firstcategory.category_id);
+      }
     }
-  
-  }, [allcategorys]);
+  }, [allcategorys, id, name]);
 
   const filterCategory = async (number, anacategoryname) => {
     const categorys = categoryList.find((item) => {
@@ -201,7 +212,8 @@ const Category = ({ navigation }) => {
               justifyContent: "center",
             }}
           >
-            <ActivityIndicator size="large" color="#ff6000" />
+            <Image source={require("../../assets/animated/loading.gif")}
+              style={{ width: 120, height: 120 }} />
           </View>
         )}
       </View>

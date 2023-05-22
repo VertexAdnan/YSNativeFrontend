@@ -192,391 +192,388 @@ const ProductDetail = ({ navigation, route }) => {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: "white" }}>
-      <ScrollView style={{ flex: 1, height: "100%" }}>
-        <View style={{ position: "relative" }}>
-          <View
-            style={{
-              flexDirection: "row",
-              justifyContent: "space-between",
-              position: "absolute",
-              zIndex: 1,
-              width: "100%",
-              padding: 10,
-            }}
-          >
-            <TouchableOpacity onPress={() => navigation.goBack()}>
-              <Image
-                source={require("../../assets/icons/back-geri.png")}
-                resizeMode="contain"
-                style={{ width: 40, height: 40 }}
-              />
-            </TouchableOpacity>
-            <TouchableOpacity>
-              <Image
-                style={{ width: 40, height: 40 }}
-                resizeMode="contain"
-                source={require("../../assets/icons/share-paylas.png")}
-              />
-            </TouchableOpacity>
-          </View>
-          <View style={styles.sliderContainer}>
-            <Swiper
-              showsPagination={true}
-              showsButtons={false}
-              loop
-              activeDotColor="#ff6000"
-              paginationStyle={{ position: "absolute", bottom: 1 }}
-            >
+      {productInfo ?
+        <>
+          <ScrollView style={{ flex: 1, height: "100%" }}>
+            <View style={{ position: "relative" }}>
               <View
                 style={{
-                  flex: 1,
-                  justifyContent: "center",
-                  alignItems: "center",
+                  flexDirection: "row",
+                  justifyContent: "space-between",
+                  position: "absolute",
+                  zIndex: 1,
+                  width: "100%",
+                  padding: 10,
                 }}
               >
-                <Image
-                  source={{ uri: productInfo?.image }}
-                  style={styles.productImage}
-                  resizeMode="stretch"
-                  size={200}
-                />
+                <TouchableOpacity onPress={() => navigation.goBack()}>
+                  <Image
+                    source={require("../../assets/icons/back-geri.png")}
+                    resizeMode="contain"
+                    style={{ width: 40, height: 40 }}
+                  />
+                </TouchableOpacity>
+                <TouchableOpacity>
+                  <Image
+                    style={{ width: 40, height: 40 }}
+                    resizeMode="contain"
+                    source={require("../../assets/icons/share-paylas.png")}
+                  />
+                </TouchableOpacity>
               </View>
-
-              {productInfo &&
-                productInfo.images[0] !== undefined &&
-                productInfo.images.map((item, index) => (
+              <View style={styles.sliderContainer}>
+                <Swiper
+                  showsPagination={true}
+                  showsButtons={false}
+                  loop
+                  activeDotColor="#ff6000"
+                  paginationStyle={{ position: "absolute", bottom: 1 }}
+                >
                   <View
                     style={{
                       flex: 1,
                       justifyContent: "center",
                       alignItems: "center",
                     }}
-                    key={index}
                   >
                     <Image
-                      source={{ uri: item.image }}
+                      source={{ uri: productInfo?.image }}
                       style={styles.productImage}
                       resizeMode="stretch"
                       size={200}
                     />
                   </View>
-                ))}
-            </Swiper>
-          </View>
-        </View>
-        {productInfo && (
-          <View style={styles.container}>
-            <Text style={styles.product_title}>{productInfo.name}</Text>
-            <View
-              style={{
-                flexDirection: "row",
-                justifyContent: "space-between",
-                marginBottom: 10,
-              }}
-            >
-              <Text style={styles.pruduct_Type1}>
-                {productInfo.model} {productInfo.category}
-              </Text>
-              <Text style={styles.pruduct_Type2}>
-                {productInfo.manufacturer}
-              </Text>
-            </View>
-            <View style={{ flexDirection: "row", marginTop: 5 }}>
-              <View style={styles.star}>
-                <Stars
-                  default={productInfo.rate}
-                  count={5}
-                  half={false}
-                  starSize={50}
-                  disabled={true}
-                  fullStar={
-                    <Image
-                      source={require("../../assets/icons/star.png")}
-                      resizeMode="stretch"
-                      style={[styles.starIcon, { tintColor: "#FFD700" }]}
-                    />
-                  }
-                  emptyStar={
-                    <Image
-                      source={require("../../assets/icons/star.png")}
-                      resizeMode="stretch"
-                      style={styles.starIcon}
-                    />
-                  }
-                />
-                <Text>{productInfo.rateCount}</Text>
+
+                  {productInfo &&
+                    productInfo.images[0] !== undefined &&
+                    productInfo.images.map((item, index) => (
+                      <View
+                        style={{
+                          flex: 1,
+                          justifyContent: "center",
+                          alignItems: "center",
+                        }}
+                        key={index}
+                      >
+                        <Image
+                          source={{ uri: item.image }}
+                          style={styles.productImage}
+                          resizeMode="stretch"
+                          size={200}
+                        />
+                      </View>
+                    ))}
+                </Swiper>
               </View>
-              {/* </View> */}
+            </View>
+            <View style={styles.container}>
+              <Text style={styles.product_title}>{productInfo?.name}</Text>
               <View
                 style={{
                   flexDirection: "row",
-                  flex: 1,
-                  justifyContent: "center",
+                  justifyContent: "space-between",
+                  marginBottom: 10,
                 }}
               >
-                <Text style={styles.score_text}>Stok:</Text>
-                <Text style={styles.score}>{productInfo.quantity}+ </Text>
+                <Text style={styles.pruduct_Type1}>
+                  {productInfo?.model} {productInfo?.category}
+                </Text>
+                <Text style={styles.pruduct_Type2}>
+                  {productInfo?.manufacturer}
+                </Text>
               </View>
-              <Text style={{ flex: 1, textAlign: "right", color: "#5b5b5b" }}>
-                {productInfo.sku}
-              </Text>
-            </View>
-            <View style={styles.shop}>
-              <TouchableOpacity
-                style={styles.shop_container}
-                onPress={() => {
-                  // navigation.navigate("Satıcı");
-                  navigation.navigate("Category", {
-                    screen: "Satıcı",
-                    params: {
-                      id: productInfo.seller_id,
-                    },
-                  })
-                }}
-              >
-                <Text style={styles.shop_title}>Satıcı:</Text>
-                <Text style={styles.shop_name}>{productInfo.seller}</Text>
-              </TouchableOpacity>
-              <View style={styles.question_container}>
-                <Text style={styles.question}>Soru Sor?</Text>
+              <View style={{ flexDirection: "row", marginTop: 5 }}>
+                <View style={styles.star}>
+                  <Stars
+                    default={productInfo?.rate}
+                    count={5}
+                    half={false}
+                    starSize={50}
+                    disabled={true}
+                    fullStar={
+                      <Image
+                        source={require("../../assets/icons/star.png")}
+                        resizeMode="stretch"
+                        style={[styles.starIcon, { tintColor: "#FFD700" }]}
+                      />
+                    }
+                    emptyStar={
+                      <Image
+                        source={require("../../assets/icons/star.png")}
+                        resizeMode="stretch"
+                        style={styles.starIcon}
+                      />
+                    }
+                  />
+                  <Text>{productInfo?.rateCount}</Text>
+                </View>
+
+                <View
+                  style={{
+                    flexDirection: "row",
+                    flex: 1,
+                    justifyContent: "center",
+                  }}
+                >
+                  <Text style={styles.score_text}>Stok:</Text>
+                  <Text style={styles.score}>{productInfo?.quantity}+ </Text>
+                </View>
+                <Text style={{ flex: 1, textAlign: "right", color: "#5b5b5b" }}>
+                  {productInfo?.sku}
+                </Text>
               </View>
-            </View>
-            {/* option kısmı */}
-            {productInfo &&
-              productInfo.options[0] !== undefined &&
-              productInfo?.option?.map((item, index) => (
-                <View key={index} style={styles.size_container}>
-                  <View style={styles.size_text_container}>
-                    <Text style={styles.size_t}>{item.name}</Text>
-                  </View>
-                  <ScrollView
-                    horizontal={true}
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={{
-                      flexDirection: "row",
-                      alignItems: "center",
-                    }}
-                  >
-                    <TouchableOpacity
-                      key={index}
-                      onPress={() => setOption(item.sku)}
-                      style={[
-                        styles.size_button,
-                        sizeIndex === index && styles.active_size_button,
-                      ]}
+              <View style={styles.shop}>
+                <TouchableOpacity
+                  style={styles.shop_container}
+                  onPress={() => {
+
+                    navigation.navigate("Category", {
+                      screen: "Satıcı",
+                      params: {
+                        id: productInfo?.seller_id,
+                      },
+                    })
+                  }}
+                >
+                  <Text style={styles.shop_title}>Satıcı:</Text>
+                  <Text style={styles.shop_name}>{productInfo?.seller}</Text>
+                </TouchableOpacity>
+                <View style={styles.question_container}>
+                  <Text style={styles.question}>Soru Sor?</Text>
+                </View>
+              </View>
+
+              {productInfo &&
+                productInfo.options[0] !== undefined &&
+                productInfo?.option?.map((item, index) => (
+                  <View key={index} style={styles.size_container}>
+                    <View style={styles.size_text_container}>
+                      <Text style={styles.size_t}>{item.name}</Text>
+                    </View>
+                    <ScrollView
+                      horizontal={true}
+                      showsHorizontalScrollIndicator={false}
+                      contentContainerStyle={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                      }}
                     >
-                      <Text>{item.option_value}</Text>
-                    </TouchableOpacity>
-                    {/* {sizeData.map((item, index) => (
                       <TouchableOpacity
                         key={index}
-                        onPress={() => handlePressSize(index)}
+                        onPress={() => setOption(item.sku)}
                         style={[
                           styles.size_button,
                           sizeIndex === index && styles.active_size_button,
                         ]}
                       >
-                        <Text>{item}</Text>
+                        <Text>{item.option_value}</Text>
                       </TouchableOpacity>
-                    ))} */}
-                  </ScrollView>
-                </View>
-              ))}
 
-            <View style={styles.modal_container}>
-              <TouchableOpacity
-                style={styles.modal_row}
-                onPress={() => {
-                  toggleTab("description");
-                  // navigation.navigate("Urun Icerigi");
-                  navigation.navigate("Category", {
-                    screen: "Urun Icerigi",
-                    params: {
-                      description: productInfo.description,
-                      id: productInfo?.product_id,
-                    },
-                  });
-                }}
-              >
-                <Text style={styles.modal_text}>Ürün Açıklaması</Text>
-                <Image
-                  source={require("../../assets/icons/next.png")}
-                  resizeMode="stretch"
-                  style={styles.nextIcon}
-                />
-              </TouchableOpacity>
+                    </ScrollView>
+                  </View>
+                ))}
 
-              <TouchableOpacity
-                style={styles.modal_row}
-                onPress={() => {
-                  toggleTab("questions");
-                  navigation.navigate("Urun Icerigi", {
-                    layoutIndex: 2,
-                    id: productInfo?.product_id,
-                  });
-                }}
-              >
-                <Text style={styles.modal_text}>Ürün Soruları</Text>
-                <Image
-                  source={require("../../assets/icons/next.png")}
-                  resizeMode="stretch"
-                  style={styles.nextIcon}
-                />
-              </TouchableOpacity>
+              <View style={styles.modal_container}>
+                <TouchableOpacity
+                  style={styles.modal_row}
+                  onPress={() => {
+                    toggleTab("description");
 
-              <TouchableOpacity
-                style={styles.modal_row}
-                onPress={() => {
-                  toggleTab("installment"),
+                    navigation.navigate("Category", {
+                      screen: "Urun Icerigi",
+                      params: {
+                        description: productInfo?.description,
+                        id: productInfo?.product_id,
+                      },
+                    });
+                  }}
+                >
+                  <Text style={styles.modal_text}>Ürün Açıklaması</Text>
+                  <Image
+                    source={require("../../assets/icons/next.png")}
+                    resizeMode="stretch"
+                    style={styles.nextIcon}
+                  />
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={styles.modal_row}
+                  onPress={() => {
+                    toggleTab("questions");
                     navigation.navigate("Urun Icerigi", {
-                      layoutIndex: 1,
+                      layoutIndex: 2,
                       id: productInfo?.product_id,
                     });
-                }}
-              >
-                <Text style={styles.modal_text}>Taksit Seçenekleri</Text>
-                <Image
-                  source={require("../../assets/icons/next.png")}
-                  resizeMode="stretch"
-                  style={styles.nextIcon}
-                />
-              </TouchableOpacity>
+                  }}
+                >
+                  <Text style={styles.modal_text}>Ürün Soruları</Text>
+                  <Image
+                    source={require("../../assets/icons/next.png")}
+                    resizeMode="stretch"
+                    style={styles.nextIcon}
+                  />
+                </TouchableOpacity>
 
+                <TouchableOpacity
+                  style={styles.modal_row}
+                  onPress={() => {
+                    toggleTab("installment"),
+                      navigation.navigate("Urun Icerigi", {
+                        layoutIndex: 1,
+                        id: productInfo?.product_id,
+                      });
+                  }}
+                >
+                  <Text style={styles.modal_text}>Taksit Seçenekleri</Text>
+                  <Image
+                    source={require("../../assets/icons/next.png")}
+                    resizeMode="stretch"
+                    style={styles.nextIcon}
+                  />
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={styles.modal_row}
+                  onPress={() => {
+                    toggleTab("cancel");
+                    navigation.navigate("Urun Icerigi", { layoutIndex: 5 });
+                  }}
+                >
+                  <Text style={styles.modal_text}>İptal ve İade Koşulları</Text>
+                  <Image
+                    source={require("../../assets/icons/next.png")}
+                    resizeMode="stretch"
+                    style={styles.nextIcon}
+                  />
+                </TouchableOpacity>
+              </View>
               <TouchableOpacity
-                style={styles.modal_row}
-                onPress={() => {
-                  toggleTab("cancel");
-                  navigation.navigate("Urun Icerigi", { layoutIndex: 5 });
+                style={styles.question_buton}
+                onPress={handleOpenModal}
+              >
+                <Image />
+                <Text style={styles.question_text}>Değerlendir</Text>
+              </TouchableOpacity>
+              <Modal
+                animationType="slide"
+                transparent={true}
+                visible={modalVisible}
+                onRequestClose={() => {
+                  setModalVisible(false);
                 }}
               >
-                <Text style={styles.modal_text}>İptal ve İade Koşulları</Text>
-                <Image
-                  source={require("../../assets/icons/next.png")}
-                  resizeMode="stretch"
-                  style={styles.nextIcon}
-                />
-              </TouchableOpacity>
+                <View
+                  style={{
+                    flex: 1,
+                    justifyContent: "center",
+                    alignItems: "center",
+                    backgroundColor: "rgba(0, 0, 0, 0.5)",
+                  }}
+                >
+                  <Evaluate
+                    userInfo={userInfo}
+                    setModalVisible2={setModalVisible}
+                    productInfo={productInfo}
+                  />
+                </View>
+              </Modal>
+              <View style={{ flex: 1 }}>
+                <Text
+                  style={{
+                    margin: 10,
+                    fontSize: 18,
+                    fontWeight: "700",
+                    color: "#4d4d4d",
+                  }}
+                >
+                  Benzer Ürünler
+                </Text>
+                <ScrollView horizontal>
+                  {similars &&
+                    similars.map((item, index) => (
+                      <Recommended
+                        userInfo={userInfo}
+                        productInfo={productInfo}
+                        key={index}
+                        data={item}
+                      />
+                    ))}
+                </ScrollView>
+              </View>
+
+              <View style={{ flex: 1 }}>
+                <Text
+                  style={{
+                    margin: 10,
+                    fontSize: 18,
+                    fontWeight: "700",
+                    color: "#4d4d4d",
+                  }}
+                >
+                  Önerilenler
+                </Text>
+                <ScrollView horizontal style={{}}>
+                  {offered &&
+                    offered.map((item, index) => (
+                      <Recommended userInfo={userInfo} key={index} data={item} />
+                    ))}
+                </ScrollView>
+              </View>
+
+              <View>
+                <Text style={{ flex: 1, height: 60 }}></Text>
+              </View>
             </View>
-            <TouchableOpacity
-              style={styles.question_buton}
-              onPress={handleOpenModal}
-            >
-              <Image />
-              <Text style={styles.question_text}>Değerlendir</Text>
-            </TouchableOpacity>
-            <Modal
-              animationType="slide"
-              transparent={true}
-              visible={modalVisible}
-              onRequestClose={() => {
-                setModalVisible(false);
+
+          </ScrollView>
+          <View style={styles.bottomView}>
+            <View
+              style={{
+                alignItems: "center",
+                marginVertical: 10,
               }}
             >
-              <View
-                style={{
-                  flex: 1,
-                  justifyContent: "center",
-                  alignItems: "center",
-                  backgroundColor: "rgba(0, 0, 0, 0.5)",
-                }}
+              <Text
+                style={{ textDecorationLine: "line-through", fontWeight: "700" }}
               >
-                <Evaluate
-                  userInfo={userInfo}
-                  setModalVisible2={setModalVisible}
-                  productInfo={productInfo}
+                {productInfo && productInfo.price}TL
+              </Text>
+              <Text style={styles.priceText}>
+                {productInfo && productInfo.special} TL
+              </Text>
+            </View>
+
+            <View style={{ marginTop: -20 }}>
+              {productInfo && productInfo.mpn === "1" && (
+                <Image
+                  source={require("../../assets/icons/sepet/freeCargo2.png")}
+                  resizeMode="contain"
+                  style={styles.kargoIcon}
                 />
-              </View>
-            </Modal>
-            <View style={{ flex: 1 }}>
-              <Text
-                style={{
-                  margin: 10,
-                  fontSize: 18,
-                  fontWeight: "700",
-                  color: "#4d4d4d",
-                }}
-              >
-                Benzer Ürünler
-              </Text>
-              <ScrollView horizontal>
-                {similars &&
-                  similars.map((item, index) => (
-                    <Recommended
-                      userInfo={userInfo}
-                      productInfo={productInfo}
-                      key={index}
-                      data={item}
-                    />
-                  ))}
-              </ScrollView>
+              )}
             </View>
-
-            <View style={{ flex: 1 }}>
-              <Text
-                style={{
-                  margin: 10,
-                  fontSize: 18,
-                  fontWeight: "700",
-                  color: "#4d4d4d",
-                }}
-              >
-                Önerilenler
-              </Text>
-              <ScrollView horizontal style={{}}>
-                {offered &&
-                  offered.map((item, index) => (
-                    <Recommended userInfo={userInfo} key={index} data={item} />
-                  ))}
-              </ScrollView>
-            </View>
-
-            <View>
-              <Text style={{ flex: 1, height: 60 }}></Text>
-            </View>
-          </View>
-        )}
-      </ScrollView>
-      <View style={styles.bottomView}>
-        <View
-          style={{
-            alignItems: "center",
-            marginVertical: 10,
-          }}
-        >
-          <Text
-            style={{ textDecorationLine: "line-through", fontWeight: "700" }}
-          >
-            {productInfo && productInfo.price}TL
-          </Text>
-          <Text style={styles.priceText}>
-            {productInfo && productInfo.special} TL
-          </Text>
+            <LinearGradient
+              colors={["#fda13d", "#ff3d4e"]}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+              style={styles.button}
+            >
+              <TouchableOpacity onPress={() => addBasket(productInfo.product_id)}>
+                {isLoading ? (
+                  <ActivityIndicator size="small" color="#fff" />
+                ) : (
+                  <Text style={styles.buttonText}>Sepete Ekle</Text>
+                )}
+              </TouchableOpacity>
+            </LinearGradient>
+          </View></> :
+        <View style={{
+          alignItems: "center", justifyContent: "center", flex: 1
+        }}>
+          <Image source={require("../../assets/animated/loading.gif")}
+            style={{ width: 120, height: 120 }} />
         </View>
-
-        <View style={{ marginTop: -20 }}>
-          {productInfo && productInfo.mpn === "1" && (
-            <Image
-              source={require("../../assets/icons/sepet/freeCargo2.png")}
-              resizeMode="contain"
-              style={styles.kargoIcon}
-            />
-          )}
-        </View>
-        <LinearGradient
-          colors={["#fda13d", "#ff3d4e"]}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 0 }}
-          style={styles.button}
-        >
-          <TouchableOpacity onPress={() => addBasket(productInfo.product_id)}>
-            {isLoading ? (
-              <ActivityIndicator size="small" color="#fff" />
-            ) : (
-              <Text style={styles.buttonText}>Sepete Ekle</Text>
-            )}
-          </TouchableOpacity>
-        </LinearGradient>
-      </View>
+      }
     </SafeAreaView>
   );
 };

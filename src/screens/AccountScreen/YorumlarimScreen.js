@@ -14,12 +14,11 @@ import {
   Alert,
 } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
-import Tooltip from "react-native-walkthrough-tooltip";
 import CheckBox from "@react-native-community/checkbox";
 import { AuthContext } from "../../context/AuthContext";
 import Stars from "react-native-stars";
 
-const YorumlarimScreen = () => {
+const YorumlarimScreen = ({ navigation }) => {
   const [control, setControl] = useState("product");
   const [filter, setFilter] = useState("notreviewed");
   const [toolTipVisible, setToolTipVisible] = useState(false);
@@ -37,8 +36,6 @@ const YorumlarimScreen = () => {
   const [allyorumlarim, setAllyorumlarim] = useState([]);
   const [isLoading, setIsloading] = useState(false);
   const [allisLoading, setAllisloading] = useState(false);
-
-  // console.log(userInfo.customer_id)
 
   const getAllyorumlarim = async () => {
     setAllisloading(true);
@@ -353,6 +350,35 @@ const YorumlarimScreen = () => {
     // }
   };
 
+  const addBasket = async (id) => {
+    console.log(id);
+    try {
+      const response = await fetch(
+        `https://webv1.yapisepeti.com.tr/cart/addToCart/${id}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            customer_id: userInfo?.customer_id,
+            sku_id: "",
+            quantity: 1,
+          }),
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
+      console.log(result);
+    } catch (error) {
+      console.log("addBasket  " + error);
+    }
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <LinearGradient
@@ -361,9 +387,19 @@ const YorumlarimScreen = () => {
         start={{ x: 0, y: 0.5 }}
         end={{ x: 1, y: 0.5 }}
       >
+        <TouchableOpacity
+          onPress={() => navigation.goBack()}
+          style={styles.iconcontainer}
+        >
+          <Image
+            source={require("../../assets/icons/newleft.png")}
+            style={styles.newlefticon}
+          />
+        </TouchableOpacity>
         <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>
-          Değerlendirmelerim
+          Yorumlarım
         </Text>
+        <Text></Text>
       </LinearGradient>
       <View style={styles.buttonContainer}>
         <TouchableOpacity
@@ -396,47 +432,45 @@ const YorumlarimScreen = () => {
         </TouchableOpacity>
       </View>
       <View style={styles.butongroup}>
-        <Text style={styles.btntext}>Hızlı Filitre</Text>
-        <ScrollView
-          pagingEnabled={false}
-          horizontal
-          showsHorizontalScrollIndicator={false}
+        <TouchableOpacity
+          onPress={() => setFilter("notreviewed")}
+          style={styles.hızlıfiltre}
         >
-          <TouchableOpacity
-            onPress={() => setFilter("notreviewed")}
-            style={styles.hızlıfiltre}
+          <Text
+            style={{
+              color: filter === "notreviewed" ? "#ff6000" : "#333333",
+              fontWeight: "500",
+            }}
           >
-            <Text
-              style={{
-                color: filter === "notreviewed" ? "#ff6000" : "#252525",
-              }}
-            >
-              Değerlendir
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => setFilter("confirmed")}
-            style={styles.hızlıfiltre}
+            Değerlendir
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => setFilter("confirmed")}
+          style={styles.hızlıfiltre}
+        >
+          <Text
+            style={{
+              color: filter === "confirmed" ? "#ff6000" : "#333333",
+              fontWeight: "500",
+            }}
           >
-            <Text
-              style={{
-                color: filter === "confirmed" ? "#ff6000" : "#252525",
-              }}
-            >
-              Onaylananlar
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => setFilter("deleted")}
-            style={styles.hızlıfiltre}
+            Değerlendirdiklerim
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => setFilter("deleted")}
+          style={styles.hızlıfiltre}
+        >
+          <Text
+            style={{
+              color: filter === "deleted" ? "#ff6000" : "#333333",
+              fontWeight: "500",
+            }}
           >
-            <Text
-              style={{ color: filter === "deleted" ? "#ff6000" : "#252525" }}
-            >
-              Sildiklerim
-            </Text>
-          </TouchableOpacity>
-        </ScrollView>
+            Sildiklerim
+          </Text>
+        </TouchableOpacity>
       </View>
       <ScrollView style={styles.body}>
         {filter === "notreviewed" &&
@@ -457,10 +491,12 @@ const YorumlarimScreen = () => {
                   />
                   {control === "product" ? (
                     <View style={styles.cardbody}>
-                      <Text numberOfLines={1} style={styles.headertext}>
+                      {/* <Text numberOfLines={1} style={styles.headertext}>
                         {item.manufacturer_name}
+                      </Text> */}
+                      <Text numberOfLines={2} style={styles.productname}>
+                        {item.product_name}
                       </Text>
-                      <Text numberOfLines={2}>{item.product_name}</Text>
                       <View style={styles.star}>
                         <Stars
                           default={item.rating}
@@ -486,6 +522,7 @@ const YorumlarimScreen = () => {
                             />
                           }
                         />
+                        <Text>{item.total_rating}</Text>
                       </View>
                     </View>
                   ) : (
@@ -521,19 +558,139 @@ const YorumlarimScreen = () => {
                       </View>
                     </View>
                   )}
-
-                  <TouchableOpacity
-                    onPress={() =>
-                      setUrundegerlendir(true) || setModalitem(item)
-                    }
-                    style={styles.urundegerlendirbutton}
+                  {control === "product" ? (
+                    <View
+                      style={{
+                        position: "absolute",
+                        bottom: 10,
+                        right: 10,
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <TouchableOpacity
+                        onPress={() =>
+                          setUrundegerlendir(true) || setModalitem(item)
+                        }
+                        style={styles.urundegerlendirbutton}
+                      >
+                        <Image
+                          source={require("../../assets/icons/text.png")}
+                          resizeMode="stretch"
+                          style={{
+                            width: 20,
+                            height: 20,
+                            tintColor: "#fff",
+                            marginRight: 5,
+                          }}
+                        />
+                        <Text style={styles.buttontextone}>Değerlendir</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        onPress={() => addBasket(item.product_id)}
+                        style={[
+                          styles.urundegerlendirbutton,
+                          { backgroundColor: "#ff6000" },
+                        ]}
+                      >
+                        <Image
+                          source={require("../../assets/icons/sepet.png")}
+                          resizeMode="stretch"
+                          style={{
+                            width: 20,
+                            height: 20,
+                            tintColor: "#fff",
+                            marginRight: 5,
+                          }}
+                        />
+                        <Text style={styles.buttontextone}>Sepete Ekle</Text>
+                      </TouchableOpacity>
+                    </View>
+                  ) : (
+                    <View
+                      style={{
+                        position: "absolute",
+                        bottom: 10,
+                        right: 10,
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      }}
+                    >
+                      <TouchableOpacity
+                        onPress={() =>
+                          setUrundegerlendir(true) || setModalitem(item)
+                        }
+                        style={styles.urundegerlendirbutton}
+                      >
+                        <Image
+                          source={require("../../assets/icons/text.png")}
+                          resizeMode="stretch"
+                          style={{
+                            width: 20,
+                            height: 20,
+                            tintColor: "#fff",
+                            marginRight: 5,
+                          }}
+                        />
+                        <Text style={styles.buttontextone}>Değerlendir</Text>
+                      </TouchableOpacity>
+                      {/* <LinearGradient
+                    colors={["#28E884", "#28A884"]}
+                    style={styles.buttongradient}
+                    start={{ x: 0, y: 0.5 }}
+                    end={{ x: 1, y: 0.5 }}
                   >
-                    <Text style={styles.buttontextone}>
-                      {control === "product"
-                        ? "Ürünü Değerlendir"
-                        : "Satıcıyı Değerlendir"}
-                    </Text>
-                  </TouchableOpacity>
+                    <TouchableOpacity
+                      // onPress={() => seDegerlendirmeOnaylamodal(true)}
+                      onPress={() => sendReview()}
+                    >
+                      {isLoading ? (
+                        <ActivityIndicator size="small" color="#fff" />
+                      ) : (
+                        <Text
+                          style={{
+                            fontSize: 18,
+                            color: "#fff",
+                            fontWeight: "600",
+                          }}
+                        >
+                          Onayla
+                        </Text>
+                      )}
+                    </TouchableOpacity>
+                  </LinearGradient> */}
+                      <LinearGradient
+                        colors={["#Ff4242", "#CE2EC6"]}
+                        style={[styles.buttongradient, { width: 130 }]}
+                        start={{ x: 0, y: 0.5 }}
+                        end={{ x: 1, y: 0.5 }}
+                      >
+                        <TouchableOpacity
+                          onPress={() => addBasket(item.product_id)}
+                          // style={styles.urundegerlendirbutton}
+                          style={{
+                            flexDirection: "row",
+                            alignItems: "center",
+                            justifyContent: "center",
+                          }}
+                        >
+                          <Image
+                            source={require("../../assets/icons/favorite.png")}
+                            resizeMode="stretch"
+                            style={{
+                              width: 20,
+                              height: 20,
+                            tintColor:"#fff",
+                              marginRight: 5,
+                            }}
+                          />
+                          <Text style={styles.buttontextone}>Takip Et</Text>
+                        </TouchableOpacity>
+                      </LinearGradient>
+                    </View>
+                  )}
                 </View>
               </View>
             ))
@@ -545,7 +702,10 @@ const YorumlarimScreen = () => {
                 flex: 1,
               }}
             >
-              <ActivityIndicator size="large" color="#ff6000" />
+              <Image
+                source={require("../../assets/animated/loading.gif")}
+                style={{ width: 120, height: 120 }}
+              />
             </View>
           ))}
         {filter === "confirmed" &&
@@ -567,7 +727,7 @@ const YorumlarimScreen = () => {
 
                   {control === "product" ? (
                     <View style={styles.cardbody}>
-                      <Text numberOfLines={1} style={styles.headertext}>
+                      <Text numberOfLines={2} style={styles.headertext}>
                         {item.manufacturer_name}
                       </Text>
                       <Text numberOfLines={1}>{item.product_name}</Text>
@@ -596,6 +756,7 @@ const YorumlarimScreen = () => {
                             />
                           }
                         />
+                        <Text style={{ color: "#333333" }}>{item.rating}</Text>
                       </View>
                       <Text numberOfLines={2} style={styles.yorumtext}>
                         {item.review}
@@ -603,12 +764,12 @@ const YorumlarimScreen = () => {
                     </View>
                   ) : (
                     <View style={styles.cardbody}>
-                      <Text numberOfLines={1} style={styles.headertext}>
+                      <Text numberOfLines={2} style={styles.headertext}>
                         {item.seller_name}
                       </Text>
                       <View style={styles.star}>
                         <Stars
-                          default={2}
+                          default={item.rate}
                           count={5}
                           half={false}
                           starSize={50}
@@ -631,77 +792,77 @@ const YorumlarimScreen = () => {
                             />
                           }
                         />
+                        <Text style={{ color: "#333333" }}>{item.rating}</Text>
                       </View>
                       <Text numberOfLines={2} style={styles.yorumtext}>
                         {item.review}
                       </Text>
                     </View>
                   )}
-
-                  <Tooltip
-                    animated={true}
-                    arrowSize={{ width: 16, height: 0 }}
-                    backgroundColor="rgba(0,0,0,0.5)"
-                    isVisible={toolTipVisible}
-                    contentStyle={{ width: 100, height: 60, padding: 10 }}
-                    content={
-                      <View style={styles.tooltip}>
-                        <TouchableOpacity
-                          onPress={() =>
-                            setUrundegerlendir(true) ||
-                            setModalitem(item) ||
-                            setToolTipVisible(false)
-                          }
-                          style={styles.flex}
-                        >
-                          <Image
-                            source={require("../../assets/icons/note.png")}
-                            resizeMode="contain"
-                            style={{
-                              width: 15,
-                              height: 15,
-                              marginRight: 10,
-                              tintColor: "grey",
-                            }}
-                          />
-                          <Text>Düzenle</Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity
-                          onPress={() => deleteReview(item)}
-                          style={styles.flex}
-                        >
-                          <Image
-                            source={require("../../assets/icons/delete.png")}
-                            resizeMode="contain"
-                            style={{
-                              width: 15,
-                              height: 20,
-                              marginRight: 10,
-                              tintColor: "grey",
-                            }}
-                          />
-                          <Text>Sil</Text>
-                        </TouchableOpacity>
-                      </View>
-                    }
-                    placement="bottom"
-                    onClose={() => setToolTipVisible(false)}
+                </View>
+                <View
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    margin: 15,
+                  }}
+                >
+                  <Text style={{ color: "grey" }}>{item.createdat}</Text>
+                  <View
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
                   >
-                    <Pressable onPress={() => setToolTipVisible(true)}>
+                    <TouchableOpacity
+                      onPress={() =>
+                        setUrundegerlendir(true) || setModalitem(item)
+                      }
+                      style={{
+                        padding: 10,
+                        backgroundColor: "#3AADFC",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        borderRadius: 10,
+                        marginRight: 5,
+                      }}
+                    >
                       <Image
-                        source={require("../../assets/icons/menu.png")}
+                        source={require("../../assets/icons/duzenle.png")}
                         resizeMode="stretch"
                         style={{
                           width: 20,
                           height: 20,
+
+                          tintColor: "#fff",
                         }}
                       />
-                    </Pressable>
-                  </Tooltip>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      onPress={() => deleteReview(item)}
+                      style={{
+                        padding: 10,
+                        backgroundColor: "#Ff4242",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        borderRadius: 10,
+                      }}
+                    >
+                      <Image
+                        source={require("../../assets/icons/sil.png")}
+                        resizeMode="stretch"
+                        style={{
+                          width: 20,
+                          height: 20,
+
+                          tintColor: "#fff",
+                        }}
+                      />
+                    </TouchableOpacity>
+                  </View>
                 </View>
-                <Text style={{ color: "grey", margin: 5 }}>
-                  Yorum Tarihi: {item.createdat}
-                </Text>
               </View>
             ))
           ) : (
@@ -712,13 +873,16 @@ const YorumlarimScreen = () => {
                 flex: 1,
               }}
             >
-              <ActivityIndicator size="large" color="#ff6000" />
+              <Image
+                source={require("../../assets/animated/loading.gif")}
+                style={{ width: 120, height: 120 }}
+              />
             </View>
           ))}
         {filter === "deleted" &&
           (!allisLoading ? (
             allyorumlarim.map((item, index) => (
-              <View key={index}>
+              <View key={index} style={styles.cardcontainer}>
                 <View style={styles.cardthree}>
                   <Image
                     source={{ uri: item.image }}
@@ -733,10 +897,10 @@ const YorumlarimScreen = () => {
 
                   {control === "product" ? (
                     <View style={styles.cardbody}>
-                      <Text numberOfLines={1} style={styles.headertext}>
-                        {item.manufacturer_name}
+                      <Text numberOfLines={2} style={styles.headertext}>
+                        {item.product_name}
                       </Text>
-                      <Text numberOfLines={1}>{item.product_name}</Text>
+
                       <View style={styles.star}>
                         <Stars
                           default={item.rate}
@@ -762,6 +926,7 @@ const YorumlarimScreen = () => {
                             />
                           }
                         />
+                        <Text style={{ color: "#333333" }}>{item.rating}</Text>
                       </View>
                       <Text numberOfLines={2} style={styles.yorumtext}>
                         {item.review}
@@ -802,24 +967,89 @@ const YorumlarimScreen = () => {
                       <Text numberOfLines={1}>{item.review}</Text>
                     </View>
                   )}
-
-                  <TouchableOpacity
-                    onPress={() =>
-                      setUrundegerlendir(true) || setModalitem(item)
-                    }
-                    style={styles.sildiklerimbuton}
+                </View>
+                <View
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    margin: 10,
+                  }}
+                >
+                  <Text style={{ color: "grey" }}>{item.createdat}</Text>
+                  <View
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      justifyContent: "center",
+                    }}
                   >
-                    <Image
-                      source={require("../../assets/icons/note.png")}
-                      resizeMode="contain"
+                    <TouchableOpacity
+                      onPress={() =>
+                        setUrundegerlendir(true) || setModalitem(item)
+                      }
                       style={{
-                        width: 25,
-                        height: 25,
-                        marginRight: 10,
-                        tintColor: "#ff6000",
+                        padding: 10,
+                        backgroundColor: "#3AADFC",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        borderRadius: 10,
+                        marginRight: 5,
                       }}
-                    />
-                  </TouchableOpacity>
+                    >
+                      <Image
+                        source={require("../../assets/icons/duzenle.png")}
+                        resizeMode="stretch"
+                        style={{
+                          width: 20,
+                          height: 20,
+
+                          tintColor: "#fff",
+                        }}
+                      />
+                    </TouchableOpacity>
+                    <LinearGradient
+                      colors={["#28E884", "#28A884"]}
+                      style={{
+                        alignSelf: "center",
+                        width: 120,
+                        alignItems: "center",
+                        borderRadius: 10,
+                        shadowColor: "#000",
+                        shadowOffset: {
+                          width: 0,
+                          height: 3,
+                        },
+                        shadowOpacity: 0.29,
+                        shadowRadius: 4.65,
+
+                        elevation: 7,
+                        padding: 11,
+                      }}
+                      start={{ x: 0, y: 0.5 }}
+                      end={{ x: 1, y: 0.5 }}
+                    >
+                      <TouchableOpacity
+                        onPress={() =>
+                          setUrundegerlendir(true) || setModalitem(item)
+                        }
+                      >
+                        {isLoading ? (
+                          <ActivityIndicator size="small" color="#fff" />
+                        ) : (
+                          <Text
+                            style={{
+                              fontSize: 14,
+                              color: "#fff",
+                              fontWeight: "bold",
+                            }}
+                          >
+                            Tekrar Yayınla
+                          </Text>
+                        )}
+                      </TouchableOpacity>
+                    </LinearGradient>
+                  </View>
                 </View>
               </View>
             ))
@@ -831,12 +1061,15 @@ const YorumlarimScreen = () => {
                 flex: 1,
               }}
             >
-              <ActivityIndicator size="large" color="#ff6000" />
+              <Image
+                source={require("../../assets/animated/loading.gif")}
+                style={{ width: 120, height: 120 }}
+              />
             </View>
           ))}
         {/* ürün değerlendir */}
         <Modal
-          animationType="slide"
+          animationType="fade"
           transparent={true}
           visible={degerlendirmodal}
           onRequestClose={() => {
@@ -986,7 +1219,31 @@ const YorumlarimScreen = () => {
                   }}
                 >
                   <LinearGradient
-                    colors={["#2fac66", "#009640"]}
+                    colors={["#Ff8431", "#FF4B31"]}
+                    style={styles.buttongradient}
+                    start={{ x: 0, y: 0.5 }}
+                    end={{ x: 1, y: 0.5 }}
+                  >
+                    <TouchableOpacity
+                      onPress={() => setUrundegerlendir(!degerlendirmodal)}
+                    >
+                      {isLoading ? (
+                        <ActivityIndicator size="small" color="#fff" />
+                      ) : (
+                        <Text
+                          style={{
+                            fontSize: 18,
+                            color: "#fff",
+                            fontWeight: "600",
+                          }}
+                        >
+                          Kapat
+                        </Text>
+                      )}
+                    </TouchableOpacity>
+                  </LinearGradient>
+                  <LinearGradient
+                    colors={["#28E884", "#28A884"]}
                     style={styles.buttongradient}
                     start={{ x: 0, y: 0.5 }}
                     end={{ x: 1, y: 0.5 }}
@@ -1171,7 +1428,7 @@ const YorumlarimScreen = () => {
                     </TouchableOpacity>
                   </LinearGradient>
                   <LinearGradient
-                    colors={["#2fac66", "#009640"]}
+                    colors={["#28E884", "#28A884"]}
                     style={styles.buttongradient}
                     start={{ x: 0, y: 0.5 }}
                     end={{ x: 1, y: 0.5 }}
@@ -1276,8 +1533,8 @@ const styles = StyleSheet.create({
     height: 50,
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
-    padding: 15,
+    justifyContent: "space-between",
+    padding: 10,
   },
   butongroup: {
     margin: 15,
@@ -1293,7 +1550,7 @@ const styles = StyleSheet.create({
     },
     shadowOpacity: 0.3,
     shadowRadius: 4.65,
-    borderRadius: 5,
+    borderRadius: 10,
     elevation: 8,
   },
   btntext: {
@@ -1306,9 +1563,9 @@ const styles = StyleSheet.create({
   buttonContainer: {
     height: 50,
     alignSelf: "center",
-    width: 350,
-    backgroundColor: "#fff",
-    borderRadius: 5,
+    width: "95%",
+    backgroundColor: "#e6e6e6",
+    borderRadius: 10,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-around",
@@ -1331,14 +1588,14 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   buttontextone: {
-    fontSize: 16,
-    fontWeight: "500",
+    fontSize: 14,
+    fontWeight: "700",
     color: "#fff",
   },
   buttontextsecond: {
-    fontSize: 16,
+    fontSize: 14,
     fontWeight: "500",
-    color: "#252525",
+    color: "#333333",
   },
   body: {
     flex: 1,
@@ -1346,7 +1603,7 @@ const styles = StyleSheet.create({
   },
   cardone: {
     width: "100%",
-    height: 120,
+    minHeight: 140,
     backgroundColor: "#fff",
     shadowColor: "#000",
     shadowOffset: {
@@ -1359,7 +1616,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "flex-start",
     padding: 10,
-    borderRadius: 5,
+    borderRadius: 10,
     marginBottom: 10,
   },
   cardcontainer: {
@@ -1375,7 +1632,8 @@ const styles = StyleSheet.create({
     shadowRadius: 4.65,
 
     elevation: 7,
-    borderRadius: 5,
+    borderRadius: 10,
+    marginBottom: 10,
   },
   card: {
     flexDirection: "row",
@@ -1386,21 +1644,9 @@ const styles = StyleSheet.create({
   },
   cardthree: {
     width: "100%",
-    height: 100,
-    backgroundColor: "#fff",
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 3,
-    },
-    shadowOpacity: 0.29,
-    shadowRadius: 4.65,
-    elevation: 7,
     flexDirection: "row",
     alignItems: "flex-start",
     padding: 10,
-    borderRadius: 5,
-    marginBottom: 10,
   },
   cardbody: {
     width: "70%",
@@ -1419,8 +1665,9 @@ const styles = StyleSheet.create({
   },
   headertext: {
     fontSize: 14,
-    color: "#252525",
+    color: "#333333",
     fontWeight: "bold",
+    marginBottom: 5,
   },
   yorumtext: {
     color: "grey",
@@ -1433,11 +1680,13 @@ const styles = StyleSheet.create({
   },
   urundegerlendirbutton: {
     padding: 10,
-    backgroundColor: "#ff6000",
-    position: "absolute",
-    bottom: 10,
-    right: 10,
-    borderRadius: 5,
+    backgroundColor: "#BC2DFF",
+
+    borderRadius: 10,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    margin: 5,
   },
   sildiklerimbuton: {
     position: "absolute",
@@ -1449,6 +1698,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     marginTop: 22,
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
   },
   firstmodalView: {
     margin: 20,
@@ -1490,9 +1740,9 @@ const styles = StyleSheet.create({
   },
   buttongradient: {
     alignSelf: "center",
-    // width: 100,
+    width: 100,
     alignItems: "center",
-    borderRadius: 5,
+    borderRadius: 10,
     shadowColor: "#000",
     shadowOffset: {
       width: 0,
@@ -1515,6 +1765,28 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20,
     marginRight: 5,
+  },
+  iconcontainer: {
+    borderWidth: 2,
+    borderColor: "#fff",
+    borderRadius: 35,
+    padding: 10,
+    alignItems: "center",
+    justifyContent: "center",
+    width: 30,
+    height: 30,
+    alignSelf: "center",
+  },
+  newlefticon: {
+    tintColor: "#fff",
+    width: 20,
+    height: 20,
+  },
+  productname: {
+    color: "#333333",
+    fontSize: 14,
+    fontWeight: "bold",
+    marginBottom: 10,
   },
 });
 

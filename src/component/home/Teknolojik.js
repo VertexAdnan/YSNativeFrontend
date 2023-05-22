@@ -8,7 +8,7 @@ const Teknolojik = () => {
   const slideApi = async () => {
     try {
       const response = await fetch(
-        "https://webv2.yapisepeti.com.tr/template/getSliders",
+        "https://webv2.yapisepeti.com.tr/template/getSixBanners",
         {
           method: "GET",
           headers: {

@@ -1,5 +1,5 @@
 import * as React from 'react';
-import {createNativeStackNavigator} from '@react-navigation/native-stack';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import Home from '../screens/HomeScreen/Home';
 import LoginScreen from '../screens/Login/LoginScreen';
@@ -18,13 +18,24 @@ import YorumlarimScreen from '../screens/AccountScreen/YorumlarimScreen';
 import KuponlarimScreen from '../screens/AccountScreen/KuponlarimScreen';
 import HarcaKazanScreen from '../screens/AccountScreen/HarcaKazanScreen';
 import BildirimlerScreen from '../screens/AccountScreen/BildirimlerScreen';
-
+import ProductDetail from '../screens/CategoryScreen/ProductDetail';
+import Category from '../screens/CategoryScreen/Category';
+import CategoryDetail from '../screens/CategoryScreen/CategoryDetail';
+import ProductReview from '../screens/ProductDetailScreen/ProductReview';
+import Approve from '../screens/ProductDetailScreen/Approve';
+import Evaluate from '../screens/ProductDetailScreen/Evaluate';
+import EvaluateApprove from '../screens/ProductDetailScreen/EvaluateApprove';
+import ProductContent from '../screens/ProductDetailScreen/ProductContent';
+import Basket from '../screens/BasketScreen/Basket';
+import Seller from '../screens/ProductDetailScreen/Seller';
+import Takipettigimsatici from '../screens/AccountScreen/Takipettigimsatici';
+import Yapisepetiakademi from '../screens/AccountScreen/Yapisepetiakademi';
 
 const HomeStack = createNativeStackNavigator();
 
 const HomeStackScreen = () => {
   return (
-    <HomeStack.Navigator screenOptions={{headerShown: false}}>
+    <HomeStack.Navigator screenOptions={{ headerShown: false }}>
       <HomeStack.Screen name="Ana Sayfa" component={Home} />
       <HomeStack.Screen name="Login" component={LoginScreen} />
       <HomeStack.Screen name="Account" component={AccountScreen} />
@@ -38,7 +49,7 @@ const HomeStackScreen = () => {
       <HomeStack.Screen name="KuponlarimScreen" component={KuponlarimScreen} />
       <HomeStack.Screen name="HarcaKazanScreen" component={HarcaKazanScreen} />
       <HomeStack.Screen name="BildirimlerScreen" component={BildirimlerScreen} />
-      
+
       <HomeStack.Screen name="YapiSepetiextra" component={YapiSepetiextra} />
       <HomeStack.Screen name="Sezonaozel" component={Sezonaozel} />
       <HomeStack.Screen name="Septtegulduren" component={Septtegulduren} />
@@ -46,6 +57,18 @@ const HomeStackScreen = () => {
         name="Haftanınfavorileri"
         component={Haftanınfavorileri}
       />
+      <HomeStack.Screen name="Kategoriler" component={Category} />
+      <HomeStack.Screen name="Kategori Detayı" component={CategoryDetail} />
+      <HomeStack.Screen name="Urun Detayı" component={ProductDetail} />
+      <HomeStack.Screen name="Satıcıya Sor" component={ProductReview} />
+      <HomeStack.Screen name="onayla" component={Approve} />
+      <HomeStack.Screen name="Degerlendir" component={Evaluate} />
+      <HomeStack.Screen name="Yorum Onay" component={EvaluateApprove} />
+      <HomeStack.Screen name="Urun Icerigi" component={ProductContent} />
+      <HomeStack.Screen name="Sepetim" component={Basket} />
+      <HomeStack.Screen name="Satıcı" component={Seller} />
+      <HomeStack.Screen name="Takipettigimsatici" component={Takipettigimsatici} />
+      <HomeStack.Screen name="Yapisepetiakademi" component={Yapisepetiakademi} />
     </HomeStack.Navigator>
   );
 };

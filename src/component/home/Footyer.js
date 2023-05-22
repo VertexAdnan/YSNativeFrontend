@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, StyleSheet, TouchableOpacity, Text, Image } from "react-native";
+import { View, StyleSheet, TouchableOpacity, Text, Image, ScrollView } from "react-native";
 
 const Footyer = ({ visible }) => {
   const [secret, setSecret] = useState(false);
@@ -502,31 +502,38 @@ const Footyer = ({ visible }) => {
           />
         </View>
         <View style={styles.moneycard}>
-          <Image
-            source={require("../../assets/icons/maximum.png")}
-            resizeMode="stretch"
-            style={styles.bankicons}
-          />
-          <Image
-            source={require("../../assets/icons/yapikredi.png")}
-            resizeMode="stretch"
-            style={styles.bankicons}
-          />
-          <Image
-            source={require("../../assets/icons/paraf.png")}
-            resizeMode="stretch"
-            style={styles.bankicons}
-          />
-          <Image
-            source={require("../../assets/icons/finasnbank.png")}
-            resizeMode="stretch"
-            style={styles.bankicons}
-          />
-          <Image
-            source={require("../../assets/icons/axess.png")}
-            resizeMode="stretch"
-            style={styles.bankicons}
-          />
+          <ScrollView
+            pagingEnabled={false}
+            horizontal
+            style={{ marginRight: 20 }}
+            showsHorizontalScrollIndicator={false}
+          >
+            <Image
+              source={require("../../assets/icons/maximum.png")}
+              resizeMode="stretch"
+              style={styles.maximum}
+            />
+            <Image
+              source={require("../../assets/icons/yapikredi.png")}
+              resizeMode="stretch"
+              style={styles.yapikredi}
+            />
+            <Image
+              source={require("../../assets/icons/paraf.png")}
+              resizeMode="stretch"
+              style={styles.bankicons}
+            />
+            <Image
+              source={require("../../assets/icons/finasnbank.png")}
+              resizeMode="stretch"
+              style={styles.finansbank}
+            />
+            <Image
+              source={require("../../assets/icons/axess.png")}
+              resizeMode="stretch"
+              style={styles.axess}
+            />
+          </ScrollView>
         </View>
         <View style={styles.moneycard}>
           <Text style={{ fontSize: 11, textAlign: "center", color: "#424242" }}>
@@ -699,6 +706,26 @@ const styles = StyleSheet.create({
     height: 40,
     margin: 5,
   },
+  maximum:{
+    width: 120,
+    height: 40,
+    margin: 5,
+  },
+  yapikredi:{
+    width: 80,
+    height: 40,
+    margin: 5,
+  },
+  finansbank:{
+    width: 150,
+    height: 40,
+    margin: 5,
+  },
+  axess:{
+    width: 45,
+    height: 40,
+    margin: 5,
+  }
 });
 
 export default Footyer;

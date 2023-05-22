@@ -19,7 +19,7 @@ import CheckBox from "@react-native-community/checkbox";
 import { useFormik } from "formik";
 import * as yup from "yup";
 
-const FaturaAdreslerimScreen = () => {
+const FaturaAdreslerimScreen = ({ navigation }) => {
   const [page, setPage] = useState(false);
   const [cities, setCities] = useState([]);
   const [districts, setDistricts] = useState([]);
@@ -202,6 +202,7 @@ const FaturaAdreslerimScreen = () => {
           company: "",
           tax_office: vergidairesi,
           tax_no: vergino,
+          // status:isSelected
         }),
       });
 
@@ -379,6 +380,8 @@ const FaturaAdreslerimScreen = () => {
     },
   });
 
+  console.log(adreslerim);
+
   return (
     <SafeAreaView style={styles.container}>
       <LinearGradient
@@ -387,95 +390,165 @@ const FaturaAdreslerimScreen = () => {
         start={{ x: 0, y: 0.5 }}
         end={{ x: 1, y: 0.5 }}
       >
+        <TouchableOpacity
+          onPress={() => navigation.goBack()}
+          style={styles.iconcontainer}
+        >
+          <Image
+            source={require("../../assets/icons/newleft.png")}
+            style={styles.newlefticon}
+          />
+        </TouchableOpacity>
         {page === false ? (
           <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>
             Fatura Bilgilerim
           </Text>
         ) : (
           <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>
-            Yeni Fatura Adresi Ekle
+            Fatura Adresi Ekle/Düzenle
           </Text>
         )}
+        <Text></Text>
       </LinearGradient>
       {!page && !updatepage && (
         <>
           <View style={styles.butongroup}>
             <TouchableOpacity>
-              <Text style={styles.btntext}>Hızlı İşlem</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={{
-                borderWidth: 1,
-                borderColor: "#ff6000",
-                padding: 5,
-                borderRadius: 5,
-              }}
-              onPress={() => setPage(true) || setUpdatepage(false)}
-            >
-              <Text style={[styles.btntext, { color: "#ff6000" }]}>
-                Yeni Fatura Adresi Ekle
+              <Text
+                style={{
+                  color: "#333333",
+                  fontSize: 16,
+                  fontWeight: "700",
+                  marginLeft: 10,
+                }}
+              >
+                Hızlı İşlem
               </Text>
             </TouchableOpacity>
+            <LinearGradient
+              colors={["#fda13d", "#ff3d4e"]}
+              style={styles.adresgradient}
+              start={{ x: 0, y: 0.5 }}
+              end={{ x: 1, y: 0.5 }}
+            >
+              <TouchableOpacity
+                // style={{
+                //   borderWidth: 1,
+                //   borderColor: "#ff6000",
+                //   padding: 5,
+                //   borderRadius: 5,
+                // }}
+                onPress={() => setPage(true) || setUpdatepage(false)}
+              >
+                <Text
+                  style={[styles.btntext, { color: "#fff", fontWeight: "700" }]}
+                >
+                  Fatura Adresi Ekle
+                </Text>
+              </TouchableOpacity>
+            </LinearGradient>
           </View>
           <ScrollView style={styles.body}>
             <View style={{ marginBottom: 50 }}>
               {adreslerim &&
                 adreslerim.map((item, index) => (
-                  <View key={index} style={styles.card}>
-                    <View
+                  <View>
+                    <Text
                       style={{
-                        flexDirection: "row",
-                        alignItems: "center",
-                        justifyContent: "space-between",
+                        color: "#333333",
+                        fontSize: 14,
+                        fontWeight: "700",
+                        marginLeft: 5,
+                        marginBottom: 5,
                       }}
                     >
-                      <Text style={styles.name}>{item.company}</Text>
-                      <View>
-                        <TouchableOpacity
-                          onPress={() =>
-                            setUpdatepage(true) ||
-                            setUpdateinfo(item) ||
-                            setPage(false)
-                          }
-                        >
-                          <Image
-                            source={require("../../assets/icons/note.png")}
-                            resizeMode="stretch"
+                      {item.title}.
+                    </Text>
+                    <View key={index} style={styles.card}>
+                      <View
+                        style={{
+                          flexDirection: "row",
+                          alignItems: "flex-start",
+                          justifyContent: "space-between",
+                          width: "100%",
+                        }}
+                      >
+                        <View style={{ flex: 1 }}>
+                          <View
+                            style={{ flexDirection: "row", marginBottom: 5 }}
+                          >
+                            <Text style={styles.lefttext}>Vergi Dairesi</Text>
+                            <Text numberOfLines={2} style={styles.righttext}>
+                              : {item.tax_office}
+                            </Text>
+                          </View>
+                          <View
+                            style={{ flexDirection: "row", marginBottom: 5 }}
+                          >
+                            <Text style={styles.lefttext}>Vergi No </Text>
+                            <Text numberOfLines={2} style={styles.righttext}>
+                              : {item.tax_no}
+                            </Text>
+                          </View>
+                          <View
+                            style={{ flexDirection: "row", marginBottom: 5 }}
+                          >
+                            <Text style={styles.lefttext}>Adres</Text>
+                            <Text numberOfLines={2} style={styles.righttext}>
+                              : {item.address_1}
+                            </Text>
+                          </View>
+                        </View>
+                        <View>
+                          <TouchableOpacity
+                            onPress={() =>
+                              setUpdatepage(true) ||
+                              setUpdateinfo(item) ||
+                              setPage(false)
+                            }
                             style={{
-                              width: 25,
-                              height: 25,
+                              padding: 5,
+                              backgroundColor: "#3AADFC",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              borderRadius: 10,
+                            }}
+                          >
+                            <Image
+                              source={require("../../assets/icons/duzenle.png")}
+                              resizeMode="stretch"
+                              style={{
+                                width: 20,
+                                height: 20,
 
-                              tintColor: "grey",
-                            }}
-                          />
-                        </TouchableOpacity>
-                        <TouchableOpacity
-                          onPress={() => deleteAdres(item.address_id)}
-                        >
-                          <Image
-                            source={require("../../assets/icons/delete.png")}
-                            resizeMode="stretch"
+                                tintColor: "#fff",
+                              }}
+                            />
+                          </TouchableOpacity>
+                          <TouchableOpacity
+                            onPress={() => deleteAdres(item.address_id)}
                             style={{
-                              width: 20,
-                              height: 20,
-                              marginTop: 10,
-                              tintColor: "grey",
+                              padding: 5,
+                              backgroundColor: "#Ff4242",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              borderRadius: 10,
+                              marginTop: 5,
                             }}
-                          />
-                        </TouchableOpacity>
+                          >
+                            <Image
+                              source={require("../../assets/icons/sil.png")}
+                              resizeMode="stretch"
+                              style={{
+                                width: 20,
+                                height: 20,
+
+                                tintColor: "#fff",
+                              }}
+                            />
+                          </TouchableOpacity>
+                        </View>
                       </View>
-                    </View>
-                    <View style={{ flexDirection: "row", width: "100%" }}>
-                      <Text style={styles.lefttext}>Vergi Dairesi</Text>
-                      <Text style={styles.righttext}>: {item.tax_office}</Text>
-                    </View>
-                    <View style={{ flexDirection: "row", width: "100%" }}>
-                      <Text style={styles.lefttext}>Vergi No </Text>
-                      <Text style={styles.righttext}>: {item.tax_no}</Text>
-                    </View>
-                    <View style={{ flexDirection: "row", width: "100%" }}>
-                      <Text style={styles.lefttext}>Adres</Text>
-                      <Text style={styles.righttext}>: {item.address_1}</Text>
                     </View>
                   </View>
                 ))}
@@ -487,8 +560,10 @@ const FaturaAdreslerimScreen = () => {
         <ScrollView style={styles.body}>
           <View style={{ marginBottom: 50 }}>
             <View style={styles.inputCard}>
-              <Text style={styles.label}>Ünvan</Text>
-              <Text style={styles.textError}>{formik.errors.unvan}</Text>
+              <Text style={styles.label}>Firma Ünvanı/İsim Soyisim</Text>
+              {formik.errors.unvan && (
+                <Text style={styles.textError}>{formik.errors.unvan}</Text>
+              )}
               <TextInput
                 style={styles.input}
                 placeholder="Yapı Sepeti A.ş"
@@ -504,7 +579,11 @@ const FaturaAdreslerimScreen = () => {
             </View>
             <View style={styles.inputCard}>
               <Text style={styles.label}>Vergi Dairesi</Text>
-              <Text style={styles.textError}>{formik.errors.vergidairesi}</Text>
+              {formik.errors.vergidairesi && (
+                <Text style={styles.textError}>
+                  {formik.errors.vergidairesi}
+                </Text>
+              )}
               <TextInput
                 style={styles.input}
                 placeholder="Yapı Sepeti "
@@ -521,8 +600,10 @@ const FaturaAdreslerimScreen = () => {
               />
             </View>
             <View style={styles.inputCard}>
-              <Text style={styles.label}>Vergi Numrası</Text>
-              <Text style={styles.textError}>{formik.errors.vergino}</Text>
+              <Text style={styles.label}>Vergi No/T.C.</Text>
+              {formik.errors.vergino && (
+                <Text style={styles.textError}>{formik.errors.vergino}</Text>
+              )}
               <TextInput
                 style={styles.input}
                 placeholder="Yapı Sepeti "
@@ -537,7 +618,7 @@ const FaturaAdreslerimScreen = () => {
               />
             </View>
             <View style={styles.inputCard}>
-              <Text style={styles.label}>Adres</Text>
+              <Text style={styles.label}>Fatura Adresi</Text>
               <View
                 style={{
                   flexDirection: "row",
@@ -547,7 +628,9 @@ const FaturaAdreslerimScreen = () => {
                 }}
               >
                 <View style={{ width: "50%" }}>
-                  <Text style={styles.textError}>{formik.errors.city}</Text>
+                  {formik.errors.city && (
+                    <Text style={styles.textError}>{formik.errors.city}</Text>
+                  )}
                   <Dropdown
                     style={styles.genderdropdown}
                     placeholderStyle={styles.placeholderStyle}
@@ -558,7 +641,7 @@ const FaturaAdreslerimScreen = () => {
                     // maxHeight={200}
                     labelField="label"
                     valueField="value"
-                    placeholder="İl"
+                    placeholder="İL"
                     value={formik.values.city}
                     onChange={(item) => {
                       formik.setFieldValue("city", item.value);
@@ -568,7 +651,11 @@ const FaturaAdreslerimScreen = () => {
                   />
                 </View>
                 <View style={{ width: "50%" }}>
-                  <Text style={styles.textError}>{formik.errors.district}</Text>
+                  {formik.errors.district && (
+                    <Text style={styles.textError}>
+                      {formik.errors.district}
+                    </Text>
+                  )}
                   <Dropdown
                     style={styles.genderdropdown}
                     placeholderStyle={styles.placeholderStyle}
@@ -579,7 +666,7 @@ const FaturaAdreslerimScreen = () => {
                     // maxHeight={200}
                     labelField="label"
                     valueField="value"
-                    placeholder="İlçe"
+                    placeholder="İLÇE"
                     value={formik.values.district}
                     onChange={(item) => {
                       formik.setFieldValue("district", item.value);
@@ -599,9 +686,11 @@ const FaturaAdreslerimScreen = () => {
                 }}
               >
                 <View style={{ width: "50%" }}>
-                  <Text style={styles.textError}>
-                    {formik.errors.neighbord}
-                  </Text>
+                  {formik.errors.neighbord && (
+                    <Text style={styles.textError}>
+                      {formik.errors.neighbord}
+                    </Text>
+                  )}
                   <Dropdown
                     style={styles.genderdropdown}
                     placeholderStyle={styles.placeholderStyle}
@@ -612,7 +701,7 @@ const FaturaAdreslerimScreen = () => {
                     // maxHeight={200}
                     labelField="label"
                     valueField="value"
-                    placeholder="Mahalle"
+                    placeholder="MAHALLE"
                     value={formik.values.neighbord}
                     onChange={(item) => {
                       formik.setFieldValue("neighbord", item.value);
@@ -620,7 +709,9 @@ const FaturaAdreslerimScreen = () => {
                   />
                 </View>
                 <View style={{ width: "50%" }}>
-                  <Text style={styles.textError}>{formik.errors.kapino}</Text>
+                  {formik.errors.kapino && (
+                    <Text style={styles.textError}>{formik.errors.kapino}</Text>
+                  )}
                   <TextInput
                     style={styles.kapinput}
                     placeholder="Kapı No"
@@ -644,26 +735,33 @@ const FaturaAdreslerimScreen = () => {
                 backgroundColor: value,
                 borderColor: "lightgrey",
                 borderWidth: 1,
-                borderRadius: 5,
+                borderRadius: 15,
                 marginBottom: 10,
               }}
             >
-              <Text style={styles.textError}>{formik.errors.text}</Text>
+              {formik.errors.text && (
+                <Text style={styles.textError}>{formik.errors.text}</Text>
+              )}
               <TextInput
                 editable
                 multiline
                 placeholder="Açık Adres"
                 numberOfLines={4}
-                maxLength={40}
+                // maxLength={40}
                 onChangeText={(text) => formik.setFieldValue("text", text)}
                 value={formik.values.text}
-                style={{ padding: 10, height: 100, color: "#252525" }}
+                style={{
+                  padding: 15,
+                  height: 100,
+                  color: "#252525",
+                }}
                 placeholderTextColor={"grey"}
                 returnKeyType="done"
                 onSubmitEditing={() => Keyboard.dismiss()}
                 autoCorrect={false}
               />
             </View>
+
             <View style={styles.checkboxContainer}>
               <CheckBox
                 disabled={false}
@@ -671,31 +769,58 @@ const FaturaAdreslerimScreen = () => {
                 onValueChange={(newValue) => setSelection(newValue)}
                 style={styles.checkbox}
                 boxType="square"
-                onCheckColor={isSelected ? "#ff6000" : "grey"}
-                onTintColor={isSelected ? "#ff6000" : "grey"}
+                onCheckColor={isSelected ? "#ff6000" : "#B3B3B3"}
+                onTintColor={isSelected ? "#ff6000" : "#B3B3B3"}
               />
               <Text style={styles.label}>
                 Geçerli Fatura Adresi Olarak Kaydet
               </Text>
             </View>
-            <LinearGradient
-              colors={["#2fac66", "#009640"]}
-              style={styles.buttongradient}
-              start={{ x: 0, y: 0.5 }}
-              end={{ x: 1, y: 0.5 }}
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "center",
+                marginTop: 10,
+              }}
             >
-              <TouchableOpacity onPress={formik.handleSubmit}>
-                {isLoading ? (
-                  <ActivityIndicator size="small" color="#fff" />
-                ) : (
-                  <Text
-                    style={{ fontSize: 16, color: "#fff", fontWeight: "600" }}
-                  >
-                    Kaydet
-                  </Text>
-                )}
-              </TouchableOpacity>
-            </LinearGradient>
+              <LinearGradient
+                colors={["#FDA13D", "#Ff4051"]}
+                style={styles.buttongradient}
+                start={{ x: 0, y: 0.5 }}
+                end={{ x: 1, y: 0.5 }}
+              >
+                <TouchableOpacity onPress={() => setPage(false)}>
+                  {isLoading ? (
+                    <ActivityIndicator size="small" color="#fff" />
+                  ) : (
+                    <Text
+                      style={{ fontSize: 16, color: "#fff", fontWeight: "600" }}
+                    >
+                      Kapat
+                    </Text>
+                  )}
+                </TouchableOpacity>
+              </LinearGradient>
+              <LinearGradient
+                colors={["#28E884", "#28A884"]}
+                style={styles.buttongradient}
+                start={{ x: 0, y: 0.5 }}
+                end={{ x: 1, y: 0.5 }}
+              >
+                <TouchableOpacity onPress={formik.handleSubmit}>
+                  {isLoading ? (
+                    <ActivityIndicator size="small" color="#fff" />
+                  ) : (
+                    <Text
+                      style={{ fontSize: 16, color: "#fff", fontWeight: "600" }}
+                    >
+                      Onayla
+                    </Text>
+                  )}
+                </TouchableOpacity>
+              </LinearGradient>
+            </View>
           </View>
         </ScrollView>
       )}
@@ -703,8 +828,10 @@ const FaturaAdreslerimScreen = () => {
         <ScrollView style={styles.body}>
           <View style={{ marginBottom: 50 }}>
             <View style={styles.inputCard}>
-              <Text style={styles.label}>Ünvan</Text>
-              <Text style={styles.textError}>{formik.errors.unvan}</Text>
+              <Text style={styles.label}>Firma Ünvanı/İsim Soyisim</Text>
+              {formik.errors.unvan && (
+                <Text style={styles.textError}>{formik.errors.unvan}</Text>
+              )}
               <TextInput
                 style={styles.input}
                 placeholder="Yapı Sepeti A.ş"
@@ -720,7 +847,11 @@ const FaturaAdreslerimScreen = () => {
             </View>
             <View style={styles.inputCard}>
               <Text style={styles.label}>Vergi Dairesi</Text>
-              <Text style={styles.textError}>{formik.errors.vergidairesi}</Text>
+              {formik.errors.vergidairesi && (
+                <Text style={styles.textError}>
+                  {formik.errors.vergidairesi}
+                </Text>
+              )}
               <TextInput
                 style={styles.input}
                 placeholder="Yapı Sepeti "
@@ -737,8 +868,10 @@ const FaturaAdreslerimScreen = () => {
               />
             </View>
             <View style={styles.inputCard}>
-              <Text style={styles.label}>Vergi Numrası</Text>
-              <Text style={styles.textError}>{formik.errors.vergino}</Text>
+              <Text style={styles.label}>Vergi No/T.C.</Text>
+              {formik.errors.vergino && (
+                <Text style={styles.textError}>{formik.errors.vergino}</Text>
+              )}
               <TextInput
                 style={styles.input}
                 placeholder="Yapı Sepeti "
@@ -753,7 +886,7 @@ const FaturaAdreslerimScreen = () => {
               />
             </View>
             <View style={styles.inputCard}>
-              <Text style={styles.label}>Adres</Text>
+              <Text style={styles.label}>Fatura Adresi</Text>
               <View
                 style={{
                   flexDirection: "row",
@@ -763,7 +896,8 @@ const FaturaAdreslerimScreen = () => {
                 }}
               >
                 <View style={{ width: "50%" }}>
-                  <Text style={styles.textError}>{formik.errors.city}</Text>
+                  {formik.errors.city &&
+                  <Text style={styles.textError}>{formik.errors.city}</Text>}
                   <Dropdown
                     style={styles.genderdropdown}
                     placeholderStyle={styles.placeholderStyle}
@@ -774,7 +908,7 @@ const FaturaAdreslerimScreen = () => {
                     // maxHeight={200}
                     labelField="label"
                     valueField="value"
-                    placeholder="İl"
+                    placeholder="İL"
                     value={formik.values.city}
                     onChange={(item) => {
                       formik.setFieldValue("city", item.value);
@@ -784,7 +918,8 @@ const FaturaAdreslerimScreen = () => {
                   />
                 </View>
                 <View style={{ width: "50%" }}>
-                  <Text style={styles.textError}>{formik.errors.district}</Text>
+                  {formik.errors.district &&
+                  <Text style={styles.textError}>{formik.errors.district}</Text>}
                   <Dropdown
                     style={styles.genderdropdown}
                     placeholderStyle={styles.placeholderStyle}
@@ -795,7 +930,7 @@ const FaturaAdreslerimScreen = () => {
                     // maxHeight={200}
                     labelField="label"
                     valueField="value"
-                    placeholder="İlçe"
+                    placeholder="İLÇE"
                     value={formik.values.district}
                     onChange={(item) => {
                       formik.setFieldValue("district", item.value);
@@ -815,9 +950,10 @@ const FaturaAdreslerimScreen = () => {
                 }}
               >
                 <View style={{ width: "50%" }}>
+                  {formik.errors.neighbord &&
                   <Text style={styles.textError}>
                     {formik.errors.neighbord}
-                  </Text>
+                  </Text>}
                   <Dropdown
                     style={styles.genderdropdown}
                     placeholderStyle={styles.placeholderStyle}
@@ -828,7 +964,7 @@ const FaturaAdreslerimScreen = () => {
                     // maxHeight={200}
                     labelField="label"
                     valueField="value"
-                    placeholder="Mahalle"
+                    placeholder="MAHALLE"
                     value={formik.values.neighbord}
                     onChange={(item) => {
                       formik.setFieldValue("neighbord", item.value);
@@ -836,7 +972,8 @@ const FaturaAdreslerimScreen = () => {
                   />
                 </View>
                 <View style={{ width: "50%" }}>
-                  <Text style={styles.textError}>{formik.errors.kapino}</Text>
+                  {formik.errors.kapino &&
+                  <Text style={styles.textError}>{formik.errors.kapino}</Text>}
                   <TextInput
                     style={styles.kapinput}
                     placeholder="Kapı No"
@@ -860,17 +997,18 @@ const FaturaAdreslerimScreen = () => {
                 backgroundColor: value,
                 borderColor: "lightgrey",
                 borderWidth: 1,
-                borderRadius: 5,
+                borderRadius: 15,
                 marginBottom: 10,
               }}
             >
-              <Text style={styles.textError}>{formik.errors.text}</Text>
+              {formik.errors.text &&
+              <Text style={styles.textError}>{formik.errors.text}</Text>}
               <TextInput
                 editable
                 multiline
                 placeholder="Açık Adres"
                 numberOfLines={4}
-                maxLength={40}
+                // maxLength={40}
                 onChangeText={(text) => formik.setFieldValue("text", text)}
                 value={formik.values.text}
                 style={{ padding: 10, height: 100, color: "#252525" }}
@@ -894,24 +1032,51 @@ const FaturaAdreslerimScreen = () => {
                 Geçerli Fatura Adresi Olarak Kaydet
               </Text>
             </View>
-            <LinearGradient
-              colors={["#2fac66", "#009640"]}
-              style={styles.buttongradient}
-              start={{ x: 0, y: 0.5 }}
-              end={{ x: 1, y: 0.5 }}
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "center",
+                marginTop: 10,
+              }}
             >
-              <TouchableOpacity onPress={formik.handleSubmit}>
-                {isLoading ? (
-                  <ActivityIndicator size="small" color="#fff" />
-                ) : (
-                  <Text
-                    style={{ fontSize: 16, color: "#fff", fontWeight: "600" }}
-                  >
-                    Güncelle
-                  </Text>
-                )}
-              </TouchableOpacity>
-            </LinearGradient>
+              <LinearGradient
+                colors={["#FDA13D", "#Ff4051"]}
+                style={styles.buttongradient}
+                start={{ x: 0, y: 0.5 }}
+                end={{ x: 1, y: 0.5 }}
+              >
+                <TouchableOpacity onPress={() => setUpdatepage(false)}>
+                  {isLoading ? (
+                    <ActivityIndicator size="small" color="#fff" />
+                  ) : (
+                    <Text
+                      style={{ fontSize: 16, color: "#fff", fontWeight: "600" }}
+                    >
+                      Kapat
+                    </Text>
+                  )}
+                </TouchableOpacity>
+              </LinearGradient>
+              <LinearGradient
+                colors={["#2fac66", "#009640"]}
+                style={styles.buttongradient}
+                start={{ x: 0, y: 0.5 }}
+                end={{ x: 1, y: 0.5 }}
+              >
+                <TouchableOpacity onPress={formik.handleSubmit}>
+                  {isLoading ? (
+                    <ActivityIndicator size="small" color="#fff" />
+                  ) : (
+                    <Text
+                      style={{ fontSize: 16, color: "#fff", fontWeight: "600" }}
+                    >
+                      Onayla
+                    </Text>
+                  )}
+                </TouchableOpacity>
+              </LinearGradient>
+            </View>
           </View>
         </ScrollView>
       )}
@@ -1000,19 +1165,20 @@ const styles = StyleSheet.create({
     height: 50,
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "center",
-    padding: 15,
+    justifyContent: "space-between",
+    padding: 10,
   },
   buttongradient: {
     alignSelf: "center",
     width: 100,
     alignItems: "center",
-    borderRadius: 5,
+    borderRadius: 10,
 
     padding: 10,
+    margin: 5,
   },
   butongroup: {
-    margin: 15,
+    margin: 10,
     padding: 10,
     flexDirection: "row",
     alignItems: "center",
@@ -1025,20 +1191,20 @@ const styles = StyleSheet.create({
     },
     shadowOpacity: 0.3,
     shadowRadius: 4.65,
-    borderRadius: 5,
+    borderRadius: 10,
     elevation: 8,
   },
   body: {
     flex: 1,
-    padding: 15,
+    padding: 10,
   },
   card: {
     width: "100%",
-    height: 130,
+    minHeight: 90,
     borderWidth: 1,
     padding: 10,
     borderColor: "lightgrey",
-    borderRadius: 5,
+    borderRadius: 10,
     // flexDirection: 'row',
     // alignItems: 'flex-start',
     // justifyContent: 'center',
@@ -1059,7 +1225,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     fontSize: 16,
     padding: 15,
-    borderRadius: 10,
+    borderRadius: 15,
     borderColor: "lightgrey",
     marginBottom: 10,
   },
@@ -1067,12 +1233,13 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     fontWeight: "bold",
     fontSize: 14,
-    marginLeft: 5,
+    marginLeft: 10,
+    color: "#333333",
   },
   genderdropdown: {
     height: 45,
     backgroundColor: "white",
-    borderRadius: 10,
+    borderRadius: 15,
     padding: 15,
     shadowColor: "#000",
     shadowOffset: {
@@ -1089,16 +1256,16 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     fontSize: 12,
     padding: 15,
-    borderRadius: 10,
+    borderRadius: 15,
     borderColor: "lightgrey",
     width: "65%",
   },
   kapinput: {
     borderWidth: 1,
+    borderColor: "lightgrey",
     fontSize: 12,
     padding: 15,
-    borderRadius: 10,
-    borderColor: "lightgrey",
+    borderRadius: 15,
   },
   checkboxContainer: {
     flexDirection: "row",
@@ -1116,6 +1283,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     marginTop: 22,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
   },
   modalView: {
     margin: 20,
@@ -1146,8 +1314,33 @@ const styles = StyleSheet.create({
     textAlign: "center",
     fontWeight: "700",
   },
-  lefttext: { width: "30%", color: "grey" },
-  righttext: { width: "70%", color: "grey" },
+  lefttext: { width: "35%", color: "#333333", fontSize: 14, fontWeight: "700" },
+  righttext: {
+    width: "60%",
+    color: "#333333",
+    fontSize: 14,
+    fontWeight: "500",
+  },
+  iconcontainer: {
+    borderWidth: 2,
+    borderColor: "#fff",
+    borderRadius: 35,
+    padding: 10,
+    alignItems: "center",
+    justifyContent: "center",
+    width: 30,
+    height: 30,
+    alignSelf: "center",
+  },
+  newlefticon: {
+    tintColor: "#fff",
+    width: 20,
+    height: 20,
+  },
+  adresgradient: {
+    padding: 10,
+    borderRadius: 10,
+  },
 });
 
 export default FaturaAdreslerimScreen;
