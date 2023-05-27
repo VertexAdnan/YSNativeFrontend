@@ -4,7 +4,6 @@ import { useNavigation } from "@react-navigation/native";
 
 const Recommended = ({ data, userInfo }) => {
   const navigation = useNavigation();
-
   const addBasket = async (id) => {
     try {
       const response = await fetch(

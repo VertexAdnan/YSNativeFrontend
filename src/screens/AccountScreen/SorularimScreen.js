@@ -22,7 +22,7 @@ import io from "socket.io-client";
 import { AuthContext } from "../../context/AuthContext";
 import Stars from "react-native-stars";
 
-const SorularimScreen = ({navigation}) => {
+const SorularimScreen = ({ navigation }) => {
   const [filter, setFilter] = useState("answered");
   const [control, setControl] = useState("product");
   const [modal, setModal] = useState(false);
@@ -34,12 +34,13 @@ const SorularimScreen = ({navigation}) => {
   const flatListRef = useRef();
   const [messages, setMessages] = useState([]);
   const { userInfo } = useContext(AuthContext);
-  const customer_id = 3356;
+  // const customer_id = 3356;
+  const customer_id = userInfo?.customer_id;
 
   const getAsk = async () => {
     try {
       const response = await fetch(
-        `http://193.31.116.20/qa?customer_id=${customer_id}&type=${control}&filter=${filter}`,
+        `https://webv2.yapisepeti.com.tr/qa?customer_id=${customer_id}&type=${control}&filter=${filter}`,
         {
           method: "GET",
           headers: {
@@ -66,7 +67,7 @@ const SorularimScreen = ({navigation}) => {
 
   const getSpeakinfo = async (id) => {
     try {
-      const response = await fetch(`http://193.31.116.20/qa/${id}`, {
+      const response = await fetch(`https://webv2.yapisepeti.com.tr/qa/${id}`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -94,7 +95,7 @@ const SorularimScreen = ({navigation}) => {
 
   const sendMessagelate = async () => {
     try {
-      const response = await fetch(`http://193.31.116.20/qa/addanswer`, {
+      const response = await fetch(`https://webv2.yapisepeti.com.tr/qa/addanswer`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -123,7 +124,7 @@ const SorularimScreen = ({navigation}) => {
     }
   };
 
-  console.log(speakdetail)
+  console.log(speakdetail);
 
   useEffect(() => {
     getAsk();
@@ -248,7 +249,7 @@ const SorularimScreen = ({navigation}) => {
     </View>
   );
 
-  
+  console.log(filter);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -310,7 +311,7 @@ const SorularimScreen = ({navigation}) => {
           <Text
             style={{ color: filter === "answered" ? "#ff6000" : "#333333" }}
           >
-            Cevaplanan(5)
+            Cevaplanan{filter === "answered" && `(${response?.length})`}
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -318,7 +319,7 @@ const SorularimScreen = ({navigation}) => {
           style={styles.hızlıfiltre}
         >
           <Text style={{ color: filter === "waiting" ? "#ff6000" : "#333333" }}>
-            Bekleyen(1245)
+            Bekleyen{filter === "waiting" && `(${response?.length})`}
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -326,12 +327,12 @@ const SorularimScreen = ({navigation}) => {
           style={styles.hızlıfiltre}
         >
           <Text style={{ color: filter === "all" ? "#ff6000" : "#333333" }}>
-            Tümü(123)
+            Tümü{filter === "all" && `(${response?.length})`}
           </Text>
         </TouchableOpacity>
       </View>
       <ScrollView style={styles.body}>
-        {response &&
+        {response[0] !== undefined ? (
           response.map((item, index) =>
             item.isanswer === "0" ? (
               <View key={index} style={styles.cardContainer}>
@@ -441,7 +442,23 @@ const SorularimScreen = ({navigation}) => {
                 </View>
               </View>
             )
-          )}
+          )
+        ) : (
+          <View
+            style={{
+              flex: 1,
+              alignItems: "center",
+              justifyContent: "center",
+              height: 500,
+            }}
+          >
+            <Image
+              style={{ width: 50, height: 50 }}
+              source={require("../../assets/icons/no_data.png")}
+              resizeMode="stretch"
+            />
+          </View>
+        )}
       </ScrollView>
 
       {/* Konuşma sayfası*/}
@@ -468,8 +485,8 @@ const SorularimScreen = ({navigation}) => {
                       }}
                     >
                       <Image
-                        // source={{ uri: speakdetail.productInfo.image }}
-                        source={require("../../assets/image/home/superfiyat1.jpeg")}
+                        source={{ uri: speakdetail.productInfo.image }}
+                        // source={require("../../assets/image/home/superfiyat1.jpeg")}
                         resizeMode="stretch"
                         style={{
                           width: 65,
@@ -491,7 +508,7 @@ const SorularimScreen = ({navigation}) => {
                           }}
                           numberOfLines={2}
                         >
-                          Lorem ipsum dolor sit amet.
+                          {speakdetail?.productInfo?.name}
                         </Text>
                         <Text
                           style={{
@@ -502,7 +519,7 @@ const SorularimScreen = ({navigation}) => {
                           }}
                           numberOfLines={2}
                         >
-                          345,00 ₺
+                          {speakdetail?.productInfo?.price} ₺
                         </Text>
                       </View>
                     </View>
@@ -539,10 +556,10 @@ const SorularimScreen = ({navigation}) => {
                             fontSize: 16,
                           }}
                         >
-                          5
+                          {speakdetail?.productInfo?.special}
                         </Text>
                         <Stars
-                          default={3}
+                          default={speakdetail?.productInfo?.special}
                           count={5}
                           half={false}
                           starSize={50}
@@ -630,6 +647,7 @@ const SorularimScreen = ({navigation}) => {
                       autoCorrect={false}
                       onChangeText={(text) => setMessage(text)}
                       value={message}
+                      textColor={"#333333"}
                     />
                     <LinearGradient
                       colors={["#fda13d", "#ff3d4e"]}
@@ -856,11 +874,12 @@ const styles = StyleSheet.create({
   input: {
     borderWidth: 1,
     fontSize: 16,
-    padding: 15,
+    padding: 5,
     borderRadius: 10,
     borderColor: "lightgrey",
     backgroundColor: "#fff",
     width: "85%",
+    height: 45,
   },
   rightmsj: {
     flexDirection: "row",

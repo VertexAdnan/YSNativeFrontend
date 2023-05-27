@@ -243,7 +243,39 @@ const HarcaKazanScreen = ({ navigation }) => {
   };
   const totalTL = sumArray(harcakazanTL);
 
-  console.log(altModal);
+//   API URL:/userpoint/convertpoints
+//   TYPE:POST
+// ---------------------------------------
+// REQUEST:{
+//  "customer_id":3356,
+//  "order_product_ids":[36,37]
+// }
+
+
+
+// ---------------------------------------
+//   API URL:/userpoint/(customer_id)
+//   TYPE:GET
+// ---------------------------------------
+// REQUEST:{
+// status (kupon statusu) OPTIONAL
+// order_status (sipariş statusu) OPTIONAL
+
+
+// order_status
+// 20:Sipariş Alındı
+// 2:İşleme Alındı(Hazırlanıyor)
+// 3:Kargoya Verildi
+// 5:Tamamlandı(Teslim Edildi)
+// 7:İptal edildi 
+
+// status:
+// 0:Kullanıldı
+// 1:Kullanılmadı
+// 2:Bekliyor
+// 3:Geri alındı
+
+
   return (
     <SafeAreaView style={styles.container}>
       <LinearGradient

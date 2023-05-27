@@ -22,8 +22,8 @@ const ProductDetail = ({ navigation, route }) => {
   const [productInfo, setProductinfo] = useState(null);
   // Q olanlar soru sora ait
   const [modalVisible, setModalVisible] = useState(false);
-  const [similars, setSimilars] = useState([]);
-  const [offered, setOffered] = useState([]);
+  const [similars, setSimilars] = useState(null);
+  const [offered, setOffered] = useState(null);
   const [isLoading, setIsloading] = useState(false);
 
   const [option, setOption] = useState("");
@@ -126,7 +126,7 @@ const ProductDetail = ({ navigation, route }) => {
       console.log("getOffered  " + error);
     }
   };
-
+ 
   useEffect(() => {
     getProductdetail(id);
     getSimilars(id);
@@ -189,10 +189,11 @@ const ProductDetail = ({ navigation, route }) => {
     }
   };
 
+  console.log(offered)
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: "white" }}>
-      {productInfo ?
+      {productInfo ? (
         <>
           <ScrollView style={{ flex: 1, height: "100%" }}>
             <View style={{ position: "relative" }}>
@@ -326,13 +327,12 @@ const ProductDetail = ({ navigation, route }) => {
                 <TouchableOpacity
                   style={styles.shop_container}
                   onPress={() => {
-
                     navigation.navigate("Category", {
                       screen: "Satıcı",
                       params: {
                         id: productInfo?.seller_id,
                       },
-                    })
+                    });
                   }}
                 >
                   <Text style={styles.shop_title}>Satıcı:</Text>
@@ -368,7 +368,6 @@ const ProductDetail = ({ navigation, route }) => {
                       >
                         <Text>{item.option_value}</Text>
                       </TouchableOpacity>
-
                     </ScrollView>
                   </View>
                 ))}
@@ -489,8 +488,8 @@ const ProductDetail = ({ navigation, route }) => {
                   Benzer Ürünler
                 </Text>
                 <ScrollView horizontal>
-                  {similars &&
-                    similars.map((item, index) => (
+                  {similars[0] !== undefined &&
+                    similars?.map((item, index) => (
                       <Recommended
                         userInfo={userInfo}
                         productInfo={productInfo}
@@ -512,10 +511,14 @@ const ProductDetail = ({ navigation, route }) => {
                 >
                   Önerilenler
                 </Text>
-                <ScrollView horizontal style={{}}>
+                <ScrollView horizontal >
                   {offered &&
-                    offered.map((item, index) => (
-                      <Recommended userInfo={userInfo} key={index} data={item} />
+                    offered.products.map((item, index) => (
+                      <Recommended
+                        userInfo={userInfo}
+                        key={index}
+                        data={item}
+                      />
                     ))}
                 </ScrollView>
               </View>
@@ -524,7 +527,6 @@ const ProductDetail = ({ navigation, route }) => {
                 <Text style={{ flex: 1, height: 60 }}></Text>
               </View>
             </View>
-
           </ScrollView>
           <View style={styles.bottomView}>
             <View
@@ -534,7 +536,10 @@ const ProductDetail = ({ navigation, route }) => {
               }}
             >
               <Text
-                style={{ textDecorationLine: "line-through", fontWeight: "700" }}
+                style={{
+                  textDecorationLine: "line-through",
+                  fontWeight: "700",
+                }}
               >
                 {productInfo && productInfo.price}TL
               </Text>
@@ -558,7 +563,9 @@ const ProductDetail = ({ navigation, route }) => {
               end={{ x: 1, y: 0 }}
               style={styles.button}
             >
-              <TouchableOpacity onPress={() => addBasket(productInfo.product_id)}>
+              <TouchableOpacity
+                onPress={() => addBasket(productInfo.product_id)}
+              >
                 {isLoading ? (
                   <ActivityIndicator size="small" color="#fff" />
                 ) : (
@@ -566,14 +573,22 @@ const ProductDetail = ({ navigation, route }) => {
                 )}
               </TouchableOpacity>
             </LinearGradient>
-          </View></> :
-        <View style={{
-          alignItems: "center", justifyContent: "center", flex: 1
-        }}>
-          <Image source={require("../../assets/animated/loading.gif")}
-            style={{ width: 120, height: 120 }} />
+          </View>
+        </>
+      ) : (
+        <View
+          style={{
+            alignItems: "center",
+            justifyContent: "center",
+            flex: 1,
+          }}
+        >
+          <Image
+            source={require("../../assets/animated/loading.gif")}
+            style={{ width: 120, height: 120 }}
+          />
         </View>
-      }
+      )}
     </SafeAreaView>
   );
 };

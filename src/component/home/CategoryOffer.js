@@ -55,7 +55,7 @@ const CategoryOffer = ({ image, products }) => {
         showsHorizontalScrollIndicator={false}
       >
         {products &&
-          products.map((item, index) => (
+          products.products.map((item, index) => (
             <TouchableOpacity onPress={() =>
               navigation.navigate("Home", {
                 screen: "Urun Detayı",

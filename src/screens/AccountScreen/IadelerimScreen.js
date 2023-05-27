@@ -14,6 +14,15 @@ import {
 } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
 
+const hizlifiltre = [
+  { label: "İptallerim", value: 0 },
+  { label: "İade edildi", value: 1 },
+  { label: "İade onaylandı ", value: 2 },
+  { label: "İade onay bekliyor", value: 4 },
+  { label: "İade reddedildi", value: 5 },
+  { label: "İade itilaflı reddedildi", value: 6 },
+];
+
 const IadelerimScreen = ({ navigation }) => {
   const [modalDetay, setModalDetay] = useState(false);
   const [modalOdemedurum, setOdememodaldurum] = useState(false);
@@ -22,40 +31,37 @@ const IadelerimScreen = ({ navigation }) => {
   const [text, onChangeText] = useState("");
   const [value, setValue] = useState("");
   const [onaylaModal, setOnaylamodal] = useState(false);
-  const [filtre, setFiltre] = useState(6);
+  const [filtre, setFiltre] = useState(0);
   const [alttagid, setAlttagid] = useState("");
+  const [detay, setDetay] = useState([]);
 
-  // payback_status_id kısmı için
-  // handle_status_id = () => {
-  //   setIadecontrol(modalData?.payback_status_id);
-  const [filteredData, setFilteredData] = useState([]); // Filtrelenmiş verileri tutacak
+  // const [urunInfo, setUruninfo] = useState([]);
+
+  const [filteredData, setFilteredData] = useState([]);
   const handleFilter = (statusId) => {
-    // Seçilen statusId ye göre verileri filtreledim
     const filtered =
-      statusId === 6
+      statusId === ""
         ? returnData
-        : returnData.filter((data) => data.payback_status_id === statusId);
+        : returnData.filter((item) => item.status.includes(statusId));
 
-    // Filtrelenmiş verileri filteredData state ine kaydettim
     setFilteredData(filtered);
   };
 
   // tek bir iade için state kontrolu
   const [modalData, setModalData] = useState(null); // Modal için veri state'i
 
-  useEffect(() => {
-    console.log(modalData);
-  }, [modalData]);
-  console.log(filteredData);
-
   // listeyi getirmek için
   const [returnData, setReturnData] = useState([]);
-  const customer_id = 1;
+  const customer_id = 3356;
+
+  // ---İPTAL VE İADE DETAY---
+  // -------------------------
+  // https://webv1.yapisepeti.com.tr/order/cancelreturns/123456789?customer_id=3356 [GET]
 
   const getReturns = async () => {
     try {
       const response = await fetch(
-        `https://webv1.yapisepeti.com.tr/order/returns?customer_id=${customer_id}`,
+        `https://webv1.yapisepeti.com.tr/order/cancelreturns?customer_id=${customer_id}`,
         {
           method: "GET",
           headers: {
@@ -76,10 +82,33 @@ const IadelerimScreen = ({ navigation }) => {
     }
   };
 
+  const getDteay = async (orderid) => {
+    try {
+      const response = await fetch(
+        `https://webv1.yapisepeti.com.tr/order/cancelreturns/${orderid}?customer_id=${customer_id}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
+      setDetay(result);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   useEffect(() => {
     getReturns();
   }, []);
-  console.log(modalData);
 
   // soru sor alanı açin post işlemi
   const [qa, setQa] = useState([]);
@@ -91,7 +120,7 @@ const IadelerimScreen = ({ navigation }) => {
       product_id: modalData?.product_id, //OPTIONAL
     };
     //  API URL:qa/addquestion
-    fetch("http://193.31.116.20/qa/addquestion", {
+    fetch("https://webv1.yapisepeti.com.tr/qa/addquestion", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -146,345 +175,328 @@ const IadelerimScreen = ({ navigation }) => {
           horizontal
           showsHorizontalScrollIndicator={false}
         >
-          <TouchableOpacity
-            style={styles.hızlıfiltre}
-            onPress={() => setFiltre(6) || handleFilter(6)}
-          >
-            <Text
-              style={{
-                color: filtre === 6 ? "#ff6000" : "#333333",
-                fontWeight: "600",
-              }}
+          {hizlifiltre.map((item, index) => (
+            <TouchableOpacity
+              key={index}
+              style={styles.hızlıfiltre}
+              onPress={() => handleFilter(item.label) || setFiltre(item.value)}
             >
-              Tümü
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.hızlıfiltre}
-            onPress={() => setFiltre(0) || handleFilter(0)}
-          >
-            <Text
-              style={{
-                color: filtre === 0 ? "#ff6000" : "#333333",
-                fontWeight: "600",
-              }}
-            >
-              {/* İade Edildi */}
-              Hazırlanıyor
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.hızlıfiltre}
-            onPress={() => setFiltre(1) || handleFilter(1)}
-          >
-            <Text
-              style={{
-                color: filtre === 1 ? "#ff6000" : "#333333",
-                fontWeight: "600",
-              }}
-            >
-              {/* İade Onaylandı */}
-              Kargoda
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.hızlıfiltre}
-            onPress={() => setFiltre(2) || handleFilter(2)}
-          >
-            <Text
-              style={{
-                color: filtre === 2 ? "#ff6000" : "#333333",
-                fontWeight: "600",
-              }}
-            >
-              {/* İade Ret Edildi */}
-              Teslim Edildi
-            </Text>
-          </TouchableOpacity>
-          {/* <TouchableOpacity
-            style={styles.hızlıfiltre}
-            onPress={() => setFiltre(3) || handleFilter(3)}
-          >
-            <Text
-              style={{
-                color: filtre === 3 ? "#ff6000" : "#333333",
-                fontWeight: "600",
-              }}
-            >
-              İade İtilaflı Ret Edildi
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.hızlıfiltre}
-            onPress={() => setFiltre(4) || handleFilter(4)}
-          >
-            <Text
-              style={{
-                color: filtre === 4 ? "#ff6000" : "#333333",
-                fontWeight: "600",
-              }}
-            >
-              Ödeme Bekleniyor
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.hızlıfiltre}
-            onPress={() => setFiltre(5) || handleFilter(5)}
-          >
-            <Text
-              style={{
-                color: filtre === 5 ? "#ff6000" : "#333333",
-                fontWeight: "600",
-              }}
-            >
-              Ödeme Gerçekleşti
-            </Text>
-          </TouchableOpacity> */}
+              <Text
+                style={{
+                  color: filtre === item.value ? "#ff6000" : "#333333",
+                  fontWeight: "600",
+                }}
+              >
+                {item.label}
+              </Text>
+            </TouchableOpacity>
+          ))}
         </ScrollView>
       </View>
       <ScrollView style={styles.body}>
-        {filteredData.length > 0
-          ? filteredData.map((data) => (
-              <View style={styles.card}>
-                <Pressable
-                  style={[styles.cardicerik, styles.flex]}
-                  key={data.return_id}
-                >
-                  <View style={styles.cardbodyinfo}>
-                    <View
-                      style={{
-                        marginRight: 20,
-                        shadowColor: "#000",
-                        shadowOffset: {
-                          width: 0,
-                          height: 3,
-                        },
-                        shadowOpacity: 0.29,
-                        shadowRadius: 4.65,
-
-                        elevation: 7,
-                      }}
-                    >
-                      <Image
-                        source={require("../../assets/image/home/superfiyat1.jpeg")}
-                        style={[styles.leftimage, { zIndex: 1 }]}
-                        resizeMode="stretch"
-                      />
-                      <Image
-                        source={require("../../assets/image/home/superfiyat2.jpeg")}
-                        style={[
-                          styles.leftimage,
-                          { zIndex: 2, marginTop: -30 },
-                        ]}
-                        resizeMode="stretch"
-                      />
-                      <Image
-                        source={require("../../assets/image/home/superfiyat4.jpeg")}
-                        style={[
-                          styles.leftimage,
-                          { zIndex: 2, marginTop: -30 },
-                        ]}
-                        resizeMode="stretch"
-                      />
-                    </View>
-                    <View style={styles.leftinfo}>
-                      <Text style={styles.leftinfotext}>Sipariş No</Text>
-                      <Text style={styles.leftinfotext}>İşlem Tarihi</Text>
-
-                      <Text style={styles.leftinfotext}>İade Tutarı</Text>
-                    </View>
-                    <View style={styles.rightinfo}>
-                      <Text style={styles.leftinfotext}>: {data.order_id}</Text>
-                      <Text style={styles.leftinfotext}>
-                        : {data.return_date}
-                      </Text>
-
-                      <Text style={styles.leftinfotext}>
-                        : {data.return_total} TL
-                      </Text>
-                    </View>
-                  </View>
-                  <View style={styles.righticoncontainer}>
-                    <TouchableOpacity
-                      onPress={() => {
-                        setModalDetay(true);
-                        setModalData(data);
-                        console.log(modalData);
-                      }}
-                    >
-                      <Image
-                        source={require("../../assets/icons/rightarrow.png")}
-                        resizeMode="stretch"
+        <View
+          style={{
+            marginBottom: 50,
+          }}
+        >
+          {returnData ? (
+            filteredData[0] !== undefined ? (
+              filteredData.map((data, index) => (
+                <View key={index} style={styles.card}>
+                  <Pressable
+                    style={[styles.cardicerik, styles.flex]}
+                    key={data.return_id}
+                  >
+                    <View style={styles.cardbodyinfo}>
+                      <View
                         style={{
-                          width: 40,
-                          height: 40,
-                        }}
-                      />
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      onPress={() =>
-                        alttagid === ""
-                          ? setAlttagid(data.description)
-                          : alttagid !== data.description
-                          ? setAlttagid(data.description)
-                          : setAlttagid("")
-                      }
-                    >
-                      <Image
-                        source={require("../../assets/icons/updown.png")}
-                        resizeMode="stretch"
-                        style={{
-                          width: 20,
-                          height: 20,
-                          tintColor: "#4D4D4D",
-                        }}
-                      />
-                    </TouchableOpacity>
-                  </View>
-                </Pressable>
-                {alttagid === data.description && (
-                  <View style={styles.alttagcontainer}>
-                    <View style={styles.alttagheader}>
-                      <Text style={styles.alttagheadertext}>Satıcı</Text>
-                      <Text style={styles.alttagheadertext}>Ödeme Durumu</Text>
-                      <Text style={styles.alttagheadertext}>Durumu</Text>
-                    </View>
-                    <View style={styles.alttagheaderbody}>
-                      <Text style={styles.alttagheaderbodytext}>
-                        {data.seller_name}
-                      </Text>
-                      <Text style={styles.alttagheaderbodytext}>
-                        {data.reason}
-                      </Text>
-                      <Text style={styles.alttagheaderbodytext}>
-                        {data.status}
-                      </Text>
-                    </View>
-                  </View>
-                )}
-              </View>
-            ))
-          : returnData.map((data) => (
-              <View style={styles.card}>
-                <Pressable
-                  style={[styles.cardicerik, styles.flex]}
-                  key={data.return_id}
-                >
-                  <View style={styles.cardbodyinfo}>
-                    <View
-                      style={{
-                        marginRight: 20,
-                        shadowColor: "#000",
-                        shadowOffset: {
-                          width: 0,
-                          height: 3,
-                        },
-                        shadowOpacity: 0.29,
-                        shadowRadius: 4.65,
+                          marginRight: 20,
+                          shadowColor: "#000",
+                          shadowOffset: {
+                            width: 0,
+                            height: 3,
+                          },
+                          shadowOpacity: 0.29,
+                          shadowRadius: 4.65,
 
-                        elevation: 7,
-                      }}
-                    >
-                      <Image
-                        source={require("../../assets/image/home/superfiyat1.jpeg")}
-                        style={[styles.leftimage, { zIndex: 1 }]}
-                        resizeMode="stretch"
-                      />
-                      <Image
-                        source={require("../../assets/image/home/superfiyat2.jpeg")}
-                        style={[
-                          styles.leftimage,
-                          { zIndex: 2, marginTop: -30 },
-                        ]}
-                        resizeMode="stretch"
-                      />
-                      <Image
-                        source={require("../../assets/image/home/superfiyat4.jpeg")}
-                        style={[
-                          styles.leftimage,
-                          { zIndex: 2, marginTop: -30 },
-                        ]}
-                        resizeMode="stretch"
-                      />
-                    </View>
-                    <View style={styles.leftinfo}>
-                      <Text style={styles.leftinfotext}>Sipariş No</Text>
-                      <Text style={styles.leftinfotext}>İşlem Tarihi</Text>
-
-                      <Text style={styles.leftinfotext}>İade Tutarı</Text>
-                    </View>
-                    <View style={styles.rightinfo}>
-                      <Text style={styles.leftinfotext}>: {data.order_id}</Text>
-                      <Text style={styles.leftinfotext}>
-                        : {data.return_date}
-                      </Text>
-
-                      <Text style={styles.leftinfotext}>
-                        : {data.return_total} TL
-                      </Text>
-                    </View>
-                  </View>
-                  <View style={styles.righticoncontainer}>
-                    <TouchableOpacity
-                      onPress={() => {
-                        setModalDetay(true);
-                        setModalData(data);
-                        console.log(modalData);
-                      }}
-                    >
-                      <Image
-                        source={require("../../assets/icons/rightarrow.png")}
-                        resizeMode="stretch"
-                        style={{
-                          width: 40,
-                          height: 40,
+                          elevation: 7,
                         }}
-                      />
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      onPress={() =>
-                        alttagid === ""
-                          ? setAlttagid(data.description)
-                          : alttagid !== data.description
-                          ? setAlttagid(data.description)
-                          : setAlttagid("")
-                      }
-                    >
-                      <Image
-                        source={require("../../assets/icons/updown.png")}
-                        resizeMode="stretch"
-                        style={{
-                          width: 20,
-                          height: 20,
-                          tintColor: "#4D4D4D",
+                      >
+                        {data?.images?.map((image, index) => (
+                          <Image
+                            key={index}
+                            source={{ uri: image }}
+                            style={[
+                              styles.leftimage,
+                              { zIndex: 2, marginTop: index === 0 ? 0 : -30 },
+                            ]}
+                            resizeMode="stretch"
+                          />
+                        ))}
+                        <Image
+                          source={require("../../assets/image/home/superfiyat4.jpeg")}
+                          style={[
+                            styles.leftimage,
+                            { zIndex: 2, marginTop: -30 },
+                          ]}
+                          resizeMode="stretch"
+                        />
+                      </View>
+                      <View style={styles.leftinfo}>
+                        <Text style={styles.leftinfotext}>Sipariş No</Text>
+                        <Text style={styles.leftinfotext}>İşlem Tarihi</Text>
+
+                        <Text style={styles.leftinfotext}>İade Tutarı</Text>
+                      </View>
+                      <View style={styles.rightinfo}>
+                        <Text style={styles.leftinfotext}>
+                          : {data.order_id}
+                        </Text>
+                        <Text style={styles.leftinfotext}>
+                          : {data.createdat}
+                        </Text>
+
+                        <Text style={styles.leftinfotext}>
+                          : {data.total} TL
+                        </Text>
+                      </View>
+                    </View>
+                    <View style={styles.righticoncontainer}>
+                      <TouchableOpacity
+                        onPress={() => {
+                          setModalDetay(true);
+                          getDteay(data.order_id);
                         }}
-                      />
-                    </TouchableOpacity>
-                  </View>
-                </Pressable>
-                {alttagid === data.description && (
-                  <View style={styles.alttagcontainer}>
-                    <View style={styles.alttagheader}>
-                      <Text style={styles.alttagheadertext}>Satıcı</Text>
-                      <Text style={styles.alttagheadertext}>Ödeme Durumu</Text>
-                      <Text style={styles.alttagheadertext}>Durumu</Text>
+                      >
+                        <Image
+                          source={require("../../assets/icons/rightarrow.png")}
+                          resizeMode="stretch"
+                          style={{
+                            width: 40,
+                            height: 40,
+                          }}
+                        />
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        onPress={() =>
+                          alttagid === ""
+                            ? setAlttagid(data.order_id)
+                            : alttagid !== data.order_id
+                            ? setAlttagid(data.order_id)
+                            : setAlttagid("")
+                        }
+                      >
+                        <Image
+                          source={require("../../assets/icons/updown.png")}
+                          resizeMode="stretch"
+                          style={{
+                            width: 20,
+                            height: 20,
+                            tintColor: "#4D4D4D",
+                          }}
+                        />
+                      </TouchableOpacity>
                     </View>
-                    <View style={styles.alttagheaderbody}>
-                      <Text style={styles.alttagheaderbodytext}>
-                        {data.seller_name}
-                      </Text>
-                      <Text style={styles.alttagheaderbodytext}>
-                        {data.reason}
-                      </Text>
-                      <Text style={styles.alttagheaderbodytext}>
-                        {data.status}
-                      </Text>
+                  </Pressable>
+                  {alttagid === data.order_id && (
+                    <View style={styles.alttagcontainer}>
+                      <View style={styles.alttagheader}>
+                        <Text style={styles.alttagheadertext}>Satıcı</Text>
+                        <Text style={styles.alttagheadertext}>
+                          Ödeme Durumu
+                        </Text>
+                        <Text style={styles.alttagheadertext}>Durumu</Text>
+                      </View>
+                      <View style={styles.alttagheaderbody}>
+                        <View>
+                          {data?.seller_name.map((name, index) => (
+                            <Text
+                              key={index}
+                              style={styles.alttagheaderbodytext}
+                            >
+                              {name}
+                            </Text>
+                          ))}
+                        </View>
+                        <View>
+                          <Text style={styles.alttagheaderbodytext}>
+                            {data.payback_status_name}
+                          </Text>
+                        </View>
+                        <View>
+                          {data?.status.map((name, index) => (
+                            <Text
+                              key={index}
+                              style={styles.alttagheaderbodytext}
+                            >
+                              {name}
+                            </Text>
+                          ))}
+                        </View>
+                      </View>
                     </View>
-                  </View>
-                )}
-              </View>
-            ))}
+                  )}
+                </View>
+              ))
+            ) : (
+              returnData.map((data, index) => (
+                <View key={index} style={styles.card}>
+                  <Pressable
+                    style={[styles.cardicerik, styles.flex]}
+                    key={data.return_id}
+                  >
+                    <View style={styles.cardbodyinfo}>
+                      <View
+                        style={{
+                          marginRight: 20,
+                          shadowColor: "#000",
+                          shadowOffset: {
+                            width: 0,
+                            height: 3,
+                          },
+                          shadowOpacity: 0.29,
+                          shadowRadius: 4.65,
+
+                          elevation: 7,
+                        }}
+                      >
+                        {data?.images?.map((image, index) => (
+                          <Image
+                            key={index}
+                            source={{ uri: image }}
+                            style={[
+                              styles.leftimage,
+                              { zIndex: 2, marginTop: index === 0 ? 0 : -30 },
+                            ]}
+                            resizeMode="stretch"
+                          />
+                        ))}
+                        <Image
+                          source={require("../../assets/image/home/superfiyat4.jpeg")}
+                          style={[
+                            styles.leftimage,
+                            { zIndex: 2, marginTop: -30 },
+                          ]}
+                          resizeMode="stretch"
+                        />
+                      </View>
+                      <View style={styles.leftinfo}>
+                        <Text style={styles.leftinfotext}>Sipariş No</Text>
+                        <Text style={styles.leftinfotext}>İşlem Tarihi</Text>
+
+                        <Text style={styles.leftinfotext}>İade Tutarı</Text>
+                      </View>
+                      <View style={styles.rightinfo}>
+                        <Text style={styles.leftinfotext}>
+                          : {data.order_id}
+                        </Text>
+                        <Text style={styles.leftinfotext}>
+                          : {data.createdat}
+                        </Text>
+
+                        <Text style={styles.leftinfotext}>
+                          : {data.total} TL
+                        </Text>
+                      </View>
+                    </View>
+                    <View style={styles.righticoncontainer}>
+                      <TouchableOpacity
+                        onPress={() => {
+                          setModalDetay(true);
+                          getDteay(data.order_id);
+                        }}
+                      >
+                        <Image
+                          source={require("../../assets/icons/rightarrow.png")}
+                          resizeMode="stretch"
+                          style={{
+                            width: 40,
+                            height: 40,
+                          }}
+                        />
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        onPress={() =>
+                          alttagid === ""
+                            ? setAlttagid(data.order_id)
+                            : alttagid !== data.order_id
+                            ? setAlttagid(data.order_id)
+                            : setAlttagid("")
+                        }
+                      >
+                        <Image
+                          source={require("../../assets/icons/updown.png")}
+                          resizeMode="stretch"
+                          style={{
+                            width: 20,
+                            height: 20,
+                            tintColor: "#4D4D4D",
+                          }}
+                        />
+                      </TouchableOpacity>
+                    </View>
+                  </Pressable>
+                  {alttagid === data.order_id && (
+                    <View style={styles.alttagcontainer}>
+                      <View style={styles.alttagheader}>
+                        <Text style={styles.alttagheadertext}>Satıcı</Text>
+                        <Text style={styles.alttagheadertext}>
+                          Ödeme Durumu
+                        </Text>
+                        <Text style={styles.alttagheadertext}>Durumu</Text>
+                      </View>
+                      <View style={styles.alttagheaderbody}>
+                        <View>
+                          {data?.seller_name.map((name, index) => (
+                            <Text
+                              key={index}
+                              style={styles.alttagheaderbodytext}
+                            >
+                              {name}
+                            </Text>
+                          ))}
+                        </View>
+                        <View>
+                          <Text style={styles.alttagheaderbodytext}>
+                            {data.payback_status_name}
+                          </Text>
+                        </View>
+                        <View>
+                          {data?.status.map((name, index) => (
+                            <Text
+                              key={index}
+                              style={styles.alttagheaderbodytext}
+                            >
+                              {name}
+                            </Text>
+                          ))}
+                        </View>
+                      </View>
+                    </View>
+                  )}
+                </View>
+              ))
+            )
+          ) : (
+            <View
+              style={{
+                flex: 1,
+                alignItems: "center",
+                justifyContent: "center",
+                height: 500,
+              }}
+            >
+              <Image
+                style={{ width: 50, height: 50 }}
+                source={require("../../assets/icons/no_data.png")}
+                resizeMode="stretch"
+              />
+            </View>
+          )}
+        </View>
       </ScrollView>
+
+      {/* iade detay sayfası */}
       <Modal
         animationType="slide"
         transparent={true}
@@ -516,17 +528,24 @@ const IadelerimScreen = ({ navigation }) => {
             <Text></Text>
           </LinearGradient>
           <View style={styles.modalView}>
-            <ScrollView>
+            <ScrollView style={{ flex: 1 }}>
               <View style={styles.modalheader}>
                 <View style={styles.modalheaderleft}>
-                  <Text style={styles.btntext}>Satıcı</Text>
+                  <Text style={styles.btntext}>
+                    {detay[0]?.seller_info[0]?.company}
+                  </Text>
                 </View>
                 <View style={styles.modalheaderRight}>
-                  <Image
-                    style={styles.kargoicon}
-                    resizeMode="stretch"
-                    source={require("../../assets/icons/hepsijet-kargo.png")}
-                  />
+                  <Text
+                    style={{
+                      marginRight: 10,
+                      fontSize: 14,
+                      color: "#333333",
+                      fontWeight: "600",
+                    }}
+                  >
+                    {/* {sellers?.seller[0]?.company} */}
+                  </Text>
                   <LinearGradient
                     colors={["#3AADFC", "#3A83FC"]}
                     style={styles.saticiyasorgradient}
@@ -535,7 +554,9 @@ const IadelerimScreen = ({ navigation }) => {
                   >
                     <Pressable
                       onPress={() => {
-                        setSaticiyasor(true);
+                        {
+                          setSaticiyasor(true);
+                        }
                       }}
                     >
                       <Text
@@ -551,152 +572,89 @@ const IadelerimScreen = ({ navigation }) => {
                   </LinearGradient>
                 </View>
               </View>
-              <Text>
-                İade işleminiz satıcı tarafından onaylandığında 277,01 TL
-                tutarındaki geri ödemeniz ****5025 numaralı banka kartınıza iade
-                edilecektir.
+              <Text
+                style={{
+                  textAlign: "justify",
+                  fontSize: 12,
+                  color: "#333333",
+                  fontWeight: "500",
+                }}
+              >
+                {detay[0]?.order_description}
               </Text>
-              <View style={styles.card}>
-                <View style={styles.cardheader}>
-                  <Text style={styles.headertext} numberOfLines={2}>
-                    {modalData?.product_name}
-                  </Text>
-                </View>
-                <View style={styles.cardbody}>
-                  <Image
-                    source={{ uri: modalData?.image }}
-                    resizeMode="stretch"
-                    style={{
-                      width: 65,
-                      height: 65,
-                      borderRadius: 10,
-                      marginRight: 2,
-                    }}
-                  />
-                  <View style={styles.cardbodyinfo}>
-                    <View style={styles.leftinfo}>
-                      <Text style={styles.leftinfotext}>Adet</Text>
-                      <Text style={styles.leftinfotext}>Ürün Fiyatı</Text>
-                      <Text style={styles.leftinfotext}>Sipariş Tutarı</Text>
-                      <Text style={styles.leftinfotext}>İade Sebebi</Text>
-                      <Text style={styles.leftinfotext}>İade Red Sebebi</Text>
-                    </View>
-                    <View style={styles.rightinfo}>
-                      <Text style={styles.leftinfotext}>
-                        : {modalData?.quantity}
-                      </Text>
-                      <Text style={styles.leftinfotext}>
-                        : {modalData?.product_price}
-                      </Text>
-                      <Text style={styles.leftinfotext}>
-                        : {modalData?.return_total} TL
-                      </Text>
-                      <Text style={styles.durum}>
-                        : İade {modalData?.description}
-                      </Text>
-                      <Text style={styles.leftinfotext}>
-                        : {modalData?.reason}
+              {detay &&
+                detay[0]?.products?.map((item, index) => (
+                  <View key={index} style={styles.card}>
+                    <View style={styles.cardheader}>
+                      <Text style={styles.headertext} numberOfLines={2}>
+                        {item.product_name}
                       </Text>
                     </View>
-                  </View>
-                </View>
-                <View style={styles.cardfooter}>
-                  <TouchableOpacity style={styles.degerlendir}>
-                    <Text style={styles.sepettext}>Değerlendir</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity style={styles.sepet}>
-                    <Text style={styles.sepettext}>Sepete Ekle</Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
-              {/* <View style={styles.modalheader}>
-                <Text style={styles.durum}>
-                  Sipariş No : {modalData?.order_product_id}
-                </Text>
-                <Text style={styles.durum}>
-                  Sipariş Tarihi : {modalData?.order_date}
-                </Text>
-              </View>
-              <View style={styles.card}>
-                <View style={styles.cardheader}>
-                  <Text style={styles.headertext} numberOfLines={2}>
-                    ürün
-                  </Text>
-                </View>
-                <View style={styles.cardbody}>
-                  <Image
-                    source={{ uri: modalData?.image }}
-                    resizeMode="stretch"
-                    style={{
-                      width: 65,
-                      height: 65,
-                      borderRadius: 10,
-                      marginRight: 2,
-                    }}
-                  />
-                  <View style={styles.cardbodyinfo}>
-                    <View style={styles.leftinfo}>
-                      <Text style={styles.leftinfotext}>İade Tarihi</Text>
-                      <Text style={styles.leftinfotext}>İade Miktarı</Text>
-                      <Text style={styles.leftinfotext}>İade Tutarı </Text>
-                      <Text style={styles.leftinfotext}>İade Durumu</Text>
-                      <Text style={styles.leftinfotext}>İade Sebebi</Text>
-                      <Text style={styles.leftinfotext}>Satıcı</Text>
+                    <View style={styles.cardbody}>
+                      <Image
+                        source={{ uri: item.product_image }}
+                        resizeMode="stretch"
+                        style={{
+                          width: 100,
+                          height: 100,
+                          borderRadius: 10,
+                          marginRight: 10,
+                          marginLeft: 10,
+                        }}
+                      />
+                      <View style={styles.cardbodyinfo}>
+                        <View style={styles.leftinfo}>
+                          <Text style={styles.leftinfotext}>Adet</Text>
+                          <Text style={styles.leftinfotext}>Ürün Fiyatı</Text>
+                          <Text style={styles.leftinfotext}>
+                            Sipariş Tutarı
+                          </Text>
+                          <Text style={styles.leftinfotext}>İade Sebebi</Text>
+                          <Text style={styles.leftinfotext}>
+                            İade Red Sebebi
+                          </Text>
+                        </View>
+                        <View style={styles.rightinfo}>
+                          <Text style={styles.leftinfotext}>
+                            : {item.quantity}
+                          </Text>
+                          <Text style={styles.leftinfotext}>
+                            : {item.product_price}
+                          </Text>
+                          <Text style={styles.leftinfotext}>
+                            : {item.total} TL
+                          </Text>
+                          <Text style={styles.durum}>:{item.reason}</Text>
+                          <Text style={styles.leftinfotext}>
+                            : {item.payback_status_name}
+                          </Text>
+                        </View>
+                      </View>
                     </View>
-                    <View style={styles.rightinfo}>
-                      <Text style={styles.leftinfotext}>
-                        : {modalData?.return_date}
-                      </Text>
-                      <Text style={styles.leftinfotext}>
-                        : {modalData?.quantity}
-                      </Text>
-                      <Text style={styles.leftinfotext}>
-                        : {modalData?.product_price} TL
-                      </Text>
-                      <Text style={styles.durum}>
-                        : İade {modalData?.status}
-                      </Text>
-                      <Text style={styles.leftinfotext}>
-                        : {modalData?.reason}
-                      </Text>
-                      <Text style={styles.leftinfotext}>
-                        : {modalData?.seller_name}
-                      </Text>
+                    <View style={styles.cardfooter}>
+                      <LinearGradient
+                        colors={["#BC2DFF", "#992DFF"]}
+                        style={styles.degerlendir}
+                        start={{ x: 0, y: 0.5 }}
+                        end={{ x: 1, y: 0.5 }}
+                      >
+                        <TouchableOpacity>
+                          <Text style={styles.sepettext}>Değerlendir</Text>
+                        </TouchableOpacity>
+                      </LinearGradient>
+                      <LinearGradient
+                        colors={["#fda13d", "#Ff4051"]}
+                        style={styles.sepet}
+                        start={{ x: 0, y: 0.5 }}
+                        end={{ x: 1, y: 0.5 }}
+                      >
+                        <TouchableOpacity>
+                          <Text style={styles.sepettext}>Sepete Ekle</Text>
+                        </TouchableOpacity>
+                      </LinearGradient>
                     </View>
                   </View>
-                </View>
-                <View style={styles.cardfooter}>
-                  <TouchableOpacity style={styles.sepet}>
-                    <Text style={styles.sepettext}>Sepete Ekle</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() => {
-                      setOdememodaldurum(true);
-                      setIadecontrol(modalData?.payback_status_id);
-                    }}
-                    style={styles.odemedurum}
-                  >
-                    <Text style={styles.odemedurumtext}>Ödeme Durumu</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() => {
-                      setSaticiyasor(true);
-                    }}
-                    style={styles.saticiyasor}
-                  >
-                    <Image
-                      source={require("../../assets/icons/account/soru.png")}
-                      resizeMode="stretch"
-                      style={{
-                        width: 20,
-                        height: 20,
-                        marginRight: 5,
-                      }}
-                    />
-                    <Text style={styles.saticiyasortext}>Satıcıya Sor?</Text>
-                  </TouchableOpacity>
-                </View>
-              </View> */}
+                ))}
             </ScrollView>
           </View>
         </SafeAreaView>
@@ -712,151 +670,164 @@ const IadelerimScreen = ({ navigation }) => {
           }}
         >
           <View style={styles.centeredView}>
-            <View style={styles.firstmodalView}>
-              <View style={[styles.flex, { width: "80%" }]}>
-                <Image
-                  source={require("../../assets/image/home/superfiyat1.jpeg")}
-                  resizeMode="stretch"
-                  style={{
-                    width: 85,
-                    height: 85,
-                    borderRadius: 10,
-                    marginRight: 2,
-                  }}
-                />
-                <View style={{ marginLeft: 10 }}>
-                  <Text style={styles.urunadı}>{modalData?.product_name}</Text>
-                  <View style={styles.star}>
-                    <Image
-                      source={require("../../assets/icons/star.png")}
-                      resizeMode="stretch"
-                      style={[
-                        styles.starIcon,
-                        {
-                          tintColor: modalData?.rate >= 1 ? "#ffd700" : "grey",
-                        },
-                      ]}
-                    />
-                    <Image
-                      source={require("../../assets/icons/star.png")}
-                      resizeMode="stretch"
-                      style={[
-                        styles.starIcon,
-                        {
-                          tintColor: modalData?.rate >= 2 ? "#ffd700" : "grey",
-                        },
-                      ]}
-                    />
-                    <Image
-                      source={require("../../assets/icons/star.png")}
-                      resizeMode="stretch"
-                      style={[
-                        styles.starIcon,
-                        {
-                          tintColor: modalData?.rate >= 3 ? "#ffd700" : "grey",
-                        },
-                      ]}
-                    />
-                    <Image
-                      source={require("../../assets/icons/star.png")}
-                      resizeMode="stretch"
-                      style={[
-                        styles.starIcon,
-                        {
-                          tintColor: modalData?.rate >= 4 ? "#ffd700" : "grey",
-                        },
-                      ]}
-                    />
-                    <Image
-                      source={require("../../assets/icons/star.png")}
-                      resizeMode="stretch"
-                      style={[
-                        styles.starIcon,
-                        {
-                          tintColor: modalData?.rate >= 5 ? "#ffd700" : "grey",
-                        },
-                      ]}
-                    />
-                    <Text>{modalData?.rate}</Text>
-                  </View>
-                  <Text style={styles.urunadı}>
-                    {modalData?.product_price} TL
-                  </Text>
-                </View>
-              </View>
-              <View style={{ marginTop: 20 }}>
-                <Text style={[styles.urunadı, { alignSelf: "center" }]}>
-                  Satıcıya Sor?
-                </Text>
-                <View
-                  style={{
-                    backgroundColor: value,
-                    borderColor: "lightgrey",
-                    borderWidth: 1,
-                    borderRadius: 5,
-                    marginBottom: 10,
-                    width: 300,
-                    backgroundColor: "#f5f5f5",
-                  }}
-                >
-                  <TextInput
-                    editable
-                    multiline
-                    numberOfLines={4}
-                    maxLength={40}
-                    onChangeText={(text) => onChangeText(text)}
-                    value={text}
-                    style={{ padding: 10, height: 80, color: "grey" }}
-                    placeholder="Sorunuzu bu alana yazabilirsiniz"
+            {detay && (
+              <View style={styles.firstmodalView}>
+                <View style={[styles.flex, { width: "80%" }]}>
+                  <Image
+                    source={require("../../assets/image/home/superfiyat1.jpeg")}
+                    resizeMode="stretch"
+                    style={{
+                      width: 85,
+                      height: 85,
+                      borderRadius: 10,
+                      marginRight: 2,
+                    }}
                   />
-                </View>
-              </View>
-              <View
-                style={{
-                  flexDirection: "row",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <LinearGradient
-                  colors={["#fda13d", "#ff3d4e"]}
-                  style={styles.buttongradient}
-                  start={{ x: 0, y: 0.5 }}
-                  end={{ x: 1, y: 0.5 }}
-                >
-                  <Pressable onPress={() => setSaticiyasor(!saticiyasor)}>
-                    <Text
-                      style={{
-                        color: "#fff",
-                        fontSize: 18,
-                        fontWeight: "700",
-                      }}
-                    >
-                      Vazgeç
+                  <View style={{ marginLeft: 10 }}>
+                    <Text style={styles.urunadı}>
+                      {modalData?.product_name}
                     </Text>
-                  </Pressable>
-                </LinearGradient>
-                <LinearGradient
-                  colors={["#2fac66", "#009640"]}
-                  style={styles.buttongradient}
-                  start={{ x: 0, y: 0.5 }}
-                  end={{ x: 1, y: 0.5 }}
-                >
-                  <TouchableOpacity
-                    onPress={() => {
-                      setOnaylamodal(true);
-                      postQa();
+                    <View style={styles.star}>
+                      <Image
+                        source={require("../../assets/icons/star.png")}
+                        resizeMode="stretch"
+                        style={[
+                          styles.starIcon,
+                          {
+                            tintColor:
+                              modalData?.rate >= 1 ? "#ffd700" : "grey",
+                          },
+                        ]}
+                      />
+                      <Image
+                        source={require("../../assets/icons/star.png")}
+                        resizeMode="stretch"
+                        style={[
+                          styles.starIcon,
+                          {
+                            tintColor:
+                              modalData?.rate >= 2 ? "#ffd700" : "grey",
+                          },
+                        ]}
+                      />
+                      <Image
+                        source={require("../../assets/icons/star.png")}
+                        resizeMode="stretch"
+                        style={[
+                          styles.starIcon,
+                          {
+                            tintColor:
+                              modalData?.rate >= 3 ? "#ffd700" : "grey",
+                          },
+                        ]}
+                      />
+                      <Image
+                        source={require("../../assets/icons/star.png")}
+                        resizeMode="stretch"
+                        style={[
+                          styles.starIcon,
+                          {
+                            tintColor:
+                              modalData?.rate >= 4 ? "#ffd700" : "grey",
+                          },
+                        ]}
+                      />
+                      <Image
+                        source={require("../../assets/icons/star.png")}
+                        resizeMode="stretch"
+                        style={[
+                          styles.starIcon,
+                          {
+                            tintColor:
+                              modalData?.rate >= 5 ? "#ffd700" : "grey",
+                          },
+                        ]}
+                      />
+                      <Text>{modalData?.rate}</Text>
+                    </View>
+                    <Text style={styles.urunadı}>
+                      {modalData?.product_price} TL
+                    </Text>
+                  </View>
+                </View>
+                <View style={{ marginTop: 20 }}>
+                  <Text style={[styles.urunadı, { alignSelf: "center" }]}>
+                    Satıcıya Sor?
+                  </Text>
+                  <View
+                    style={{
+                      backgroundColor: value,
+                      borderColor: "lightgrey",
+                      borderWidth: 1,
+                      borderRadius: 5,
+                      marginBottom: 10,
+                      width: 300,
+                      backgroundColor: "#f5f5f5",
                     }}
                   >
-                    <Text
-                      style={{ fontSize: 18, color: "#fff", fontWeight: "600" }}
+                    <TextInput
+                      editable
+                      multiline
+                      numberOfLines={4}
+                      maxLength={40}
+                      onChangeText={(text) => onChangeText(text)}
+                      value={text}
+                      style={{ padding: 10, height: 80, color: "grey" }}
+                      placeholder="Sorunuzu bu alana yazabilirsiniz"
+                    />
+                  </View>
+                </View>
+                <View
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <LinearGradient
+                    colors={["#fda13d", "#ff3d4e"]}
+                    style={styles.buttongradient}
+                    start={{ x: 0, y: 0.5 }}
+                    end={{ x: 1, y: 0.5 }}
+                  >
+                    <Pressable onPress={() => setSaticiyasor(!saticiyasor)}>
+                      <Text
+                        style={{
+                          color: "#fff",
+                          fontSize: 18,
+                          fontWeight: "700",
+                        }}
+                      >
+                        Vazgeç
+                      </Text>
+                    </Pressable>
+                  </LinearGradient>
+                  <LinearGradient
+                    colors={["#2fac66", "#009640"]}
+                    style={styles.buttongradient}
+                    start={{ x: 0, y: 0.5 }}
+                    end={{ x: 1, y: 0.5 }}
+                  >
+                    <TouchableOpacity
+                      onPress={() => {
+                        setOnaylamodal(true);
+                        postQa();
+                      }}
                     >
-                      Onayla
-                    </Text>
-                  </TouchableOpacity>
-                </LinearGradient>
+                      <Text
+                        style={{
+                          fontSize: 18,
+                          color: "#fff",
+                          fontWeight: "600",
+                        }}
+                      >
+                        Onayla
+                      </Text>
+                    </TouchableOpacity>
+                  </LinearGradient>
+                </View>
               </View>
-            </View>
+            )}
           </View>
           <Modal
             animationType="slide"
@@ -998,22 +969,23 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   headertext: {
-    fontSize: 16,
-    color: "#252525",
-    fontWeight: "bold",
+    fontSize: 14,
+    color: "#333333",
+    fontWeight: "600",
   },
   cardbody: {
     flexDirection: "row",
     alignItems: "flex-start",
-    justifyContent: "space-between",
+    justifyContent: "space-around",
     marginTop: 10,
   },
   cardbodyinfo: {
     height: "100%",
     flexDirection: "row",
     alignItems: "flex-start",
-    justifyContent: "space-between",
+    justifyContent: "flex-start",
     padding: 10,
+    flex: 1,
   },
   leftinfo: {
     marginRight: 5,
@@ -1211,6 +1183,7 @@ const styles = StyleSheet.create({
   alttagheaderbodytext: {
     color: "#333333",
     fontWeight: "500",
+    fontSize: 12,
   },
   modalheader: {
     margin: 10,

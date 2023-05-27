@@ -309,17 +309,20 @@ const LoginScreen = ({ navigation }) => {
   const expiresms = async () => {
     console.log("zaman sonra silinecek herşey");
     try {
-      const response = await fetch(`https://webv1.yapisepeti.com.tr/customer/expiresms`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify({
-          customer_id: userinfo.customer_id,
-          token: userinfo.token,
-        }),
-      });
+      const response = await fetch(
+        `https://webv1.yapisepeti.com.tr/customer/expiresms`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            customer_id: userinfo.customer_id,
+            token: userinfo.token,
+          }),
+        }
+      );
 
       if (!response.ok) {
         throw new Error(`Error! status: ${response.status}`);
@@ -428,6 +431,7 @@ const LoginScreen = ({ navigation }) => {
           >
             <Text style={styles.buttontextone}>Giriş</Text>
           </TouchableOpacity>
+
           <TouchableOpacity
             style={control ? styles.buttonone : styles.buttonsecond}
             onPress={() => setControl(!control)}
@@ -467,9 +471,9 @@ const LoginScreen = ({ navigation }) => {
                   formik.setFieldValue("kullaniciadi", text)
                 }
                 value={formik.values.kullaniciadi}
-                // returnKeyType="done"
-                // onSubmitEditing={() => Keyboard.dismiss()}
                 autoCorrect={false}
+                textColor={ '#333333'}
+              
               />
               <Text style={styles.inputext}>Şifre</Text>
               {formik.errors.password && (
@@ -483,21 +487,27 @@ const LoginScreen = ({ navigation }) => {
                 numberOfLines={1}
                 onChangeText={(text) => formik.setFieldValue("password", text)}
                 value={formik.values.password}
-                // returnKeyType="done"
-                // onSubmitEditing={() => Keyboard.dismiss()}
+                textColor={ '#333333'}
                 autoCorrect={false}
               />
               <TouchableOpacity onPress={logout}>
                 <Text style={styles.forgotpassword}>Şifremi Unuttum</Text>
               </TouchableOpacity>
             </View>
-            <Pressable onPress={formik.handleSubmit} style={styles.login}>
-              {loginloading ? (
-                <ActivityIndicator size="small" color="#fff" />
-              ) : (
-                <Text style={styles.buttontext}>Giriş</Text>
-              )}
-            </Pressable>
+            <LinearGradient
+              colors={["#fda13d", "#ff3d4e"]}
+              style={styles.login}
+              start={{ x: 0, y: 0.5 }}
+              end={{ x: 1, y: 0.5 }}
+            >
+              <Pressable onPress={formik.handleSubmit}>
+                {loginloading ? (
+                  <ActivityIndicator size="small" color="#fff" />
+                ) : (
+                  <Text style={styles.buttontext}>Giriş</Text>
+                )}
+              </Pressable>
+            </LinearGradient>
             <View style={styles.sosyalGroup}>
               <TouchableOpacity style={styles.sosyallogin}>
                 <Image
@@ -669,9 +679,8 @@ const LoginScreen = ({ navigation }) => {
                 numberOfLines={1}
                 onChangeText={(text) => formik.setFieldValue("firstname", text)}
                 value={formik.values.firstname}
-                returnKeyType="done"
-                onSubmitEditing={() => Keyboard.dismiss()}
                 autoCorrect={false}
+                textColor={ '#333333'}
               />
               <Text style={styles.inputext}>Soyadınız</Text>
               {formik.errors.lastname && (
@@ -685,9 +694,8 @@ const LoginScreen = ({ navigation }) => {
                 numberOfLines={1}
                 onChangeText={(text) => formik.setFieldValue("lastname", text)}
                 value={formik.values.lastname}
-                returnKeyType="done"
-                onSubmitEditing={() => Keyboard.dismiss()}
                 autoCorrect={false}
+                textColor={ '#333333'}
               />
               <Text style={styles.inputext}>Email Adresiniz</Text>
               {formik.errors.email && (
@@ -701,14 +709,27 @@ const LoginScreen = ({ navigation }) => {
                 numberOfLines={1}
                 onChangeText={(text) => formik.setFieldValue("email", text)}
                 value={formik.values.email}
-                returnKeyType="done"
-                onSubmitEditing={() => Keyboard.dismiss()}
                 autoCorrect={false}
               />
               {formik.errors.gender && (
                 <Text style={styles.textError}>{formik.errors.gender}</Text>
               )}
               <Dropdown
+                selectedTextProps={{
+                  style: {
+                    fontSize: 16,
+                    color: "#333333",
+                  },
+                }}
+                selectedTextStyle={{
+                  fontSize: 16,
+                  color: "#333333",
+                }}
+                itemTextStyle={{
+                  color: "#333333",
+                  fontSize: 14,
+                }}
+                baseColor="rgba(255, 255, 255, 1)"
                 style={styles.genderdropdown}
                 data={gender}
                 // maxHeight={200}
@@ -737,6 +758,20 @@ const LoginScreen = ({ navigation }) => {
                 }}
               >
                 <Dropdown
+                  selectedTextProps={{
+                    style: {
+                      fontSize: 16,
+                      color: "#333333",
+                    },
+                  }}
+                  selectedTextStyle={{
+                    fontSize: 16,
+                    color: "#333333",
+                  }}
+                  itemTextStyle={{
+                    color: "#333333",
+                    fontSize: 14,
+                  }}
                   style={styles.dropdown}
                   data={data}
                   search
@@ -763,10 +798,9 @@ const LoginScreen = ({ navigation }) => {
                     colors: { text: "#000" },
                   }}
                   placeholderTextColor={"grey"}
-                  returnKeyType="done"
-                  onSubmitEditing={() => Keyboard.dismiss()}
                   autoCorrect={false}
                   numberOfLines={1}
+                  textColor={ '#333333'}
                 />
               </View>
               <Text style={styles.inputext}>Şifre</Text>
@@ -782,10 +816,9 @@ const LoginScreen = ({ navigation }) => {
                   numberOfLines={1}
                   onChangeText={(text) => formik.setFieldValue("sifre", text)}
                   value={formik.values.sifre}
-                  returnKeyType="done"
-                  onSubmitEditing={() => Keyboard.dismiss()}
                   autoCorrect={false}
                   secureTextEntry={visiblePass}
+                  textColor={ '#333333'}
                 />
                 <TouchableOpacity onPress={() => setVisiblePass(!visiblePass)}>
                   <Image
@@ -818,10 +851,10 @@ const LoginScreen = ({ navigation }) => {
                     formik.setFieldValue("sifretekrari", text)
                   }
                   value={formik.values.sifretekrari}
-                  returnKeyType="done"
-                  onSubmitEditing={() => Keyboard.dismiss()}
+                  textColor={ '#333333'}
                   autoCorrect={false}
                   secureTextEntry={visiblePasstwo}
+              
                 />
                 <TouchableOpacity
                   onPress={() => setVisiblePasstwo(!visiblePasstwo)}
@@ -855,13 +888,20 @@ const LoginScreen = ({ navigation }) => {
                 ’nı okuduğunuzu ve kabul ettiğinizi onaylıyorsunuz.
               </Text>
             </View>
-            <Pressable style={styles.login} onPress={formik.handleSubmit}>
-              {registerisLoading ? (
-                <ActivityIndicator size="small" color="#fff" />
-              ) : (
-                <Text style={styles.buttontext}>Kaydol</Text>
-              )}
-            </Pressable>
+            <LinearGradient
+              colors={["#ff3d4e", "#fda13d"]}
+              style={styles.login}
+              start={{ x: 0, y: 0.5 }}
+              end={{ x: 1, y: 0.5 }}
+            >
+              <Pressable onPress={formik.handleSubmit}>
+                {registerisLoading ? (
+                  <ActivityIndicator size="small" color="#fff" />
+                ) : (
+                  <Text style={styles.buttontext}>Kaydol</Text>
+                )}
+              </Pressable>
+            </LinearGradient>
             <Text
               style={{
                 marginTop: 20,
@@ -965,9 +1005,8 @@ const LoginScreen = ({ navigation }) => {
               numberOfLines={1}
               onChangeText={(text) => setSmskod(text)}
               value={smskod}
-              returnKeyType="done"
-              onSubmitEditing={() => Keyboard.dismiss()}
               autoCorrect={false}
+              textColor={ '#333333'}
             />
             <View
               style={{
@@ -1290,14 +1329,14 @@ const styles = StyleSheet.create({
     marginTop: 20,
     alignSelf: "center",
     backgroundColor: "#ff6000",
-    padding: 15,
+    padding: 10,
     alignItems: "center",
     width: 180,
     borderRadius: 10,
   },
   buttontext: {
     color: "#fff",
-    fontSize: 20,
+    fontSize: 16,
     fontWeight: "bold",
   },
   sosyalGroup: {
@@ -1319,6 +1358,7 @@ const styles = StyleSheet.create({
   },
   sosyaltext: {
     fontSize: 16,
+    color: "#333333",
   },
   infoGroup: {
     alignSelf: "center",

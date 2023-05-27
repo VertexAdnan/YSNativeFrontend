@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState,useContext } from "react";
 import {
   View,
   StyleSheet,
@@ -11,10 +11,12 @@ import {
   Pressable,
   Alert,
   Modal,
+  Linking,
 } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
 import CheckBox from "@react-native-community/checkbox";
 import { Dropdown } from "react-native-element-dropdown";
+import { AuthContext } from "../../context/AuthContext";
 
 const dataiadesebebi = [
   { label: "1", value: "1" },
@@ -44,6 +46,16 @@ const iptalsebebi = [
   { label: "Ürün fiyatı pahalı.", value: "4" },
   { label: "Güven sorunu yaşıyorum.", value: "5" },
   { label: "Satıcının talebi üzerine.", value: "6" },
+];
+
+const hizlifiltre = [
+  { label: "Sİparişiniz Alındı", value: 0 },
+  { label: "Hazırlanıyor", value: 1 },
+  { label: "Kargoya Verildi", value: 2 },
+  { label: "Teslim Edildi", value: 3 },
+  { label: "İade Edildi", value: 4 },
+  { label: "İptal Ettiklerim", value: 5 },
+  { label: "İptal Edilenler", value: 6 },
 ];
 // ürün detayı kartı
 const Card = ({
@@ -198,16 +210,17 @@ const SiparislerimScreen = ({ navigation }) => {
   const [iptaletmpodal, setIptaletmodal] = useState(false);
   const [iptalonay, setIptalonay] = useState(false);
   const [alttagid, setAlttagid] = useState("");
-  const [filtre, setFiltre] = useState(5);
+  const [filtre, setFiltre] = useState(0);
   const [dokunModal, setDokunmodal] = useState(true);
   const [siparisnotModal, setSiparisnotmodal] = useState(false);
   const [priceModal, setPriceModal] = useState(false);
   const [kargoModal, setKargomodal] = useState(false);
   const [iptalsebebiset, setIptalsebebi] = useState("");
-
+  const [orderList, setOrderList] = useState([]);
   // detay sayfalarındaki eksik bilgileri bi önceki sayfadan almakiçin
   const [orderdetay, setorderDetay] = useState(null);
-
+  const { userInfo } = useContext(AuthContext);
+  const customer_id = 3356;
   // hızlı filtreleme yapmak için
   const [postStatus, setPostStatus] = useState(null);
   const handlePostStatus = async (value) => {
@@ -215,12 +228,17 @@ const SiparislerimScreen = ({ navigation }) => {
     getOrderList();
   };
   const [filteredData, setFilteredData] = useState([]); // Filtrelenmiş verileri tutacak
+
   const handleFilter = (status) => {
     // Seçilen status ye göre verileri filtreledim
+    console.log(status);
     const filtered =
-      status === 5
+      status === ""
         ? orderList
-        : orderList.filter((order) => order.status === status);
+        : orderList.filter((item) => item.status_names.includes(status));
+    //  orderList?.map((fit) =>
+    //     fit.status_names?.filter((item) => item.includes(status))
+    //   );
 
     // Filtrelenmiş verileri filteredData state ine kaydettim
     setFilteredData(filtered);
@@ -236,7 +254,7 @@ const SiparislerimScreen = ({ navigation }) => {
     setRating(value);
   };
   // apiden post isteği yapıyorum
-  const [orderList, setOrderList] = useState([]);
+  // console.log(userInfo.customer_id);
 
   function getOrderList() {
     const customer_id = 3356;
@@ -251,10 +269,11 @@ const SiparislerimScreen = ({ navigation }) => {
       postData.status = postStatus;
     }
 
-    fetch("http://193.31.116.20/order/getOrderList", {
+    fetch("https://webv1.yapisepeti.com.tr/order/getOrderList", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        Accept: "application/json",
       },
       body: JSON.stringify(postData),
     })
@@ -265,9 +284,9 @@ const SiparislerimScreen = ({ navigation }) => {
         return response.json();
       })
       .then((data) => {
-        console.log(data);
+        // console.log(data);
         setOrderList(data);
-        console.log(postStatus);
+        // console.log(postStatus);
       })
       .catch((error) => {
         console.error(error);
@@ -281,40 +300,32 @@ const SiparislerimScreen = ({ navigation }) => {
   //  orderid ye göre get işlemi
   const [orderContent, setOrderContent] = useState([]);
   const [orderProduct, setOrderProduct] = useState([]);
+  // https://webv1.yapisepeti.com.tr/order/get/123456789
   function getOrderById(order_id) {
-    fetch(`http://193.31.116.20/order/${order_id}`, {
+    fetch(`https://webv1.yapisepeti.com.tr/order/get/${order_id}`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
+        Accept: "application/json",
       },
+     
     })
       .then((response) => response.json())
       .then((data) => {
+        // console.log(data[0].trace);
         setOrderContent([data]);
       })
       .catch((error) => {
         console.error(error);
       });
   }
+
   // siparişteki ürünleri değişkene atıyorum
   useEffect(() => {
     if (orderContent.length > 0) {
       setOrderProduct(orderContent[0].orderProducts);
     }
   }, [orderContent]);
-
-  console.log(
-    "-----------------------------------------------------------------------------------------"
-  );
-  // console.log(orderProduct);
-  // console.log(orderContent);
-  console.log(
-    "-----------------------------------------------------------------------------------------"
-  );
-  // console.log(orderProduct);
-  console.log(
-    "-----------------------------------------------------------------------------------------"
-  );
 
   // değerlendirme alanı için post işlemi
   const [review, setReview] = useState([]);
@@ -327,7 +338,7 @@ const SiparislerimScreen = ({ navigation }) => {
       perm: isSelected ? 1 : 0,
     };
 
-    fetch("http://193.31.116.20/review/addtoproduct", {
+    fetch("https://webv1.yapisepeti.com.tr/review/addtoproduct", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -360,7 +371,7 @@ const SiparislerimScreen = ({ navigation }) => {
       product_id: 114877, //OPTIONAL
     };
     //  API URL:qa/addquestion
-    fetch("http://193.31.116.20/qa/addquestion", {
+    fetch("https://webv1.yapisepeti.com.tr/qa/addquestion", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -375,8 +386,8 @@ const SiparislerimScreen = ({ navigation }) => {
       })
       .then((data) => {
         setQa(data);
-        console.log(qa);
-        console.log(text);
+        // console.log(qa);
+        // console.log(text);
       })
       .catch((error) => {
         console.error(error);
@@ -400,7 +411,7 @@ const SiparislerimScreen = ({ navigation }) => {
       setSiparisnotmodal(false);
     }
   };
- 
+console.log(orderContent)
   return (
     <SafeAreaView
       style={[
@@ -440,91 +451,30 @@ const SiparislerimScreen = ({ navigation }) => {
           horizontal
           showsHorizontalScrollIndicator={false}
         >
-          <TouchableOpacity
-            style={styles.hızlıfiltre}
-            onPress={() => handleFilter(5) || setFiltre(5)}
-          >
-            <Text
-              style={{
-                color: filtre === 5 ? "#ff6000" : "#333333",
-                fontWeight: "600",
-              }}
+          {hizlifiltre.map((item, index) => (
+            <TouchableOpacity
+              key={index}
+              style={styles.hızlıfiltre}
+              onPress={() => handleFilter(item.label) || setFiltre(item.value)}
             >
-              Tümü
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.hızlıfiltre}
-            onPress={() => handleFilter(0) || setFiltre(0)}
-          >
-            <Text
-              style={{
-                color: filtre === 0 ? "#ff6000" : "#333333",
-                fontWeight: "600",
-              }}
-            >
-              Siparişiniz Alındı
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.hızlıfiltre}
-            onPress={() => handleFilter(1) || setFiltre(1)}
-          >
-            <Text
-              style={{
-                color: filtre === 1 ? "#ff6000" : "#333333",
-                fontWeight: "600",
-              }}
-            >
-              Hazırlanıyor
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.hızlıfiltre}
-            onPress={() => handleFilter(2) || setFiltre(2)}
-          >
-            <Text
-              style={{
-                color: filtre === 2 ? "#ff6000" : "#333333",
-                fontWeight: "600",
-              }}
-            >
-              İptal Edildi
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.hızlıfiltre}
-            onPress={() => handleFilter(3) || setFiltre(3)}
-          >
-            <Text
-              style={{
-                color: filtre === 3 ? "#ff6000" : "#333333",
-                fontWeight: "600",
-              }}
-            >
-              Teslim Edildi{" "}
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.hızlıfiltre}
-            onPress={() => handleFilter(4) || setFiltre(4)}
-          >
-            <Text
-              style={{
-                color: filtre === 4 ? "#ff6000" : "#333333",
-                fontWeight: "600",
-              }}
-            >
-              Tamamlananlar
-            </Text>
-          </TouchableOpacity>
+              <Text
+                style={{
+                  color: filtre === item.value ? "#ff6000" : "#333333",
+                  fontWeight: "600",
+                }}
+              >
+                {item.label}
+              </Text>
+            </TouchableOpacity>
+          ))}
         </ScrollView>
       </View>
       <ScrollView style={styles.body}>
-        <View>
+        <View style={{ marginBottom: 50 }}>
           {/* **************** */}
-          {filteredData.length > 0
-            ? filteredData.map((order) => (
+          {orderList ? (
+            filteredData[0] !== undefined ? (
+              filteredData.map((order) => (
                 <View key={order.order_id} style={styles.cardContainer}>
                   <Pressable style={styles.firstcard}>
                     <View
@@ -541,31 +491,19 @@ const SiparislerimScreen = ({ navigation }) => {
                         elevation: 7,
                       }}
                     >
-                      <Image
-                        source={require("../../assets/image/home/superfiyat1.jpeg")}
-                        style={[styles.leftimage, { zIndex: 1 }]}
-                        resizeMode="stretch"
-                      />
-                      <Image
-                        source={require("../../assets/image/home/superfiyat2.jpeg")}
-                        style={[
-                          styles.leftimage,
-                          { zIndex: 2, marginTop: -30 },
-                        ]}
-                        resizeMode="stretch"
-                      />
+                      {order?.images?.map((image, index) => (
+                        <Image
+                          key={index}
+                          source={{ uri: image }}
+                          style={[
+                            styles.leftimage,
+                            { zIndex: 2, marginTop: index === 0 ? 0 : -30 },
+                          ]}
+                          resizeMode="stretch"
+                        />
+                      ))}
                     </View>
-                    {/* <Image
-                  // source={require("../../assets/image/home/superfiyat1.jpeg")}
-                  source={{ uri: order.image }}
-                  resizeMode="stretch"
-                  style={{
-                    width: 65,
-                    height: 65,
-                    borderRadius: 10,
-                    marginRight: 2,
-                  }}
-                /> */}
+
                     <View style={styles.cardbodyinfo}>
                       <View style={styles.leftinfo}>
                         <Text style={styles.leftinfotext}>Sipariş No</Text>
@@ -580,7 +518,7 @@ const SiparislerimScreen = ({ navigation }) => {
                           : {order.createdat}
                         </Text>
                         <Text style={styles.leftinfotext}>
-                          : {order.total}₺
+                          : {order.total} ₺
                         </Text>
                       </View>
                     </View>
@@ -634,14 +572,25 @@ const SiparislerimScreen = ({ navigation }) => {
                       </View>
                       <View style={styles.alttagheaderbody}>
                         <View>
-                          <Text style={styles.alttagheaderbodytext}>
-                            {order?.seller_names}
-                          </Text>
+                          {order?.seller_names.map((sellername, index) => (
+                            <Text
+                              key={index}
+                              style={styles.alttagheaderbodytext}
+                            >
+                              {sellername}
+                            </Text>
+                          ))}
                         </View>
-
-                        <Text style={styles.alttagheaderbodytext}>
-                          {order.status}
-                        </Text>
+                        <View>
+                          {order?.status_names.map((status, index) => (
+                            <Text
+                              key={index}
+                              style={styles.alttagheaderbodytext}
+                            >
+                              {status}
+                            </Text>
+                          ))}
+                        </View>
                       </View>
                       <View style={styles.cardfooter}>
                         <TouchableOpacity
@@ -664,7 +613,12 @@ const SiparislerimScreen = ({ navigation }) => {
                           />
                           <Text style={styles.text}>Fatura Adresi</Text>
                         </TouchableOpacity>
-                        <TouchableOpacity style={styles.cardbutton}>
+                        <TouchableOpacity
+                          style={styles.cardbutton}
+                          onPress={() =>
+                            Linking.openURL(`${order.order_contract}`)
+                          }
+                        >
                           <Image
                             source={require("../../assets/icons/pdf.png")}
                             resizeMode="stretch"
@@ -676,7 +630,15 @@ const SiparislerimScreen = ({ navigation }) => {
                           <Text style={styles.text}>Sip. Sözleşmesi</Text>
                         </TouchableOpacity>
                       </View>
-                      <TouchableOpacity style={styles.cardbutton}>
+                      <TouchableOpacity
+                        onPress={() => {
+                          setFaturabilgi(true);
+                          getOrderById(order.order_id);
+                          setorderDetay(order);
+                          console.log(orderContent);
+                        }}
+                        style={styles.cardbutton}
+                      >
                         <Image
                           source={require("../../assets/icons/homeadres.png")}
                           resizeMode="stretch"
@@ -691,7 +653,8 @@ const SiparislerimScreen = ({ navigation }) => {
                   )}
                 </View>
               ))
-            : orderList.map((order) => (
+            ) : (
+              orderList.map((order) => (
                 <View key={order.order_id} style={styles.cardContainer}>
                   <Pressable style={styles.firstcard}>
                     <View
@@ -708,31 +671,19 @@ const SiparislerimScreen = ({ navigation }) => {
                         elevation: 7,
                       }}
                     >
-                      <Image
-                        source={require("../../assets/image/home/superfiyat1.jpeg")}
-                        style={[styles.leftimage, { zIndex: 1 }]}
-                        resizeMode="stretch"
-                      />
-                      <Image
-                        source={require("../../assets/image/home/superfiyat2.jpeg")}
-                        style={[
-                          styles.leftimage,
-                          { zIndex: 2, marginTop: -30 },
-                        ]}
-                        resizeMode="stretch"
-                      />
+                      {order?.images?.map((image, index) => (
+                        <Image
+                          key={index}
+                          source={{ uri: image }}
+                          style={[
+                            styles.leftimage,
+                            { zIndex: 2, marginTop: index === 0 ? 0 : -30 },
+                          ]}
+                          resizeMode="stretch"
+                        />
+                      ))}
                     </View>
-                    {/* <Image
-                      // source={require("../../assets/image/home/superfiyat1.jpeg")}
-                      source={{ uri: order.image }}
-                      resizeMode="stretch"
-                      style={{
-                        width: 65,
-                        height: 65,
-                        borderRadius: 10,
-                        marginRight: 2,
-                      }}
-                    /> */}
+
                     <View style={styles.cardbodyinfo}>
                       <View style={styles.leftinfo}>
                         <Text style={styles.leftinfotext}>Sipariş No</Text>
@@ -747,7 +698,7 @@ const SiparislerimScreen = ({ navigation }) => {
                           : {order.createdat}
                         </Text>
                         <Text style={styles.leftinfotext}>
-                          : {order.total}₺
+                          : {order.total} ₺
                         </Text>
                       </View>
                     </View>
@@ -801,14 +752,25 @@ const SiparislerimScreen = ({ navigation }) => {
                       </View>
                       <View style={styles.alttagheaderbody}>
                         <View>
-                          <Text style={styles.alttagheaderbodytext}>
-                            {order?.seller_names}
-                          </Text>
+                          {order?.seller_names.map((sellername, index) => (
+                            <Text
+                              key={index}
+                              style={styles.alttagheaderbodytext}
+                            >
+                              {sellername}
+                            </Text>
+                          ))}
                         </View>
-
-                        <Text style={styles.alttagheaderbodytext}>
-                          {order.status}
-                        </Text>
+                        <View>
+                          {order?.status_names.map((status, index) => (
+                            <Text
+                              key={index}
+                              style={styles.alttagheaderbodytext}
+                            >
+                              {status}
+                            </Text>
+                          ))}
+                        </View>
                       </View>
                       <View style={styles.cardfooter}>
                         <TouchableOpacity
@@ -831,7 +793,12 @@ const SiparislerimScreen = ({ navigation }) => {
                           />
                           <Text style={styles.text}>Fatura Adresi</Text>
                         </TouchableOpacity>
-                        <TouchableOpacity style={styles.cardbutton}>
+                        <TouchableOpacity
+                          style={styles.cardbutton}
+                          onPress={() =>
+                            Linking.openURL(`${order.order_contract}`)
+                          }
+                        >
                           <Image
                             source={require("../../assets/icons/pdf.png")}
                             resizeMode="stretch"
@@ -898,7 +865,24 @@ const SiparislerimScreen = ({ navigation }) => {
                     </TouchableOpacity>
                   </View> */}
                 </View>
-              ))}
+              ))
+            )
+          ) : (
+            <View
+              style={{
+                flex: 1,
+                alignItems: "center",
+                justifyContent: "center",
+                height: 500,
+              }}
+            >
+              <Image
+                style={{ width: 50, height: 50 }}
+                source={require("../../assets/icons/no_data.png")}
+                resizeMode="stretch"
+              />
+            </View>
+          )}
         </View>
       </ScrollView>
 
@@ -2884,7 +2868,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "flex-end",
     // alignItems: "center",
-    marginBottom: 80,
+    marginBottom: 60,
   },
   iptalmodalview: {
     flex: 1,

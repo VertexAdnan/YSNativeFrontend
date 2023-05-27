@@ -74,6 +74,8 @@ const AccountSetting = ({ navigation }) => {
   const [districts, setDistricts] = useState([]);
   const [neighboards, setNeigboards] = useState([]);
   const [isSelected, setSelection] = useState(false);
+  const [teslimatSelect, setTeslimadselect] = useState(false);
+  const [faturaSelected, setFaturaslecetd] = useState(false);
   const [value, setValue] = useState("");
 
   const getCustomer = async () => {
@@ -161,7 +163,7 @@ const AccountSetting = ({ navigation }) => {
     setIsloading(true);
     try {
       const response = await fetch(
-        `http://193.31.116.20/customer/updateCustomerInformation`,
+        `https://webv2.yapisepeti.com.tr/customer/updateCustomerInformation`,
         {
           method: "POST",
           headers: {
@@ -195,7 +197,7 @@ const AccountSetting = ({ navigation }) => {
     setGsmloading(true);
     try {
       const response = await fetch(
-        `http://193.31.116.20/customer/updateCustomerInformation`,
+        `https://webv2.yapisepeti.com.tr/customer/updateCustomerInformation`,
         {
           method: "POST",
           headers: {
@@ -228,7 +230,7 @@ const AccountSetting = ({ navigation }) => {
     setPasswordloading(true);
     try {
       const response = await fetch(
-        `http://193.31.116.20/customer/updateCustomerInformation`,
+        `https://webv2.yapisepeti.com.tr/customer/updateCustomerInformation`,
         {
           method: "POST",
           headers: {
@@ -257,12 +259,24 @@ const AccountSetting = ({ navigation }) => {
       Alert.alert("Yapı Sepeti", "Bir hata oluştu!");
     }
   };
-  const kisiselSend = async (firstname, lastname, date, gender, tcno) => {
-    console.log(date);
+  const kisiselSend = async (
+    firstname,
+    lastname,
+    date,
+    gender,
+    tcno,
+    address_1,
+    district_id,
+    home_no,
+    city_id,
+    neighborhood_id
+  ) => {
+    console.log(city_id);
     setKisiselloading(true);
+
     try {
       const response = await fetch(
-        `http://193.31.116.20/customer/updatePersonalInformation`,
+        `https://webv2.yapisepeti.com.tr/customer/updatePersonalInformation`,
         {
           method: "POST",
           headers: {
@@ -276,6 +290,16 @@ const AccountSetting = ({ navigation }) => {
             birthdate: date,
             gender: gender,
             tc: tcno,
+            title:
+              `${teslimatSelect ? "Teslimat Adres" : ""}` +
+              `${faturaSelected ? "Fatura Adres" : ""}`,
+            address_1: address_1,
+            district_id: district_id,
+            home_no: home_no,
+            city_id: city_id,
+            neighborhood_id: neighborhood_id,
+            postcode: "",
+            token: userInfo.token,
           }),
         }
       );
@@ -312,13 +336,18 @@ const AccountSetting = ({ navigation }) => {
         form.lastname,
         form.date,
         form.gender,
-        form.tcno
+        form.tcno,
+        form.address_1,
+        form.district_id,
+        form.home_no,
+        form.city_id,
+        form.neighborhood_id
       );
     },
   });
   const getCity = async () => {
     try {
-      const response = await fetch(`http://193.31.116.20/cities/`, {
+      const response = await fetch(`https://webv1.yapisepeti.com.tr/cities`, {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
@@ -343,19 +372,23 @@ const AccountSetting = ({ navigation }) => {
 
   const getDistircts = async (id) => {
     try {
-      const response = await fetch(`http://193.31.116.20/districts/${id}`, {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-      });
+      const response = await fetch(
+        `https://webv1.yapisepeti.com.tr/districts/${id}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+        }
+      );
 
       if (!response.ok) {
         throw new Error(`Error! status: ${response.status}`);
       }
 
       const result = await response.json();
+      console.log(result);
       if (result) {
         setDistricts(result);
       } else {
@@ -368,13 +401,16 @@ const AccountSetting = ({ navigation }) => {
 
   const getNeighbord = async (id) => {
     try {
-      const response = await fetch(`http://193.31.116.20/neighborhoods/${id}`, {
-        method: "GET",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-      });
+      const response = await fetch(
+        `https://webv1.yapisepeti.com.tr/neighborhoods/${id}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+        }
+      );
 
       if (!response.ok) {
         throw new Error(`Error! status: ${response.status}`);
@@ -514,14 +550,15 @@ const AccountSetting = ({ navigation }) => {
                   )}
                   <TextInput
                     style={styles.input}
-                    // placeholder={
-                    //   kullaniciInfo
-                    //     ? kullaniciInfo.email
-                    //     : "örnek@yapisepeti.com.tr"
-                    // }
-                    placeholder="örnek@yapisepeti.com.tr"
+                    placeholder={
+                      kullaniciInfo
+                        ? kullaniciInfo.email
+                        : "örnek@yapisepeti.com.tr"
+                    }
+                    // placeholder="örnek@yapisepeti.com.tr"
                     autoCapitalize="none"
                     placeholderTextColor={"grey"}
+                    textColor={"#333333"}
                     numberOfLines={1}
                     value={values.email}
                     keyboardType="email-address"
@@ -595,10 +632,24 @@ const AccountSetting = ({ navigation }) => {
                         // maxHeight={200}
                         labelField="label"
                         valueField="value"
-                        // placeholder={
-                        //   kullaniciInfo ? kullaniciInfo.area : "Seçiniz"
-                        // }
-                        placeholder="Seçiniz"
+                        selectedTextProps={{
+                          style: {
+                            fontSize: 16,
+                            color: "#333333",
+                          },
+                        }}
+                        selectedTextStyle={{
+                          fontSize: 16,
+                          color: "#333333",
+                        }}
+                        itemTextStyle={{
+                          color: "#333333",
+                          fontSize: 14,
+                        }}
+                        placeholder={
+                          kullaniciInfo ? kullaniciInfo.area : "Seçiniz"
+                        }
+                        // placeholder="Seçiniz"
                         searchPlaceholder="Search..."
                         onChange={(item) => setFieldValue("gsm", item.value)}
                         value={values.gsm}
@@ -612,12 +663,12 @@ const AccountSetting = ({ navigation }) => {
                         keyboardType="numeric"
                         autoCapitalize="characters"
                         style={styles.dropinput}
-                        // placeholder={
-                        //   kullaniciInfo
-                        //     ? kullaniciInfo.telephone?.substring(5)
-                        //     : "Gsm ( Başında '0' olmadan )"
-                        // }
-                        placeholder="000 00 00"
+                        placeholder={
+                          kullaniciInfo
+                            ? kullaniciInfo.telephone?.substring(5)
+                            : "Gsm ( Başında '0' olmadan )"
+                        }
+                        // placeholder="000 00 00"
                         onChangeText={(masked, unmasked) => {
                           setFieldValue("telno", unmasked);
                         }}
@@ -629,6 +680,7 @@ const AccountSetting = ({ navigation }) => {
                         placeholderTextColor={"grey"}
                         autoCorrect={false}
                         numberOfLines={1}
+                        textColor={"#333333"}
                       />
                     </View>
                   </View>
@@ -709,6 +761,7 @@ const AccountSetting = ({ navigation }) => {
                     onChangeText={(text) => setFieldValue("sifre", text)}
                     value={values.sifre}
                     autoCorrect={false}
+                    textColor={"#333333"}
                   />
                   <Text style={styles.label}>Şifre Tekrarı</Text>
                   {errors.sifretekrari && (
@@ -723,6 +776,7 @@ const AccountSetting = ({ navigation }) => {
                     onChangeText={(text) => setFieldValue("sifretekrari", text)}
                     value={values.sifretekrari}
                     autoCorrect={false}
+                    textColor={"#333333"}
                   />
                   <View style={styles.updategroup}>
                     <TouchableOpacity
@@ -774,6 +828,7 @@ const AccountSetting = ({ navigation }) => {
                 onChangeText={(text) => formik.setFieldValue("firstname", text)}
                 value={formik.values.firstname}
                 autoCorrect={false}
+                textColor={"#333333"}
               />
             </View>
             <View style={styles.inputCard}>
@@ -790,6 +845,7 @@ const AccountSetting = ({ navigation }) => {
                 onChangeText={(text) => formik.setFieldValue("lastname", text)}
                 value={formik.values.lastname}
                 autoCorrect={false}
+                textColor={"#333333"}
               />
             </View>
             <View style={styles.inputCard}>
@@ -808,6 +864,7 @@ const AccountSetting = ({ navigation }) => {
                 value={formik.values.tcno}
                 autoCorrect={false}
                 maxLength={11}
+                textColor={"#333333"}
               />
             </View>
             <View style={styles.inputCard}>
@@ -818,7 +875,7 @@ const AccountSetting = ({ navigation }) => {
                   // justifyContent: "space-between",
                 }}
               >
-                <View style={{ width: "40%" }}>
+                <View style={{ width: "45%" }}>
                   <Text style={styles.label}>Doğum Tarihi</Text>
                 </View>
 
@@ -832,7 +889,7 @@ const AccountSetting = ({ navigation }) => {
                   marginBottom: 10,
                 }}
               >
-                <View style={{ width: "40%" }}>
+                <View style={{ width: "45%" }}>
                   {formik.errors.date && (
                     <Text style={styles.textError}>{formik.errors.date}</Text>
                   )}
@@ -873,14 +930,29 @@ const AccountSetting = ({ navigation }) => {
                       placeholderTextColor={"grey"}
                       autoCorrect={false}
                       numberOfLines={1}
+                      textColor={"#333333"}
                     />
                   </View>
                 </View>
-                <View style={{ width: "60%", margin: 5 }}>
+                <View style={{ width: "50%", margin: 5 }}>
                   {formik.errors.gender && (
                     <Text style={styles.textError}>{formik.errors.gender}</Text>
                   )}
                   <Dropdown
+                    selectedTextProps={{
+                      style: {
+                        fontSize: 12,
+                        color: "#333333",
+                      },
+                    }}
+                    selectedTextStyle={{
+                      fontSize: 14,
+                      color: "#333333",
+                    }}
+                    itemTextStyle={{
+                      color: "#333333",
+                      fontSize: 14,
+                    }}
                     style={styles.genderdropdown}
                     data={gender}
                     search={false}
@@ -907,48 +979,72 @@ const AccountSetting = ({ navigation }) => {
                 }}
               >
                 <View style={{ width: "50%" }}>
-                  {formik.errors.city && (
-                    <Text style={styles.textError}>{formik.errors.city}</Text>
+                  {formik.errors.city_id && (
+                    <Text style={styles.textError}>
+                      {formik.errors.city_id}
+                    </Text>
                   )}
                   <Dropdown
+                    selectedTextProps={{
+                      style: {
+                        fontSize: 12,
+                        color: "#333333",
+                      },
+                    }}
+                    selectedTextStyle={{
+                      fontSize: 14,
+                      color: "#333333",
+                    }}
+                    itemTextStyle={{
+                      color: "#333333",
+                      fontSize: 14,
+                    }}
                     style={styles.ildropdown}
-                    placeholderStyle={styles.placeholderStyle}
-                    selectedTextStyle={styles.selectedTextStyle}
-                    inputSearchStyle={styles.inputSearchStyle}
                     data={il}
                     search={true}
                     // maxHeight={200}
                     labelField="label"
                     valueField="value"
                     placeholder="İL"
-                    value={formik.values.city}
+                    value={formik.values.city_id}
                     onChange={(item) => {
-                      formik.setFieldValue("city", item.value);
+                      formik.setFieldValue("city_id", item.value);
                       getDistircts(item.value);
                       setNeigboards([]);
                     }}
                   />
                 </View>
                 <View style={{ width: "50%" }}>
-                  {formik.errors.district && (
+                  {formik.errors.district_id && (
                     <Text style={styles.textError}>
-                      {formik.errors.district}
+                      {formik.errors.district_id}
                     </Text>
                   )}
                   <Dropdown
                     style={styles.ildropdown}
-                    placeholderStyle={styles.placeholderStyle}
-                    selectedTextStyle={styles.selectedTextStyle}
-                    inputSearchStyle={styles.inputSearchStyle}
+                    selectedTextProps={{
+                      style: {
+                        fontSize: 12,
+                        color: "#333333",
+                      },
+                    }}
+                    selectedTextStyle={{
+                      fontSize: 14,
+                      color: "#333333",
+                    }}
+                    itemTextStyle={{
+                      color: "#333333",
+                      fontSize: 14,
+                    }}
                     data={ilce}
                     search={true}
                     // maxHeight={200}
                     labelField="label"
                     valueField="value"
                     placeholder="İLÇE"
-                    value={formik.values.district}
+                    value={formik.values.district_id}
                     onChange={(item) => {
-                      formik.setFieldValue("district", item.value);
+                      formik.setFieldValue("district_id", item.value);
                       getNeighbord(item.value);
                     }}
                   />
@@ -965,31 +1061,44 @@ const AccountSetting = ({ navigation }) => {
                 }}
               >
                 <View style={{ width: "50%" }}>
-                  {formik.errors.neighbord && (
+                  {formik.errors.neighborhood_id && (
                     <Text style={styles.textError}>
-                      {formik.errors.neighbord}
+                      {formik.errors.neighborhood_id}
                     </Text>
                   )}
                   <Dropdown
                     style={styles.ildropdown}
-                    placeholderStyle={styles.placeholderStyle}
-                    selectedTextStyle={styles.selectedTextStyle}
-                    inputSearchStyle={styles.inputSearchStyle}
+                    selectedTextProps={{
+                      style: {
+                        fontSize: 12,
+                        color: "#333333",
+                      },
+                    }}
+                    selectedTextStyle={{
+                      fontSize: 14,
+                      color: "#333333",
+                    }}
+                    itemTextStyle={{
+                      color: "#333333",
+                      fontSize: 14,
+                    }}
                     data={mahalle}
                     search={true}
                     // maxHeight={200}
                     labelField="label"
                     valueField="value"
                     placeholder="MAHALLE"
-                    value={formik.values.neighbord}
+                    value={formik.values.neighborhood_id}
                     onChange={(item) => {
-                      formik.setFieldValue("neighbord", item.value);
+                      formik.setFieldValue("neighborhood_id", item.value);
                     }}
                   />
                 </View>
                 <View style={{ width: "50%" }}>
-                  {formik.errors.kapino && (
-                    <Text style={styles.textError}>{formik.errors.kapino}</Text>
+                  {formik.errors.home_no && (
+                    <Text style={styles.textError}>
+                      {formik.errors.home_no}
+                    </Text>
                   )}
                   <TextInput
                     style={styles.kapinput}
@@ -997,43 +1106,51 @@ const AccountSetting = ({ navigation }) => {
                     autoCapitalize="characters"
                     placeholderTextColor={"grey"}
                     numberOfLines={1}
-                    returnKeyType="done"
-                    onSubmitEditing={() => Keyboard.dismiss()}
                     onChangeText={(text) =>
-                      formik.setFieldValue("kapino", text)
+                      formik.setFieldValue("home_no", text)
                     }
-                    value={formik.values.kapino}
+                    value={formik.values.home_no}
                     autoCorrect={false}
+                    textColor={"#333333"}
                   />
                 </View>
               </View>
             </View>
-
+            {formik.errors.address_1 && (
+              <Text style={styles.textError}>{formik.errors.address_1}</Text>
+            )}
             <View
               style={{
-                backgroundColor: value,
+                backgroundColor: "#fff",
                 borderColor: "lightgrey",
                 borderWidth: 1,
                 borderRadius: 10,
                 marginBottom: 10,
                 padding: 5,
+                alignItems: "flex-start",
+                justifyContent: "flex-start",
               }}
             >
-              {formik.errors.text && (
-                <Text style={styles.textError}>{formik.errors.text}</Text>
-              )}
               <TextInput
                 editable
                 multiline
                 placeholder="Açık Adres"
                 numberOfLines={4}
-                maxLength={40}
-                onChangeText={(text) => formik.setFieldValue("text", text)}
-                value={formik.values.text}
-                style={{ padding: 10, height: 100, color: "#252525" }}
+                maxLength={320}
+                onChangeText={(text) => formik.setFieldValue("address_1", text)}
+                value={formik.values.address_1}
+                style={{
+                  padding: 0,
+                  // height: 80,
+                  color: "#252525",
+                  // backgroundColor:"yellow",
+                  width: "100%",
+                  height: 50,
+                  alignItems: "flex-start",
+                  justifyContent: "flex-start",
+                }}
                 placeholderTextColor={"grey"}
-                returnKeyType="done"
-                onSubmitEditing={() => Keyboard.dismiss()}
+                textColor={"#333333"}
                 autoCorrect={false}
               />
               <Text style={{ alignSelf: "flex-end", color: "lightgrey" }}>
@@ -1044,30 +1161,34 @@ const AccountSetting = ({ navigation }) => {
             <View style={styles.checkboxContainer}>
               <CheckBox
                 disabled={false}
-                value={isSelected}
-                onValueChange={(newValue) => setSelection(newValue)}
+                value={teslimatSelect}
+                onValueChange={(newValue) => setTeslimadselect(newValue)}
                 style={styles.checkbox}
                 boxType="square"
-                onCheckColor={isSelected ? "#ff6000" : "#333333"}
-                onTintColor={isSelected ? "#ff6000" : "#333333"}
+                onCheckColor={teslimatSelect ? "#ff6000" : "#ff6000"}
+                onTintColor={teslimatSelect ? "#ff6000" : "#ff6000"}
               />
-              <Text style={styles.checklabel}>
-                Varsayılan teslimat adresi olarak kaydet.
-              </Text>
+              <Pressable onPress={() => setTeslimadselect(!teslimatSelect)}>
+                <Text style={styles.checklabel}>
+                  Varsayılan teslimat adresi olarak kaydet.
+                </Text>
+              </Pressable>
             </View>
             <View style={styles.checkboxContainer}>
               <CheckBox
                 disabled={false}
-                value={isSelected}
-                onValueChange={(newValue) => setSelection(newValue)}
+                value={faturaSelected}
+                onValueChange={(newValue) => setFaturaslecetd(newValue)}
                 style={styles.checkbox}
                 boxType="square"
-                onCheckColor={isSelected ? "#ff6000" : "#333333"}
-                onTintColor={isSelected ? "#ff6000" : "#333333"}
+                onCheckColor={faturaSelected ? "#ff6000" : "#333333"}
+                onTintColor={faturaSelected ? "#ff6000" : "#333333"}
               />
-              <Text style={styles.checklabel}>
-                Varsayılan fatura adresi olarak kaydet.
-              </Text>
+              <Pressable onPress={() => setFaturaslecetd(!faturaSelected)}>
+                <Text style={styles.checklabel}>
+                  Varsayılan fatura adresi olarak kaydet.
+                </Text>
+              </Pressable>
             </View>
             <View style={styles.secondupdategroup}>
               <TouchableOpacity onPress={formik.handleSubmit}>
@@ -1077,15 +1198,7 @@ const AccountSetting = ({ navigation }) => {
                   start={{ x: 0, y: 0.5 }}
                   end={{ x: 1, y: 0.5 }}
                 >
-                  {kisiselLoading ? (
-                    <ActivityIndicator
-                      style={styles.update}
-                      size="small"
-                      color="#fff"
-                    />
-                  ) : (
-                    <Text style={styles.secondupdate}>Değiştir</Text>
-                  )}
+                  <Text style={styles.secondupdate}>Değiştir</Text>
                 </LinearGradient>
               </TouchableOpacity>
 
@@ -1175,6 +1288,11 @@ function initialValues() {
     tcno: "",
     date: "",
     gender: "",
+    address_1: "",
+    district_id: "",
+    home_no: "",
+    city_id: "",
+    neighborhood_id: "",
   };
 }
 
@@ -1185,6 +1303,11 @@ function validationSchema(sendForm) {
     date: yup.string().required("Doğum Tarihiniz Yazınız!"),
     gender: yup.string().required("Cinsiyetinizi Seçiniz!"),
     tcno: yup.string().required("TC Kimlik Numaranızı Yazınız.!"),
+    address_1: yup.string().required("Adres Detayınızı Yazınız.!"),
+    district_id: yup.string().required("İlçe Seçiniz!"),
+    home_no: yup.string().required("Kapı Numaranız!"),
+    city_id: yup.string().required("İl Seçiniz!"),
+    neighborhood_id: yup.string().required("Mahalle Seçiniz!"),
   };
 }
 
@@ -1269,14 +1392,18 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     borderColor: "lightgrey",
     marginBottom: 10,
+    height: 45,
+    padding: 5,
+    alignItems: "center",
   },
 
   kapinput: {
     borderWidth: 1,
     fontSize: 12,
-    padding: 15,
+    padding: 5,
     borderRadius: 10,
     borderColor: "lightgrey",
+    height: 45,
   },
   label: {
     fontWeight: "bold",
@@ -1353,16 +1480,18 @@ const styles = StyleSheet.create({
   },
   dropinput: {
     fontSize: 12,
-    padding: 15,
+    padding: 10,
     borderColor: "lightgrey",
     borderTopWidth: 1,
     borderBottomWidth: 1,
     borderRightWidth: 1,
     borderTopRightRadius: 10,
     borderBottomRightRadius: 10,
+    height: 45,
   },
   dateinput: {
-    padding: 15,
+    padding: 5,
+    height: 45,
   },
   birtdate: {
     fontSize: 12,

@@ -73,7 +73,7 @@ const Offer = ({ title, secondScroll, type }) => {
       console.log("addBasket  " + error);
     }
   };
-
+ 
   return (
     <View style={styles.sliderContainer}>
       <Text style={styles.headertext}>{title}</Text>
@@ -84,7 +84,7 @@ const Offer = ({ title, secondScroll, type }) => {
         showsHorizontalScrollIndicator={false}
       >
         {products &&
-          products.map((item, index) => (
+          products?.products?.map((item, index) => (
             <TouchableOpacity
               onPress={() =>
                 navigation.navigate("Home", {

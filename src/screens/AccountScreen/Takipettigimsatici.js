@@ -9,12 +9,79 @@ import {
   TouchableOpacity,
   TextInput,
   Modal,
+  Alert,
 } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
 import Stars from "react-native-stars";
 import Coupon from "./Coupon";
+import { AuthContext } from "../../context/AuthContext";
+import { useNavigation } from "@react-navigation/native";
 
-const Card = ({ page, setKampanyamodal }) => {
+const Card = ({ page, setKampanyamodal, data, customer_id }) => {
+  const navigation = useNavigation();
+  //   customer/sub // Takip etmek için
+  // { seller_id: INT, customer_id: INT }
+  // customer/removeSub // Takip kaldırmak için
+  // { seller_id: INT, customer_id: INT }
+
+  const takipet = async (id) => {
+    try {
+      console.log("takip ettiklerim");
+      const response = await fetch(
+        `https://webv1.yapisepeti.com.tr/customer/sub`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: { seller_id: id, customer_id: customer_id },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
+
+      if (result) {
+        Alert.alert("Yapı Sepeti", "Satıcı Takip Ediyorsunuz.");
+      }
+    } catch (error) {
+      console.log("takipci listesi  " + error);
+    }
+  };
+
+  const takipetme = async (id) => {
+    try {
+      console.log("takip ettiklerim");
+      const response = await fetch(
+        `https://webv1.yapisepeti.com.tr/customer/removeSub`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: { seller_id: id, customer_id: customer_id },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
+
+      if (result) {
+        Alert.alert("Yapı Sepeti", "Satıcı Takipten çıkardınız");
+      }
+    } catch (error) {
+      console.log("takipci listesi  " + error);
+    }
+  };
+
   return (
     <View style={styles.card}>
       <View
@@ -31,7 +98,7 @@ const Card = ({ page, setKampanyamodal }) => {
             justifyContent: "flex-start",
           }}
         >
-          <Image
+          {/* <Image
             source={require("../../assets/image/home/superfiyat1.jpeg")}
             style={{
               width: 70,
@@ -40,7 +107,7 @@ const Card = ({ page, setKampanyamodal }) => {
               borderRadius: 50,
             }}
             resizeMode="stretch"
-          />
+          /> */}
           <View>
             <Text
               style={{
@@ -49,9 +116,9 @@ const Card = ({ page, setKampanyamodal }) => {
                 fontWeight: "600",
               }}
             >
-              HIRDAVAT LİNE
+              {data?.company}
             </Text>
-            <View style={styles.star}>
+            {/* <View style={styles.star}>
               <Stars
                 default={3}
                 count={5}
@@ -82,7 +149,7 @@ const Card = ({ page, setKampanyamodal }) => {
               >
                 5
               </Text>
-            </View>
+            </View> */}
           </View>
         </View>
         <Image
@@ -130,7 +197,7 @@ const Card = ({ page, setKampanyamodal }) => {
             start={{ x: 0, y: 0.5 }}
             end={{ x: 1, y: 0.5 }}
           >
-            <TouchableOpacity>
+            <TouchableOpacity onPress={() => takipetme(data?.seller_id)}>
               <Text style={styles.btntext}>Takibi Bırak</Text>
             </TouchableOpacity>
           </LinearGradient>
@@ -151,7 +218,7 @@ const Card = ({ page, setKampanyamodal }) => {
               }}
               resizeMode="stretch"
             />
-            <TouchableOpacity>
+            <TouchableOpacity onPress={() => takipet(data?.seller_id)}>
               <Text style={styles.btntext}>Takip Et</Text>
             </TouchableOpacity>
           </LinearGradient>
@@ -168,6 +235,78 @@ const Takipettigimsatici = ({ navigation }) => {
   const scrollViewRef = useRef(null);
   const [categories, setCategories] = useState([]);
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [takipListesi, setTakiplistesi] = useState([]);
+  const [list, setList] = useState(null);
+  const { userInfo } = useContext(AuthContext);
+  const customer_id = 3356;
+  // const customer_id = userInfo?.customer_id;
+
+  //   customer/sub // Takip etmek için
+  // { seller_id: INT, customer_id: INT }
+  // customer/removeSub // Takip kaldırmak için
+  // { seller_id: INT, customer_id: INT }
+  // customer/getSubs // Takipçileri listelemek için
+  // { customer_id: INT }
+
+  // Takip oluşturma apisi aynı zamanda
+  //  takip varsa kaldırır yapılan işleme göre response verir.
+  // İster o şekilde kullanın ister removeSub ucu ile
+
+  const getTakip = async () => {
+    try {
+      console.log("takip ettiklerim");
+      const response = await fetch(
+        `https://webv1.yapisepeti.com.tr/customer/getSubs`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: { customer_id: customer_id },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
+      // console.log(result);
+      if (result) {
+        setTakiplistesi(result.data);
+      }
+    } catch (error) {
+      console.log("takipci listesi  " + error);
+    }
+  };
+  const getNotakip = async () => {
+    try {
+      const response = await fetch(
+        `https://webv1.yapisepeti.com.tr/customer/getSubs`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: { customer_id: customer_id, nonsub: true },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
+      // console.log(result);
+      if (result) {
+        setTakiplistesi(result.data);
+      }
+    } catch (error) {
+      console.log("takipci listesi  " + error);
+    }
+  };
 
   const getAllcategories = async () => {
     try {
@@ -197,7 +336,14 @@ const Takipettigimsatici = ({ navigation }) => {
 
   useEffect(() => {
     getAllcategories();
-  }, []);
+    if (page === 1) {
+      console.log("takip ettiklerim");
+      getTakip();
+    } else {
+      console.log("takip etmediklerim");
+      getNotakip();
+    }
+  }, [page]);
 
   const handlePrevButton = () => {
     if (selectedIndex > 0) {
@@ -218,6 +364,21 @@ const Takipettigimsatici = ({ navigation }) => {
         y: 0,
         animated: true,
       });
+    }
+  };
+
+  const handleSearch = (text) => {
+    setSearch(text);
+    const filteredList = takipListesi?.filter((item) => {
+      const searcedText = text.toLowerCase();
+      const companyTitle = item.company.toLowerCase();
+
+      return companyTitle.indexOf(searcedText) > -1;
+    });
+    if (text !== "") {
+      setList(filteredList);
+    } else {
+      setList(null);
     }
   };
 
@@ -293,14 +454,15 @@ const Takipettigimsatici = ({ navigation }) => {
       <View style={styles.searchbar}>
         <TextInput
           // style={styles.input}
-          style={{ width: "80%" }}
+          style={{ width: "80%", padding: 0, height: "100%" }}
           placeholder="Satıcı Adı"
           autoCapitalize="sentences"
-          autoCorrect={true}
+          autoCorrect={false}
           placeholderTextColor={"grey"}
           numberOfLines={1}
-          onChangeText={(text) => setSearch(text)}
+          onChangeText={(text) => handleSearch(text)}
           value={search}
+          textColor={"#333333"}
         />
         <Image
           source={require("../../assets/icons/search.png")}
@@ -320,8 +482,44 @@ const Takipettigimsatici = ({ navigation }) => {
         }}
       >
         <View style={{ marginBottom: 50, padding: 10 }}>
-          <Card page={page} setKampanyamodal={setKampanyamodal} />
-          <Card page={page} setKampanyamodal={setKampanyamodal} />
+          {takipListesi ? (
+            list !== null ? (
+              list.map((item, index) => (
+                <Card
+                  key={index}
+                  page={page}
+                  data={item}
+                  setKampanyamodal={setKampanyamodal}
+                  customer_id={customer_id}
+                />
+              ))
+            ) : (
+              takipListesi.map((item, index) => (
+                <Card
+                  key={index}
+                  page={page}
+                  data={item}
+                  setKampanyamodal={setKampanyamodal}
+                  customer_id={customer_id}
+                />
+              ))
+            )
+          ) : (
+            <View
+              style={{
+                flex: 1,
+                alignItems: "center",
+                justifyContent: "center",
+                height: 300,
+              }}
+            >
+              <Image
+                style={{ width: 50, height: 50 }}
+                source={require("../../assets/icons/no_data.png")}
+                resizeMode="stretch"
+              />
+            </View>
+          )}
         </View>
       </ScrollView>
 
@@ -544,7 +742,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     borderWidth: 1,
-    padding: 10,
+    padding: 5,
     borderColor: "lightgrey",
     borderRadius: 15,
     width: "95%",
@@ -559,6 +757,7 @@ const styles = StyleSheet.create({
 
     elevation: 6,
     backgroundColor: "#fff",
+    height: 45,
   },
   card: {
     width: "100%",
