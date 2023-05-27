@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import {
   View,
   StyleSheet,
@@ -8,17 +8,19 @@ import {
   Image,
 } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
+import { AuthContext } from "../../context/AuthContext";
 
 const BildirimlerScreen = () => {
+  const { userInfo } = useContext(AuthContext);
   // APİ get tüm bildirimler
   const [notifications, setNotifications] = useState([]);
-  const customer_id = 1;
+  const id = userInfo?.customer_id ;
   const viewed = "ANY";
 
-  const getNotifications = async () => {
+  const getNotifications = async (id) => {
     try {
       const response = await fetch(
-        `https://webv1.yapisepeti.com.tr/notification?customer_id=${customer_id}&viewed=${viewed}`,
+        `https://webv1.yapisepeti.com.tr/notification?customer_id=${id}&viewed=${viewed}`,
         {
           method: "GET",
           headers: {
@@ -40,8 +42,8 @@ const BildirimlerScreen = () => {
     }
   };
   useEffect(() => {
-    getNotifications();
-  }, []);
+    getNotifications(id);
+  }, [id]);
 
   return (
     <SafeAreaView style={styles.container}>

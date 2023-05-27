@@ -3,6 +3,7 @@ import {createNativeStackNavigator} from '@react-navigation/native-stack';
 import Favorite from '../screens/FavoriteScreen/Favorite';
 
 
+
 const FavoriteStack = createNativeStackNavigator();
 
 const FavoriteStackScreen = () => {

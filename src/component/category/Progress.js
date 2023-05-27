@@ -128,8 +128,9 @@ const ProgressCom = ({ count1, count2, count3, count4, count5 }) => {
         >
           <View style={{ marginRight: 10, height: 4, flex: 1 }}>
             <Progress
+              strokeColor="yellow"
               percent={(count3 / 1000) * 100}
-              barStyle={{ backgroundColor: "#ffb400" }}
+              
             />
           </View>
           <Text>({count3})</Text>

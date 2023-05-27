@@ -83,10 +83,9 @@ const styles = StyleSheet.create({
     // flex: 1,
     borderWidth: 1,
     borderColor: 'grey',
-   
     justifyContent:"center",
     alignItems:"center",
-
+    borderRadius:10,
   },
    closeButton: {
     paddingVertical: 5,

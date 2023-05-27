@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useContext } from "react";
 import {
   View,
   StyleSheet,
@@ -13,8 +13,10 @@ import {
   Alert,
 } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
+import { AuthContext } from "../../context/AuthContext";
 
 const IadelerimScreen = () => {
+  const { userInfo } = useContext(AuthContext);
   const [modalDetay, setModalDetay] = useState(false);
   const [modalOdemedurum, setOdememodaldurum] = useState(false);
   const [iadecontrol, setIadecontrol] = useState(0);
@@ -32,7 +34,7 @@ const IadelerimScreen = () => {
     const filtered =
       statusId === 6
         ? returnData
-        : returnData.filter((data) => data.payback_status_id === statusId);
+        : returnData.filter((data) => data?.payback_status_id === statusId);
 
     // Filtrelenmiş verileri filteredData state ine kaydettim
     setFilteredData(filtered);
@@ -47,12 +49,12 @@ const IadelerimScreen = () => {
 
   // listeyi getirmek için
   const [returnData, setReturnData] = useState([]);
-  const customer_id = 1;
+  const id = userInfo?.customer_id ;
 
-  const getReturns = async () => {
+  const getReturns = async (id) => {
     try {
       const response = await fetch(
-        `https://webv1.yapisepeti.com.tr/order/returns?customer_id=${customer_id}`,
+        `https://webv1.yapisepeti.com.tr/order/returns?customer_id=${id}`,
         {
           method: "GET",
           headers: {
@@ -74,8 +76,9 @@ const IadelerimScreen = () => {
   };
 
   useEffect(() => {
-    getReturns();
-  }, []);
+    getReturns(id);
+  }, [id]);
+  console.log("************")
   console.log(returnData);
 
   // soru sor alanı açin post işlemi
@@ -132,25 +135,25 @@ const IadelerimScreen = () => {
         >
           <TouchableOpacity
             style={styles.hızlıfiltre}
-            onPress={() => handleFilter(0)}
+            onPress={() => handleFilter(2)}
           >
             <Text>İade Edildi</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.hızlıfiltre}
-            onPress={() => handleFilter(1)}
+            onPress={() => handleFilter(3)}
           >
             <Text>İade Onaylandı</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.hızlıfiltre}
-            onPress={() => handleFilter(2)}
+            onPress={() => handleFilter(5)}
           >
             <Text>İade Ret Edildi</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.hızlıfiltre}
-            onPress={() => handleFilter(3)}
+            onPress={() => handleFilter(6)}
           >
             <Text>İade İtilaflı Ret Edildi </Text>
           </TouchableOpacity>
@@ -168,7 +171,7 @@ const IadelerimScreen = () => {
           </TouchableOpacity>
           <TouchableOpacity
             style={styles.hızlıfiltre}
-            onPress={() => handleFilter(6)}
+            onPress={() => handleFilter(0)}
           >
             <Text>Tümü</Text>
           </TouchableOpacity>
@@ -223,10 +226,10 @@ const IadelerimScreen = () => {
                     <Text style={styles.leftinfotext}>
                       : {data.order_product_id}
                     </Text>
-                    <Text style={styles.leftinfotext}>: {data.return_id}</Text>
-                    <Text style={styles.durum}>: {data.status}</Text>
+                    <Text style={styles.leftinfotext}>: {data?.return_id}</Text>
+                    <Text style={styles.durum}>: {data?.status}</Text>
                     <Text style={styles.leftinfotext}>
-                      : {data.product_price} ₺
+                      : {data?.product_price} ₺
                     </Text>
                   </View>
                 </View>
@@ -248,7 +251,7 @@ const IadelerimScreen = () => {
                   setModalData(data);
                   console.log(modalData);
                 }}
-                key={data.return_id}
+                key={data?.return_id}
               >
                 <View style={styles.cardbodyinfo}>
                   <View style={styles.leftinfo}>
@@ -259,12 +262,12 @@ const IadelerimScreen = () => {
                   </View>
                   <View style={styles.rightinfo}>
                     <Text style={styles.leftinfotext}>
-                      : {data.order_product_id}
+                      : {data?.order_product_id}
                     </Text>
-                    <Text style={styles.leftinfotext}>: {data.return_id}</Text>
-                    <Text style={styles.durum}>: {data.status}</Text>
+                    <Text style={styles.leftinfotext}>: {data?.return_id}</Text>
+                    <Text style={styles.durum}>: {data?.status}</Text>
                     <Text style={styles.leftinfotext}>
-                      : {data.product_price} ₺
+                      : {data?.product_price} ₺
                     </Text>
                   </View>
                 </View>

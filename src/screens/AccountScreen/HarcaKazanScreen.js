@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState ,useContext } from "react";
 import {
   View,
   StyleSheet,
@@ -13,19 +13,22 @@ import {
   ImageBackground,
 } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
+import { AuthContext } from "../../context/AuthContext";
 
 const HarcaKazanScreen = () => {
+  const { userInfo } = useContext(AuthContext);
+  
   const [modalVisible, setModalVisible] = useState(false);
   const [puanmodal, setPuanModal] = useState(false);
   const [tlmodal, setTlModal] = useState(false);
 
   const [harcakazan, setHarcakazan] = useState([]);
-  const customer_id = 3356;
+  const id = userInfo?.customer_id ;
   // harcakazanı apiden çekiyorum
-  const getHarcakazan = async () => {
+  const getHarcakazan = async (id) => {
     try {
       const response = await fetch(
-        `http://193.31.116.20/userpoint/${customer_id}`,
+        `http://193.31.116.20/userpoint/${id}`,
         {
           method: "GET",
           headers: {
@@ -47,8 +50,8 @@ const HarcaKazanScreen = () => {
   };
 
   useEffect(() => {
-    getHarcakazan();
-  }, []);
+    getHarcakazan(id);
+  }, [id]);
 
   useEffect(() => {
     console.log(harcakazan);
@@ -72,9 +75,9 @@ const HarcaKazanScreen = () => {
   
   console.log(toplamPuan);
   
-  function convertPoints() {
+  function convertPoints(id) {
     const postData = {
-      customer_id: 3356,
+      customer_id: id,
       point: 50 ,//toplamPuan,
     };
 

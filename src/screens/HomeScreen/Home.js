@@ -6,6 +6,7 @@ import {
   ScrollView,
   Image,
   TextInput,
+  TouchableOpacity,
 } from "react-native";
 import Header from "../../component/home/Header";
 import Category from "../../component/home/Category";
@@ -18,7 +19,7 @@ import CategoryOffer from "../../component/home/CategoryOffer";
 import Footyer from "../../component/home/Footyer";
 import { AuthContext } from "../../context/AuthContext";
 
-const Home = () => {
+const Home = ({navigation}) => {
   const { userInfo } = useContext(AuthContext);
   const [stickyTop, setStickyTop] = useState(0);
   const handleScroll = (event) => {
@@ -72,7 +73,11 @@ const Home = () => {
     <SafeAreaView style={styles.container}>
       {stickyTop > 4 && (
         <View style={styles.stickyElement}>
-          <View style={styles.boxtwo}>
+          <TouchableOpacity style={styles.boxtwo}
+           onPress={() => {
+            navigation.navigate("Ara")
+          }}
+          >
             <Image
               source={require("../../assets/icons/home/search.png")}
               resizeMode="contain"
@@ -88,7 +93,7 @@ const Home = () => {
               placeholderTextColor={"grey"}
               numberOfLines={1}
             />
-          </View>
+          </TouchableOpacity>
         </View>
       )}
       <ScrollView

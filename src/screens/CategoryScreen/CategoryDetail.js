@@ -411,7 +411,11 @@ const CategoryDetail = ({ route, navigation }) => {
       </LinearGradient>
       <View style={styles.header}>
         <View style={styles.headerbody1}>
-          <View style={styles.boxtwo}>
+          <TouchableOpacity style={styles.boxtwo}
+          onPress={() => {
+            navigation.navigate("Ara")
+          }}
+          >
             <Image
               source={require("../../assets/icons/home/search.png")}
               resizeMode="contain"
@@ -427,7 +431,7 @@ const CategoryDetail = ({ route, navigation }) => {
               placeholderTextColor={"grey"}
               numberOfLines={1}
             />
-          </View>
+          </TouchableOpacity>
         </View>
         <View style={styles.headerbody2}>
           <TouchableOpacity

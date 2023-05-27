@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useContext} from "react";
 import {
   View,
   StyleSheet,
@@ -15,6 +15,7 @@ import {
 import LinearGradient from "react-native-linear-gradient";
 import CheckBox from "@react-native-community/checkbox";
 import { Dropdown } from "react-native-element-dropdown";
+import { AuthContext } from "../../context/AuthContext";
 
 const dataiadesebebi = [
   { label: "İade sebebi", value: "1" },
@@ -31,6 +32,7 @@ const iademiktarı = [
 ];
 
 const SiparislerimScreen = () => {
+  const { userInfo } = useContext(AuthContext);
   const [modalDetay, setModalDetay] = useState(false);
   const [value, setValue] = useState("");
   const [text, onChangeText] = useState("");
