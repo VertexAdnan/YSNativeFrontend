@@ -10,7 +10,8 @@ import EvaluateApprove from '../screens/ProductDetailScreen/EvaluateApprove';
 import ProductContent from '../screens/ProductDetailScreen/ProductContent';
 import Basket from '../screens/BasketScreen/Basket';
 import Seller from '../screens/ProductDetailScreen/Seller';
-
+import Brand from '../screens/ProductDetailScreen/Brand';
+import Search from '../screens/SearchScreen/Search';
 const CategoryStack = createNativeStackNavigator();
 
 const CategoryStackScreen = () => {
@@ -26,6 +27,8 @@ const CategoryStackScreen = () => {
       <CategoryStack.Screen name="Urun Icerigi" component={ProductContent} />
       <CategoryStack.Screen name="Sepetim" component={Basket} />
       <CategoryStack.Screen name="Satıcı" component={Seller} />
+      <CategoryStack.Screen name="Marka" component={Brand} />
+      <CategoryStack.Screen name="Ara" component={Search} />
     </CategoryStack.Navigator>
   );
 };

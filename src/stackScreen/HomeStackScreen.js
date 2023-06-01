@@ -31,6 +31,7 @@ import Seller from '../screens/ProductDetailScreen/Seller';
 import Takipettigimsatici from '../screens/AccountScreen/Takipettigimsatici';
 import Yapisepetiakademi from '../screens/AccountScreen/Yapisepetiakademi';
 
+
 const HomeStack = createNativeStackNavigator();
 
 const HomeStackScreen = () => {

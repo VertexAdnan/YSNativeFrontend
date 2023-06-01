@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useRef } from "react";
+import React, { useState, useCallback, useRef, useEffect } from "react";
 import {
   View,
   StyleSheet,
@@ -16,27 +16,7 @@ import {
 import LinearGradient from "react-native-linear-gradient";
 import YoutubePlayer from "react-native-youtube-iframe";
 
-const sorular = [
-  { text: "Ürünü nasıl iade edebilirim?" },
-  { text: "Nasıl kupon kullanırım?" },
-  { text: "Satıcıya nasıl soru sorarım?" },
-  { text: "Ürün hakkında nasıl detaylı bilgi alırım?" },
-  { text: "Ürün değerlendirme ve yorum?" },
-  { text: "Satıcı değerlendirme ve yorum?" },
-  { text: "Harca kazan hakkında detaylı bilgi?" },
-  { text: "Puanlarımı nasıl kupona çeviririm?" },
-  { text: "Nasıl yeni teslimat adresi eklerim?" },
-];
 
-const yonetmelik = [
-  { text: "Ürün Yönetmeliği" },
-  { text: "Sipariş Yönetmeliği" },
-  { text: "Kargo Yönetmeliği" },
-  { text: "Bildirim Yönetmeliği" },
-  { text: "Soru-Cevap Yönetmeliği" },
-  { text: "Fatura Yönetmeliği" },
-  { text: "İade Yönetmeliği" },
-];
 
 const Card = ({ item }) => {
   const [alttag, setAltag] = useState(false);
@@ -58,7 +38,7 @@ const Card = ({ item }) => {
             fontWeight: "400",
           }}
         >
-          {item.text}
+          {item?.name}
         </Text>
         <View
           style={{
@@ -99,18 +79,7 @@ const Card = ({ item }) => {
               textAlign: "justify",
             }}
           >
-            Lorem ipsum dolor sit amet consectetur adipisicing elit. Provident
-            molestiae architecto corrupti rerum, quidem laboriosam quas debitis
-            voluptas aliquam error quod minima. Officia, aliquid quas itaque,
-            sint autem minus architecto, sequi blanditiis cupiditate deleniti
-            illo perspiciatis. Dicta nemo magnam est porro provident earum ad
-            neque numquam error sequi? Numquam culpa fuga deserunt laborum
-            perspiciatis. Mollitia corporis ex, pariatur reprehenderit inventore
-            aspernatur error laudantium esse libero laborum qui eveniet beatae
-            dolor porro quis atque? Rem dolor iste culpa aliquid in odio maxime
-            sequi consequuntur! Exercitationem atque recusandae explicabo
-            commodi? Quis consequatur cum possimus molestiae quae ad praesentium
-            commodi est vel recusandae.
+           {item?.content}
           </Text>
         </View>
       )}
@@ -118,7 +87,7 @@ const Card = ({ item }) => {
   );
 };
 
-const YouTubePlayer = () => {
+const YouTubePlayer = ({data}) => {
   const [playing, setPlaying] = useState(false);
 
   const onStateChange = useCallback((state) => {
@@ -132,12 +101,18 @@ const YouTubePlayer = () => {
     setPlaying((prev) => !prev);
   }, []);
 
+  // https://webv2.yapisepeti.com.tr/template/academy/getContent
+  // Gruplanmış halde akademi içeriği
+
+  // https://webv2.yapisepeti.com.tr/template/academy/getGroups
+  // Sadece başlıklar
+
   return (
     <View style={styles.videocontainercard}>
       <YoutubePlayer
         height={200}
         play={playing}
-        videoId={"JCKn21qqVDg"}
+        videoId={data?.content.split("v=")[1]}
         onChangeState={onStateChange}
       />
       <Text
@@ -148,13 +123,76 @@ const YouTubePlayer = () => {
           marginTop: 10,
         }}
       >
-        Ürün Soru-Cevap
+       {data?.name}
       </Text>
     </View>
   );
 };
 const Yapisepetiakademi = ({ navigation }) => {
   const [filter, setFilter] = useState(0);
+  const [sorulars, setSorular] = useState([]);
+  const [yonetmeliks, setYonetmelik] = useState([]);
+  const [egitim, setEgitim] = useState([]);
+
+
+
+  const getAkademi = async () => {
+    try {
+      const response = await fetch(
+        `https://webv2.yapisepeti.com.tr/template/academy/getContent`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
+      // console.log(result)
+      if (result) {
+        setSorular(result["Sık sorulan sorular?"]);
+        setYonetmelik(result["Yönetmelikler"]);
+        setEgitim(result["Eğitim"]);
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const getBasliklar = async () => {
+    try {
+      const response = await fetch(
+        `https://webv2.yapisepeti.com.tr/template/academy/getGroups `,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
+      // console.log(result)
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  useEffect(() => {
+    getAkademi();
+    getBasliklar();
+  }, []);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -219,14 +257,14 @@ const Yapisepetiakademi = ({ navigation }) => {
       >
         {filter === 0 && (
           <View style={{ marginBottom: 50 }}>
-            {sorular.map((item, index) => (
+            {sorulars.map((item, index) => (
               <Card key={index} item={item} />
             ))}
           </View>
         )}
         {filter === 1 && (
           <View style={{ marginBottom: 50 }}>
-            {yonetmelik.map((item, index) => (
+            {yonetmeliks.map((item, index) => (
               <Card key={index} item={item} />
             ))}
           </View>
@@ -243,10 +281,9 @@ const Yapisepetiakademi = ({ navigation }) => {
               width: "100%",
             }}
           >
-            <YouTubePlayer />
-            <YouTubePlayer />
-            <YouTubePlayer />
-            <YouTubePlayer />
+            {egitim.map((item, index) => (
+              <YouTubePlayer key={index} data={item} />
+            ))}
           </View>
         )}
       </ScrollView>

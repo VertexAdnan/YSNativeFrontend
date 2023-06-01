@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 
 import {
   View,
@@ -14,6 +14,9 @@ import {
 } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
 import Coupon from "../AccountScreen/Coupon";
+import Couponkullanici from "../AccountScreen/Couponkullanici";
+import Couponyapisepeti from "../AccountScreen/Couponyapisepeti";
+import { AuthContext } from "../../context/AuthContext";
 
 const KuponlarimScreen = ({ navigation }) => {
   const [filterkupon, setFilterkupon] = useState(0);
@@ -24,7 +27,9 @@ const KuponlarimScreen = ({ navigation }) => {
   const [yapikupon, setYapiKupon] = useState([]);
   const [allcategorys, setAllcategorys] = useState([]);
   const [categoryfilter, setCategoryfilter] = useState("");
-  const customer_id = 3356;
+  const { userInfo } = useContext(AuthContext);
+  // const customer_id = 3356;
+  const customer_id = userInfo?.customer_id;
 
   const getcoupon = async () => {
     try {
@@ -92,9 +97,9 @@ const KuponlarimScreen = ({ navigation }) => {
   }, [allcoupons]);
 
   const filtermethod = (id, category_id) => {
+    console.log(id);
     setFilterkupon(id);
     setCategoryfilter(category_id);
-
     if (category_id !== "") {
       const categoryname = allcategorys?.find(
         (item) => item.category_id === category_id
@@ -112,13 +117,13 @@ const KuponlarimScreen = ({ navigation }) => {
       switch (id) {
         case 1:
           setFiltercoupons(
-            allcoupons.coupons.filter((kupon) => kupon.seller_id === "1")
+            allcoupons.coupons.filter((kupon) => kupon.status === "1")
           );
           setKuponName("Satıcı Kuponları");
           break;
         case 3:
           setFiltercoupons(
-            allcoupons.coupons.filter((kupon) => kupon.seller_id === "0")
+            allcoupons?.coupons.filter((kupon) => kupon.seller_id === 0)
           );
           setKuponName("Yapı Sepeti Kuponları");
           break;
@@ -144,7 +149,6 @@ const KuponlarimScreen = ({ navigation }) => {
     }
   };
 
-  console.log(allcoupons);
   return (
     <SafeAreaView style={styles.container}>
       <LinearGradient
@@ -167,169 +171,313 @@ const KuponlarimScreen = ({ navigation }) => {
         </Text>
         <Text></Text>
       </LinearGradient>
-      <View style={styles.butongroup}>
-        <View style={styles.hizlifiltrecontainer}>
-          <Text style={styles.btntext}>Hızlı Filitre</Text>
-        </View>
-        <ScrollView
-          pagingEnabled={false}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-        >
-          <TouchableOpacity
-            onPress={() => filtermethod(0, categoryfilter)}
-            style={styles.hızlıfiltre}
-          >
-            <Text
-              style={{
-                color: filterkupon === 0 ? "#ff6000" : "#333333",
-                fontWeight: "500",
-              }}
+      {allcoupons &&
+        allcoupons?.coupons &&
+        allcoupons?.userCoupons &&
+        allcoupons?.coupons[0] !== undefined &&
+        allcoupons?.userCoupons[0] !== undefined && (
+          <View style={styles.butongroup}>
+            <View style={styles.hizlifiltrecontainer}>
+              <Text style={styles.btntext}>Hızlı Filitre</Text>
+            </View>
+            <ScrollView
+              pagingEnabled={false}
+              horizontal
+              showsHorizontalScrollIndicator={false}
             >
-              Tümü
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => filtermethod(2, categoryfilter)}
-            style={styles.hızlıfiltre}
-          >
-            <Text
-              style={{
-                color: filterkupon === 2 ? "#ff6000" : "#333333",
-                fontWeight: "500",
-              }}
-            >
-              Harca Kazan
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => filtermethod(3, categoryfilter)}
-            style={styles.hızlıfiltre}
-          >
-            <Text
-              style={{
-                color: filterkupon === 3 ? "#ff6000" : "#333333",
-                fontWeight: "500",
-              }}
-            >
-              Yapı Sepeti
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.hızlıfiltre}
-            onPress={() => filtermethod(4, categoryfilter)}
-          >
-            <Text
-              style={{
-                color: filterkupon === 4 ? "#ff6000" : "#333333",
-                fontWeight: "500",
-              }}
-            >
-              Mağaza Kuponları
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.hızlıfiltre}
-            onPress={() => filtermethod(1, categoryfilter)}
-          >
-            <Text
-              style={{
-                color: filterkupon === 1 ? "#ff6000" : "#333333",
-                fontWeight: "500",
-              }}
-            >
-              Kullandıklarım
-            </Text>
-          </TouchableOpacity>
-        </ScrollView>
-      </View>
-      <View style={styles.butongroup}>
-        <View style={styles.hizlifiltrecontainer}>
-          <Text style={styles.btntext}>Kategoriler</Text>
-        </View>
-        <ScrollView
-          pagingEnabled={false}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-        >
-          {allcategorys &&
-            allcategorys.map((item, index) => (
               <TouchableOpacity
-                onPress={() => filtermethod(filterkupon, item.category_id)}
-                key={index}
+                onPress={() => filtermethod(0, categoryfilter)}
                 style={styles.hızlıfiltre}
               >
                 <Text
                   style={{
-                    color:
-                      categoryfilter === item.category_id
-                        ? "#ff6000"
-                        : "#333333",
+                    color: filterkupon === 0 ? "#ff6000" : "#333333",
                     fontWeight: "500",
                   }}
                 >
-                  {item.name}
+                  Tümü
                 </Text>
               </TouchableOpacity>
-            ))}
-        </ScrollView>
-      </View>
+              <TouchableOpacity
+                onPress={() => filtermethod(2, categoryfilter)}
+                style={styles.hızlıfiltre}
+              >
+                <Text
+                  style={{
+                    color: filterkupon === 2 ? "#ff6000" : "#333333",
+                    fontWeight: "500",
+                  }}
+                >
+                  Harca Kazan
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => filtermethod(3, categoryfilter)}
+                style={styles.hızlıfiltre}
+              >
+                <Text
+                  style={{
+                    color: filterkupon === 3 ? "#ff6000" : "#333333",
+                    fontWeight: "500",
+                  }}
+                >
+                  Yapı Sepeti
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.hızlıfiltre}
+                onPress={() => filtermethod(4, categoryfilter)}
+              >
+                <Text
+                  style={{
+                    color: filterkupon === 4 ? "#ff6000" : "#333333",
+                    fontWeight: "500",
+                  }}
+                >
+                  Mağaza Kuponları
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.hızlıfiltre}
+                onPress={() => filtermethod(1, categoryfilter)}
+              >
+                <Text
+                  style={{
+                    color: filterkupon === 1 ? "#ff6000" : "#333333",
+                    fontWeight: "500",
+                  }}
+                >
+                  Kullandıklarım
+                </Text>
+              </TouchableOpacity>
+            </ScrollView>
+          </View>
+        )}
+      {allcoupons &&
+        allcoupons?.coupons &&
+        allcoupons?.userCoupons &&
+        allcoupons?.coupons[0] !== undefined &&
+        allcoupons?.userCoupons[0] !== undefined && (
+          <View style={styles.butongroup}>
+            <View style={styles.hizlifiltrecontainer}>
+              <Text style={styles.btntext}>Kategoriler</Text>
+            </View>
+            <ScrollView
+              pagingEnabled={false}
+              horizontal
+              showsHorizontalScrollIndicator={false}
+            >
+              {allcategorys &&
+                allcategorys.map((item, index) => (
+                  <TouchableOpacity
+                    onPress={() => filtermethod(filterkupon, item.category_id)}
+                    key={index}
+                    style={styles.hızlıfiltre}
+                  >
+                    <Text
+                      style={{
+                        color:
+                          categoryfilter === item.category_id
+                            ? "#ff6000"
+                            : "#333333",
+                        fontWeight: "500",
+                      }}
+                    >
+                      {item.name}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+            </ScrollView>
+          </View>
+        )}
       <ScrollView style={styles.body}>
-        <View style={styles.cardcontainer}>
-          {filtercoupons && (filterkupon === 1 || filterkupon === 3) && (
-            <>
-              <Text style={styles.kupontextheader}>{kuponname}</Text>
-              {filtercoupons?.map((item, index) => (
-                <View style={styles.cardtwo}>
-                  <Coupon />
-                </View>
-              ))}
-            </>
-          )}
-
-          {filtercoupons && filterkupon === 2 && (
-            <>
-              <Text style={styles.kupontextheader}>{kuponname}</Text>
-              {filtercoupons?.map((item, index) => (
-                <View style={styles.cardtwo}>
-                  <Coupon />
-                </View>
-              ))}
-            </>
-          )}
-          {filtercoupons && filterkupon === 0 && (
-            <>
-              {filtercoupons?.userCoupons && (
-                <Text style={styles.kupontextheader}>
-                  Harca Kazan Kuponlarım
-                </Text>
-              )}
-              {filtercoupons?.userCoupons?.map((item, index) => (
-                <View style={styles.cardtwo}>
-                  <Coupon />
-                </View>
-              ))}
-              {yapikupon[0] !== undefined && (
-                <Text style={styles.kupontextheader}>
-                  Yapı Sepeti Kuponları
-                </Text>
-              )}
-              {yapikupon?.map((item, index) => (
-                <View style={styles.cardtwo}>
-                  <Coupon />
-                </View>
-              ))}
-              {saticikupon[0] !== undefined && (
-                <Text style={styles.kupontextheader}>Satıcı Kuponları</Text>
-              )}
-              {saticikupon?.map((item, index) => (
-                <View style={styles.cardtwo}>
-                  <Coupon />
-                </View>
-              ))}
-            </>
-          )}
-        </View>
+        {allcoupons ? (
+          allcoupons?.coupons && allcoupons?.userCoupons ? (
+            allcoupons?.coupons[0] !== undefined &&
+            allcoupons?.userCoupons[0] !== undefined ? (
+              <View style={styles.cardcontainer}>
+                {filtercoupons && filterkupon === 1 && (
+                  <>
+                    <Text style={styles.kupontextheader}>{kuponname}</Text>
+                    {filtercoupons?.map((item, index) => (
+                      <View key={index} style={styles.cardtwo}>
+                        <Coupon
+                          kuponcode={item.coupon_code}
+                          amount={item.cart_total}
+                          seller={"Satıcı Kuponu"}
+                          dateStart={item.date_start}
+                          dateEnd={item.date_end}
+                          category={item.categories}
+                          value={item.value}
+                          id={item.coupon_id}
+                          remanining={item.remanining}
+                        />
+                      </View>
+                    ))}
+                  </>
+                )}
+                {filtercoupons && filterkupon === 4 && (
+                  <>
+                    <Text style={styles.kupontextheader}>{kuponname}</Text>
+                    {filtercoupons?.map((item, index) => (
+                      <View key={index} style={styles.cardtwo}>
+                        <Coupon
+                          kuponcode={item.coupon_code}
+                          amount={item.cart_total}
+                          seller={"Satıcı Kuponu"}
+                          dateStart={item.date_start}
+                          dateEnd={item.date_end}
+                          category={item.categories}
+                          value={item.value}
+                          id={item.coupon_id}
+                          remanining={item.remanining}
+                        />
+                      </View>
+                    ))}
+                  </>
+                )}
+                {filtercoupons && filterkupon === 3 && (
+                  <>
+                    <Text style={styles.kupontextheader}>{kuponname}</Text>
+                    {filtercoupons?.map((item, index) => (
+                      <View key={index} style={styles.cardtwo}>
+                        <Couponyapisepeti
+                          kuponcode={item.coupon_code}
+                          amount={item.cart_total}
+                          seller="Yapı Sepeti"
+                          dateStart={item.date_start}
+                          dateEnd={item.date_end}
+                          category={item.categories}
+                          value={item.value}
+                          id={item.coupon_id}
+                          remanining={item.remanining}
+                        />
+                      </View>
+                    ))}
+                  </>
+                )}
+                {filtercoupons && filterkupon === 2 && (
+                  <>
+                    <Text style={styles.kupontextheader}>{kuponname}</Text>
+                    {filtercoupons?.map((item, index) => (
+                      <View key={index} style={styles.cardtwo}>
+                        <Couponkullanici
+                          key={index}
+                          date_added={item.date_added}
+                          is_used={item.is_used}
+                          value={item.value}
+                          ucoupon_id={item.ucoupon_id}
+                        />
+                      </View>
+                    ))}
+                  </>
+                )}
+                {filtercoupons && filterkupon === 0 && (
+                  <>
+                    {filtercoupons?.userCoupons && (
+                      <Text style={styles.kupontextheader}>
+                        Harca Kazan Kuponlarım
+                      </Text>
+                    )}
+                    {filtercoupons?.userCoupons?.map((item, index) => (
+                      <View key={index} style={styles.cardtwo}>
+                        <Couponkullanici
+                          date_added={item.date_added}
+                          is_used={item.is_used}
+                          value={item.value}
+                          ucoupon_id={item.ucoupon_id}
+                        />
+                      </View>
+                    ))}
+                    {yapikupon[0] !== undefined && (
+                      <Text style={styles.kupontextheader}>
+                        Yapı Sepeti Kuponları
+                      </Text>
+                    )}
+                    {yapikupon?.map((item, index) => (
+                      <View key={index} style={styles.cardtwo}>
+                        <Couponyapisepeti
+                          kuponcode={item.coupon_code}
+                          amount={item.cart_total}
+                          seller={kampansellerid?.company}
+                          dateStart={item.date_start}
+                          dateEnd={item.date_end}
+                          category={item.categories}
+                          value={item.value}
+                          id={item.coupon_id}
+                          remanining={item.remanining}
+                        />
+                      </View>
+                    ))}
+                    {saticikupon[0] !== undefined && (
+                      <Text style={styles.kupontextheader}>
+                        Satıcı Kuponları
+                      </Text>
+                    )}
+                    {saticikupon?.map((item, index) => (
+                      <View key={index} style={styles.cardtwo}>
+                        <Coupon
+                          kuponcode={item.coupon_code}
+                          amount={item.cart_total}
+                          seller={kampansellerid?.company}
+                          dateStart={item.date_start}
+                          dateEnd={item.date_end}
+                          category={item.categories}
+                          value={item.value}
+                          id={item.coupon_id}
+                          remanining={item.remanining}
+                        />
+                      </View>
+                    ))}
+                  </>
+                )}
+              </View>
+            ) : (
+              <View
+                style={{
+                  flex: 1,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  height: 500,
+                }}
+              >
+                <Image
+                  style={{ width: 50, height: 50 }}
+                  source={require("../../assets/icons/no_data.png")}
+                  resizeMode="stretch"
+                />
+              </View>
+            )
+          ) : (
+            <View
+              style={{
+                flex: 1,
+                alignItems: "center",
+                justifyContent: "center",
+                height: 500,
+              }}
+            >
+              <Image
+                style={{ width: 50, height: 50 }}
+                source={require("../../assets/icons/no_data.png")}
+                resizeMode="stretch"
+              />
+            </View>
+          )
+        ) : (
+          <View
+            style={{
+              alignItems: "center",
+              justifyContent: "center",
+              flex: 1,
+            }}
+          >
+            <Image
+              source={require("../../assets/animated/loading.gif")}
+              style={{ width: 120, height: 120 }}
+            />
+          </View>
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -380,7 +528,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "bold",
     color: "#252525",
-    marginBottom: 20,
     marginTop: 10,
   },
   cardcontainer: {

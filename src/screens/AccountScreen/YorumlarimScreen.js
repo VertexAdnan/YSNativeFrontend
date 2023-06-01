@@ -41,7 +41,7 @@ const YorumlarimScreen = ({ navigation }) => {
     setAllisloading(true);
     try {
       const response = await fetch(
-        `https://webv1.yapisepeti.com.tr/review/get?type=${control}&status=${filter}&customer_id=3356`,
+        `https://webv1.yapisepeti.com.tr/review/get?type=${control}&status=${filter}&customer_id=${userInfo?.customer_id}`,
         {
           method: "GET",
           headers: {
@@ -83,7 +83,7 @@ const YorumlarimScreen = ({ navigation }) => {
         setIsloading(true);
         try {
           const response = await fetch(
-            `https://webv1.yapisepeti.com.tr/review/addtoproduct/?customer_id=3356`,
+            `https://webv1.yapisepeti.com.tr/review/addtoproduct/?customer_id=${userInfo?.customer_id}`,
             {
               method: "POST",
               headers: {
@@ -125,7 +125,7 @@ const YorumlarimScreen = ({ navigation }) => {
 
         try {
           const response = await fetch(
-            `https://webv1.yapisepeti.com.tr/review/addtoseller/?customer_id=3356`,
+            `https://webv1.yapisepeti.com.tr/review/addtoseller/?customer_id=${userInfo?.customer_id}`,
             {
               method: "POST",
               headers: {
@@ -174,7 +174,7 @@ const YorumlarimScreen = ({ navigation }) => {
         setIsloading(true);
         try {
           const response = await fetch(
-            `https://webv1.yapisepeti.com.tr/review/updateproduct/?customer_id=3356`,
+            `https://webv1.yapisepeti.com.tr/review/updateproduct/?customer_id=${userInfo?.customer_id}`,
             {
               method: "POST",
               headers: {
@@ -216,7 +216,7 @@ const YorumlarimScreen = ({ navigation }) => {
         setIsloading(true);
         try {
           const response = await fetch(
-            `https://webv1.yapisepeti.com.tr/review/updateseller/?customer_id=3356`,
+            `https://webv1.yapisepeti.com.tr/review/updateseller/?customer_id=${userInfo?.customer_id}`,
             {
               method: "POST",
               headers: {
@@ -263,7 +263,7 @@ const YorumlarimScreen = ({ navigation }) => {
       setIsloading(true);
       try {
         const response = await fetch(
-          `https://webv1.yapisepeti.com.tr/review/deleteproduct/?customer_id=3356`,
+          `https://webv1.yapisepeti.com.tr/review/deleteproduct/?customer_id=${userInfo?.customer_id}`,
           {
             method: "POST",
             headers: {
@@ -302,7 +302,7 @@ const YorumlarimScreen = ({ navigation }) => {
       setIsloading(true);
       try {
         const response = await fetch(
-          `https://webv1.yapisepeti.com.tr/review/deleteseller/?customer_id=3356`,
+          `https://webv1.yapisepeti.com.tr/review/deleteseller/?customer_id=${userInfo?.customer_id}`,
           {
             method: "POST",
             headers: {
@@ -338,16 +338,7 @@ const YorumlarimScreen = ({ navigation }) => {
         Alert.alert("Yapı Sepeti", "Bir hata oluştu!");
       }
     }
-    // review/deleteseller POST
-    // request:{
-    // 	review_id,
-    // 	seller_id
-    // }
-    // review/deleteproduct POST
-    // request:{
-    // 	review_id,
-    // 	product_id
-    // }
+  
   };
 
   const addBasket = async (id) => {
@@ -376,6 +367,38 @@ const YorumlarimScreen = ({ navigation }) => {
       console.log(result);
     } catch (error) {
       console.log("addBasket  " + error);
+    }
+  };
+  const takipet = async (id) => {
+    try {
+      console.log("takip ettiklerim");
+      const response = await fetch(
+        `https://webv1.yapisepeti.com.tr/customer/sub`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            seller_id: id,
+            customer_id: userInfo?.customer_id,
+          }),
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
+
+      if (result) {
+        // Alert.alert("Yapı Sepeti", "Satıcı Takip Ediyorsunuz.");
+        console.log(result);
+      }
+    } catch (error) {
+      console.log("takipci listesi  " + error);
     }
   };
 
@@ -473,600 +496,646 @@ const YorumlarimScreen = ({ navigation }) => {
         </TouchableOpacity>
       </View>
       <ScrollView style={styles.body}>
-        {filter === "notreviewed" &&
-          (!allisLoading ? (
-            allyorumlarim.map((item, index) => (
-              <View key={index}>
-                <View style={styles.cardone}>
-                  <Image
-                    source={{ uri: item.image }}
-                    // source={require("../../assets/image/home/superfiyat1.jpeg")}
-                    resizeMode="stretch"
-                    style={{
-                      width: 65,
-                      height: 65,
-                      borderRadius: 10,
-                      marginRight: 10,
-                    }}
-                  />
-                  {control === "product" ? (
-                    <View style={styles.cardbody}>
-                      {/* <Text numberOfLines={1} style={styles.headertext}>
+        <View
+          style={{
+            marginBottom: 20,
+            padding: 10,
+          }}
+        >
+          {filter === "notreviewed" &&
+            (!allisLoading ? (
+              allyorumlarim[0] !== undefined ? (
+                allyorumlarim.map((item, index) => (
+                  <View key={index}>
+                    <View style={styles.cardone}>
+                      <Image
+                        source={{ uri: item.image }}
+                        // source={require("../../assets/image/home/superfiyat1.jpeg")}
+                        resizeMode="stretch"
+                        style={{
+                          width: 65,
+                          height: 65,
+                          borderRadius: 10,
+                          marginRight: 10,
+                        }}
+                      />
+                      {control === "product" ? (
+                        <View style={styles.cardbody}>
+                          {/* <Text numberOfLines={1} style={styles.headertext}>
                         {item.manufacturer_name}
                       </Text> */}
-                      <Text numberOfLines={2} style={styles.productname}>
-                        {item.product_name}
-                      </Text>
-                      <View style={styles.star}>
-                        <Stars
-                          default={item.rating}
-                          count={5}
-                          half={false}
-                          starSize={50}
-                          disabled={true}
-                          fullStar={
-                            <Image
-                              source={require("../../assets/icons/star.png")}
-                              resizeMode="stretch"
-                              style={[
-                                styles.starIcon,
-                                { tintColor: "#FFD700" },
-                              ]}
+                          <Text numberOfLines={2} style={styles.productname}>
+                            {item.product_name}
+                          </Text>
+                          <View style={styles.star}>
+                            <Stars
+                              default={item.rating}
+                              count={5}
+                              half={false}
+                              starSize={50}
+                              disabled={true}
+                              fullStar={
+                                <Image
+                                  source={require("../../assets/icons/star.png")}
+                                  resizeMode="stretch"
+                                  style={[
+                                    styles.starIcon,
+                                    { tintColor: "#FFD700" },
+                                  ]}
+                                />
+                              }
+                              emptyStar={
+                                <Image
+                                  source={require("../../assets/icons/star.png")}
+                                  resizeMode="stretch"
+                                  style={styles.starIcon}
+                                />
+                              }
                             />
-                          }
-                          emptyStar={
-                            <Image
-                              source={require("../../assets/icons/star.png")}
-                              resizeMode="stretch"
-                              style={styles.starIcon}
-                            />
-                          }
-                        />
-                        <Text>{item.total_rating}</Text>
-                      </View>
-                    </View>
-                  ) : (
-                    <View style={styles.cardbody}>
-                      <Text numberOfLines={1} style={styles.headertext}>
-                        {item.company}
-                      </Text>
-                      <View style={styles.star}>
-                        <Stars
-                          default={item.rating}
-                          count={5}
-                          half={false}
-                          starSize={50}
-                          disabled={true}
-                          fullStar={
-                            <Image
-                              source={require("../../assets/icons/star.png")}
-                              resizeMode="stretch"
-                              style={[
-                                styles.starIcon,
-                                { tintColor: "#FFD700" },
-                              ]}
-                            />
-                          }
-                          emptyStar={
-                            <Image
-                              source={require("../../assets/icons/star.png")}
-                              resizeMode="stretch"
-                              style={styles.starIcon}
-                            />
-                          }
-                        />
-                      </View>
-                    </View>
-                  )}
-                  {control === "product" ? (
-                    <View
-                      style={{
-                        position: "absolute",
-                        bottom: 10,
-                        right: 10,
-                        flexDirection: "row",
-                        alignItems: "center",
-                        justifyContent: "center",
-                      }}
-                    >
-                      <TouchableOpacity
-                        onPress={() =>
-                          setUrundegerlendir(true) || setModalitem(item)
-                        }
-                        style={styles.urundegerlendirbutton}
-                      >
-                        <Image
-                          source={require("../../assets/icons/text.png")}
-                          resizeMode="stretch"
-                          style={{
-                            width: 20,
-                            height: 20,
-                            tintColor: "#fff",
-                            marginRight: 5,
-                          }}
-                        />
-                        <Text style={styles.buttontextone}>Değerlendir</Text>
-                      </TouchableOpacity>
-                      <TouchableOpacity
-                        onPress={() => addBasket(item.product_id)}
-                        style={[
-                          styles.urundegerlendirbutton,
-                          { backgroundColor: "#ff6000" },
-                        ]}
-                      >
-                        <Image
-                          source={require("../../assets/icons/sepet.png")}
-                          resizeMode="stretch"
-                          style={{
-                            width: 20,
-                            height: 20,
-                            tintColor: "#fff",
-                            marginRight: 5,
-                          }}
-                        />
-                        <Text style={styles.buttontextone}>Sepete Ekle</Text>
-                      </TouchableOpacity>
-                    </View>
-                  ) : (
-                    <View
-                      style={{
-                        position: "absolute",
-                        bottom: 10,
-                        right: 10,
-                        flexDirection: "row",
-                        alignItems: "center",
-                        justifyContent: "center",
-                      }}
-                    >
-                      <TouchableOpacity
-                        onPress={() =>
-                          setUrundegerlendir(true) || setModalitem(item)
-                        }
-                        style={styles.urundegerlendirbutton}
-                      >
-                        <Image
-                          source={require("../../assets/icons/text.png")}
-                          resizeMode="stretch"
-                          style={{
-                            width: 20,
-                            height: 20,
-                            tintColor: "#fff",
-                            marginRight: 5,
-                          }}
-                        />
-                        <Text style={styles.buttontextone}>Değerlendir</Text>
-                      </TouchableOpacity>
-                      {/* <LinearGradient
-                    colors={["#28E884", "#28A884"]}
-                    style={styles.buttongradient}
-                    start={{ x: 0, y: 0.5 }}
-                    end={{ x: 1, y: 0.5 }}
-                  >
-                    <TouchableOpacity
-                      // onPress={() => seDegerlendirmeOnaylamodal(true)}
-                      onPress={() => sendReview()}
-                    >
-                      {isLoading ? (
-                        <ActivityIndicator size="small" color="#fff" />
+                            <Text>{item.total_rating}</Text>
+                          </View>
+                        </View>
                       ) : (
-                        <Text
-                          style={{
-                            fontSize: 18,
-                            color: "#fff",
-                            fontWeight: "600",
-                          }}
-                        >
-                          Onayla
-                        </Text>
+                        <View style={styles.cardbody}>
+                          <Text numberOfLines={1} style={styles.headertext}>
+                            {item.company}
+                          </Text>
+                          <View style={styles.star}>
+                            <Stars
+                              default={item.rating}
+                              count={5}
+                              half={false}
+                              starSize={50}
+                              disabled={true}
+                              fullStar={
+                                <Image
+                                  source={require("../../assets/icons/star.png")}
+                                  resizeMode="stretch"
+                                  style={[
+                                    styles.starIcon,
+                                    { tintColor: "#FFD700" },
+                                  ]}
+                                />
+                              }
+                              emptyStar={
+                                <Image
+                                  source={require("../../assets/icons/star.png")}
+                                  resizeMode="stretch"
+                                  style={styles.starIcon}
+                                />
+                              }
+                            />
+                          </View>
+                        </View>
                       )}
-                    </TouchableOpacity>
-                  </LinearGradient> */}
-                      <LinearGradient
-                        colors={["#Ff4242", "#CE2EC6"]}
-                        style={[styles.buttongradient, { width: 130 }]}
-                        start={{ x: 0, y: 0.5 }}
-                        end={{ x: 1, y: 0.5 }}
-                      >
-                        <TouchableOpacity
-                          onPress={() => addBasket(item.product_id)}
-                          // style={styles.urundegerlendirbutton}
+                      {control === "product" ? (
+                        <View
                           style={{
+                            position: "absolute",
+                            bottom: 10,
+                            right: 10,
                             flexDirection: "row",
                             alignItems: "center",
                             justifyContent: "center",
                           }}
                         >
+                          <TouchableOpacity
+                            onPress={() =>
+                              setUrundegerlendir(true) || setModalitem(item)
+                            }
+                            style={styles.urundegerlendirbutton}
+                          >
+                            <Image
+                              source={require("../../assets/icons/text.png")}
+                              resizeMode="stretch"
+                              style={{
+                                width: 20,
+                                height: 20,
+                                tintColor: "#fff",
+                                marginRight: 5,
+                              }}
+                            />
+                            <Text style={styles.buttontextone}>
+                              Değerlendir
+                            </Text>
+                          </TouchableOpacity>
+                          <TouchableOpacity
+                            onPress={() => addBasket(item.product_id)}
+                            style={[
+                              styles.urundegerlendirbutton,
+                              { backgroundColor: "#ff6000" },
+                            ]}
+                          >
+                            <Image
+                              source={require("../../assets/icons/musteripaneli/add_to_basket.png")}
+                              resizeMode="stretch"
+                              style={{
+                                width: 20,
+                                height: 20,
+                                tintColor: "#fff",
+                                marginRight: 5,
+                              }}
+                            />
+                            <Text style={styles.buttontextone}>
+                              Sepete Ekle
+                            </Text>
+                          </TouchableOpacity>
+                        </View>
+                      ) : (
+                        <View
+                          style={{
+                            position: "absolute",
+                            bottom: 10,
+                            right: 10,
+                            flexDirection: "row",
+                            alignItems: "center",
+                            justifyContent: "center",
+                          }}
+                        >
+                          <TouchableOpacity
+                            onPress={() =>
+                              setUrundegerlendir(true) || setModalitem(item)
+                            }
+                            style={styles.urundegerlendirbutton}
+                          >
+                            <Image
+                              source={require("../../assets/icons/text.png")}
+                              resizeMode="stretch"
+                              style={{
+                                width: 20,
+                                height: 20,
+                                tintColor: "#fff",
+                                marginRight: 5,
+                              }}
+                            />
+                            <Text style={styles.buttontextone}>
+                              Değerlendir
+                            </Text>
+                          </TouchableOpacity>
+
+                          <LinearGradient
+                            colors={["#Ff4242", "#CE2EC6"]}
+                            style={[styles.buttongradient, { width: 130 }]}
+                            start={{ x: 0, y: 0.5 }}
+                            end={{ x: 1, y: 0.5 }}
+                          >
+                            <TouchableOpacity
+                              onPress={() => takipet(item.seller_id)}
+                              // style={styles.urundegerlendirbutton}
+                              style={{
+                                flexDirection: "row",
+                                alignItems: "center",
+                                justifyContent: "center",
+                              }}
+                            >
+                              <Image
+                                source={require("../../assets/icons/favorite.png")}
+                                resizeMode="stretch"
+                                style={{
+                                  width: 20,
+                                  height: 20,
+                                  tintColor: "#fff",
+                                  marginRight: 5,
+                                }}
+                              />
+                              <Text style={styles.buttontextone}>Takip Et</Text>
+                            </TouchableOpacity>
+                          </LinearGradient>
+                        </View>
+                      )}
+                    </View>
+                  </View>
+                ))
+              ) : (
+                <View
+                  style={{
+                    flex: 1,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    height: 300,
+                  }}
+                >
+                  <Image
+                    style={{ width: 50, height: 50 }}
+                    source={require("../../assets/icons/no_data.png")}
+                    resizeMode="stretch"
+                  />
+                </View>
+              )
+            ) : (
+              <View
+                style={{
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flex: 1,
+                }}
+              >
+                <Image
+                  source={require("../../assets/animated/loading.gif")}
+                  style={{ width: 120, height: 120 }}
+                />
+              </View>
+            ))}
+          {filter === "confirmed" &&
+            (!allisLoading ? (
+              allyorumlarim[0] !== undefined ? (
+                allyorumlarim.map((item, index) => (
+                  <View key={index} style={styles.cardcontainer}>
+                    <View style={styles.card}>
+                      <Image
+                        // source={require("../../assets/image/home/superfiyat1.jpeg")}
+                        source={{ uri: item.image }}
+                        resizeMode="stretch"
+                        style={{
+                          width: 65,
+                          height: 65,
+                          borderRadius: 10,
+                          marginRight: 2,
+                        }}
+                      />
+
+                      {control === "product" ? (
+                        <View style={styles.cardbody}>
+                          <Text numberOfLines={2} style={styles.headertext}>
+                            {item.manufacturer_name}
+                          </Text>
+                          <Text numberOfLines={1}>{item.product_name}</Text>
+                          <View style={styles.star}>
+                            <Stars
+                              default={item.rate}
+                              count={5}
+                              half={false}
+                              starSize={50}
+                              disabled={true}
+                              fullStar={
+                                <Image
+                                  source={require("../../assets/icons/star.png")}
+                                  resizeMode="stretch"
+                                  style={[
+                                    styles.starIcon,
+                                    { tintColor: "#FFD700" },
+                                  ]}
+                                />
+                              }
+                              emptyStar={
+                                <Image
+                                  source={require("../../assets/icons/star.png")}
+                                  resizeMode="stretch"
+                                  style={styles.starIcon}
+                                />
+                              }
+                            />
+                            <Text style={{ color: "#333333" }}>
+                              {item.rating}
+                            </Text>
+                          </View>
+                          <Text numberOfLines={2} style={styles.yorumtext}>
+                            {item.review}
+                          </Text>
+                        </View>
+                      ) : (
+                        <View style={styles.cardbody}>
+                          <Text numberOfLines={2} style={styles.headertext}>
+                            {item.seller_name}
+                          </Text>
+                          <View style={styles.star}>
+                            <Stars
+                              default={item.rate}
+                              count={5}
+                              half={false}
+                              starSize={50}
+                              disabled={true}
+                              fullStar={
+                                <Image
+                                  source={require("../../assets/icons/star.png")}
+                                  resizeMode="stretch"
+                                  style={[
+                                    styles.starIcon,
+                                    { tintColor: "#FFD700" },
+                                  ]}
+                                />
+                              }
+                              emptyStar={
+                                <Image
+                                  source={require("../../assets/icons/star.png")}
+                                  resizeMode="stretch"
+                                  style={styles.starIcon}
+                                />
+                              }
+                            />
+                            <Text style={{ color: "#333333" }}>
+                              {item.rating}
+                            </Text>
+                          </View>
+                          <Text numberOfLines={2} style={styles.yorumtext}>
+                            {item.review}
+                          </Text>
+                        </View>
+                      )}
+                    </View>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        margin: 15,
+                      }}
+                    >
+                      <Text style={{ color: "grey" }}>{item.createdat}</Text>
+                      <View
+                        style={{
+                          flexDirection: "row",
+                          alignItems: "center",
+                          justifyContent: "center",
+                        }}
+                      >
+                        <TouchableOpacity
+                          onPress={() =>
+                            setUrundegerlendir(true) || setModalitem(item)
+                          }
+                          style={{
+                            padding: 10,
+                            backgroundColor: "#3AADFC",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            borderRadius: 10,
+                            marginRight: 5,
+                          }}
+                        >
                           <Image
-                            source={require("../../assets/icons/favorite.png")}
+                            source={require("../../assets/icons/duzenle.png")}
                             resizeMode="stretch"
                             style={{
                               width: 20,
                               height: 20,
-                            tintColor:"#fff",
-                              marginRight: 5,
+
+                              tintColor: "#fff",
                             }}
                           />
-                          <Text style={styles.buttontextone}>Takip Et</Text>
                         </TouchableOpacity>
-                      </LinearGradient>
-                    </View>
-                  )}
-                </View>
-              </View>
-            ))
-          ) : (
-            <View
-              style={{
-                alignItems: "center",
-                justifyContent: "center",
-                flex: 1,
-              }}
-            >
-              <Image
-                source={require("../../assets/animated/loading.gif")}
-                style={{ width: 120, height: 120 }}
-              />
-            </View>
-          ))}
-        {filter === "confirmed" &&
-          (!allisLoading ? (
-            allyorumlarim.map((item, index) => (
-              <View key={index} style={styles.cardcontainer}>
-                <View style={styles.card}>
-                  <Image
-                    // source={require("../../assets/image/home/superfiyat1.jpeg")}
-                    source={{ uri: item.image }}
-                    resizeMode="stretch"
-                    style={{
-                      width: 65,
-                      height: 65,
-                      borderRadius: 10,
-                      marginRight: 2,
-                    }}
-                  />
-
-                  {control === "product" ? (
-                    <View style={styles.cardbody}>
-                      <Text numberOfLines={2} style={styles.headertext}>
-                        {item.manufacturer_name}
-                      </Text>
-                      <Text numberOfLines={1}>{item.product_name}</Text>
-                      <View style={styles.star}>
-                        <Stars
-                          default={item.rate}
-                          count={5}
-                          half={false}
-                          starSize={50}
-                          disabled={true}
-                          fullStar={
-                            <Image
-                              source={require("../../assets/icons/star.png")}
-                              resizeMode="stretch"
-                              style={[
-                                styles.starIcon,
-                                { tintColor: "#FFD700" },
-                              ]}
-                            />
-                          }
-                          emptyStar={
-                            <Image
-                              source={require("../../assets/icons/star.png")}
-                              resizeMode="stretch"
-                              style={styles.starIcon}
-                            />
-                          }
-                        />
-                        <Text style={{ color: "#333333" }}>{item.rating}</Text>
-                      </View>
-                      <Text numberOfLines={2} style={styles.yorumtext}>
-                        {item.review}
-                      </Text>
-                    </View>
-                  ) : (
-                    <View style={styles.cardbody}>
-                      <Text numberOfLines={2} style={styles.headertext}>
-                        {item.seller_name}
-                      </Text>
-                      <View style={styles.star}>
-                        <Stars
-                          default={item.rate}
-                          count={5}
-                          half={false}
-                          starSize={50}
-                          disabled={true}
-                          fullStar={
-                            <Image
-                              source={require("../../assets/icons/star.png")}
-                              resizeMode="stretch"
-                              style={[
-                                styles.starIcon,
-                                { tintColor: "#FFD700" },
-                              ]}
-                            />
-                          }
-                          emptyStar={
-                            <Image
-                              source={require("../../assets/icons/star.png")}
-                              resizeMode="stretch"
-                              style={styles.starIcon}
-                            />
-                          }
-                        />
-                        <Text style={{ color: "#333333" }}>{item.rating}</Text>
-                      </View>
-                      <Text numberOfLines={2} style={styles.yorumtext}>
-                        {item.review}
-                      </Text>
-                    </View>
-                  )}
-                </View>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    margin: 15,
-                  }}
-                >
-                  <Text style={{ color: "grey" }}>{item.createdat}</Text>
-                  <View
-                    style={{
-                      flexDirection: "row",
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                  >
-                    <TouchableOpacity
-                      onPress={() =>
-                        setUrundegerlendir(true) || setModalitem(item)
-                      }
-                      style={{
-                        padding: 10,
-                        backgroundColor: "#3AADFC",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        borderRadius: 10,
-                        marginRight: 5,
-                      }}
-                    >
-                      <Image
-                        source={require("../../assets/icons/duzenle.png")}
-                        resizeMode="stretch"
-                        style={{
-                          width: 20,
-                          height: 20,
-
-                          tintColor: "#fff",
-                        }}
-                      />
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      onPress={() => deleteReview(item)}
-                      style={{
-                        padding: 10,
-                        backgroundColor: "#Ff4242",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        borderRadius: 10,
-                      }}
-                    >
-                      <Image
-                        source={require("../../assets/icons/sil.png")}
-                        resizeMode="stretch"
-                        style={{
-                          width: 20,
-                          height: 20,
-
-                          tintColor: "#fff",
-                        }}
-                      />
-                    </TouchableOpacity>
-                  </View>
-                </View>
-              </View>
-            ))
-          ) : (
-            <View
-              style={{
-                alignItems: "center",
-                justifyContent: "center",
-                flex: 1,
-              }}
-            >
-              <Image
-                source={require("../../assets/animated/loading.gif")}
-                style={{ width: 120, height: 120 }}
-              />
-            </View>
-          ))}
-        {filter === "deleted" &&
-          (!allisLoading ? (
-            allyorumlarim.map((item, index) => (
-              <View key={index} style={styles.cardcontainer}>
-                <View style={styles.cardthree}>
-                  <Image
-                    source={{ uri: item.image }}
-                    resizeMode="stretch"
-                    style={{
-                      width: 65,
-                      height: 65,
-                      borderRadius: 10,
-                      marginRight: 10,
-                    }}
-                  />
-
-                  {control === "product" ? (
-                    <View style={styles.cardbody}>
-                      <Text numberOfLines={2} style={styles.headertext}>
-                        {item.product_name}
-                      </Text>
-
-                      <View style={styles.star}>
-                        <Stars
-                          default={item.rate}
-                          count={5}
-                          half={false}
-                          starSize={50}
-                          disabled={true}
-                          fullStar={
-                            <Image
-                              source={require("../../assets/icons/star.png")}
-                              resizeMode="stretch"
-                              style={[
-                                styles.starIcon,
-                                { tintColor: "#FFD700" },
-                              ]}
-                            />
-                          }
-                          emptyStar={
-                            <Image
-                              source={require("../../assets/icons/star.png")}
-                              resizeMode="stretch"
-                              style={styles.starIcon}
-                            />
-                          }
-                        />
-                        <Text style={{ color: "#333333" }}>{item.rating}</Text>
-                      </View>
-                      <Text numberOfLines={2} style={styles.yorumtext}>
-                        {item.review}
-                      </Text>
-                    </View>
-                  ) : (
-                    <View style={styles.cardbody}>
-                      <Text numberOfLines={1} style={styles.headertext}>
-                        {item.seller_name}
-                      </Text>
-
-                      <View style={styles.star}>
-                        <Stars
-                          default={item.rate}
-                          count={5}
-                          half={false}
-                          starSize={50}
-                          disabled={true}
-                          fullStar={
-                            <Image
-                              source={require("../../assets/icons/star.png")}
-                              resizeMode="stretch"
-                              style={[
-                                styles.starIcon,
-                                { tintColor: "#FFD700" },
-                              ]}
-                            />
-                          }
-                          emptyStar={
-                            <Image
-                              source={require("../../assets/icons/star.png")}
-                              resizeMode="stretch"
-                              style={styles.starIcon}
-                            />
-                          }
-                        />
-                      </View>
-                      <Text numberOfLines={1}>{item.review}</Text>
-                    </View>
-                  )}
-                </View>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    margin: 10,
-                  }}
-                >
-                  <Text style={{ color: "grey" }}>{item.createdat}</Text>
-                  <View
-                    style={{
-                      flexDirection: "row",
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                  >
-                    <TouchableOpacity
-                      onPress={() =>
-                        setUrundegerlendir(true) || setModalitem(item)
-                      }
-                      style={{
-                        padding: 10,
-                        backgroundColor: "#3AADFC",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        borderRadius: 10,
-                        marginRight: 5,
-                      }}
-                    >
-                      <Image
-                        source={require("../../assets/icons/duzenle.png")}
-                        resizeMode="stretch"
-                        style={{
-                          width: 20,
-                          height: 20,
-
-                          tintColor: "#fff",
-                        }}
-                      />
-                    </TouchableOpacity>
-                    <LinearGradient
-                      colors={["#28E884", "#28A884"]}
-                      style={{
-                        alignSelf: "center",
-                        width: 120,
-                        alignItems: "center",
-                        borderRadius: 10,
-                        shadowColor: "#000",
-                        shadowOffset: {
-                          width: 0,
-                          height: 3,
-                        },
-                        shadowOpacity: 0.29,
-                        shadowRadius: 4.65,
-
-                        elevation: 7,
-                        padding: 11,
-                      }}
-                      start={{ x: 0, y: 0.5 }}
-                      end={{ x: 1, y: 0.5 }}
-                    >
-                      <TouchableOpacity
-                        onPress={() =>
-                          setUrundegerlendir(true) || setModalitem(item)
-                        }
-                      >
-                        {isLoading ? (
-                          <ActivityIndicator size="small" color="#fff" />
-                        ) : (
-                          <Text
+                        <TouchableOpacity
+                          onPress={() => deleteReview(item)}
+                          style={{
+                            padding: 10,
+                            backgroundColor: "#Ff4242",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            borderRadius: 10,
+                          }}
+                        >
+                          <Image
+                            source={require("../../assets/icons/sil.png")}
+                            resizeMode="stretch"
                             style={{
-                              fontSize: 14,
-                              color: "#fff",
-                              fontWeight: "bold",
+                              width: 20,
+                              height: 20,
+
+                              tintColor: "#fff",
                             }}
-                          >
-                            Tekrar Yayınla
-                          </Text>
-                        )}
-                      </TouchableOpacity>
-                    </LinearGradient>
+                          />
+                        </TouchableOpacity>
+                      </View>
+                    </View>
                   </View>
+                ))
+              ) : (
+                <View
+                  style={{
+                    flex: 1,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    height: 300,
+                  }}
+                >
+                  <Image
+                    style={{ width: 50, height: 50 }}
+                    source={require("../../assets/icons/no_data.png")}
+                    resizeMode="stretch"
+                  />
                 </View>
+              )
+            ) : (
+              <View
+                style={{
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flex: 1,
+                }}
+              >
+                <Image
+                  source={require("../../assets/animated/loading.gif")}
+                  style={{ width: 120, height: 120 }}
+                />
               </View>
-            ))
-          ) : (
-            <View
-              style={{
-                alignItems: "center",
-                justifyContent: "center",
-                flex: 1,
-              }}
-            >
-              <Image
-                source={require("../../assets/animated/loading.gif")}
-                style={{ width: 120, height: 120 }}
-              />
-            </View>
-          ))}
+            ))}
+          {filter === "deleted" &&
+            (!allisLoading ? (
+              allyorumlarim[0] !== undefined ? (
+                allyorumlarim.map((item, index) => (
+                  <View key={index} style={styles.cardcontainer}>
+                    <View style={styles.cardthree}>
+                      <Image
+                        source={{ uri: item.image }}
+                        resizeMode="stretch"
+                        style={{
+                          width: 65,
+                          height: 65,
+                          borderRadius: 10,
+                          marginRight: 10,
+                        }}
+                      />
+
+                      {control === "product" ? (
+                        <View style={styles.cardbody}>
+                          <Text numberOfLines={2} style={styles.headertext}>
+                            {item.product_name}
+                          </Text>
+
+                          <View style={styles.star}>
+                            <Stars
+                              default={item.rate}
+                              count={5}
+                              half={false}
+                              starSize={50}
+                              disabled={true}
+                              fullStar={
+                                <Image
+                                  source={require("../../assets/icons/star.png")}
+                                  resizeMode="stretch"
+                                  style={[
+                                    styles.starIcon,
+                                    { tintColor: "#FFD700" },
+                                  ]}
+                                />
+                              }
+                              emptyStar={
+                                <Image
+                                  source={require("../../assets/icons/star.png")}
+                                  resizeMode="stretch"
+                                  style={styles.starIcon}
+                                />
+                              }
+                            />
+                            <Text style={{ color: "#333333" }}>
+                              {item.rating}
+                            </Text>
+                          </View>
+                          <Text numberOfLines={2} style={styles.yorumtext}>
+                            {item.review}
+                          </Text>
+                        </View>
+                      ) : (
+                        <View style={styles.cardbody}>
+                          <Text numberOfLines={1} style={styles.headertext}>
+                            {item.seller_name}
+                          </Text>
+
+                          <View style={styles.star}>
+                            <Stars
+                              default={item.rate}
+                              count={5}
+                              half={false}
+                              starSize={50}
+                              disabled={true}
+                              fullStar={
+                                <Image
+                                  source={require("../../assets/icons/star.png")}
+                                  resizeMode="stretch"
+                                  style={[
+                                    styles.starIcon,
+                                    { tintColor: "#FFD700" },
+                                  ]}
+                                />
+                              }
+                              emptyStar={
+                                <Image
+                                  source={require("../../assets/icons/star.png")}
+                                  resizeMode="stretch"
+                                  style={styles.starIcon}
+                                />
+                              }
+                            />
+                          </View>
+                          <Text numberOfLines={1}>{item.review}</Text>
+                        </View>
+                      )}
+                    </View>
+                    <View
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        margin: 10,
+                      }}
+                    >
+                      <Text style={{ color: "grey" }}>{item.createdat}</Text>
+                      <View
+                        style={{
+                          flexDirection: "row",
+                          alignItems: "center",
+                          justifyContent: "center",
+                        }}
+                      >
+                        <TouchableOpacity
+                          onPress={() =>
+                            setUrundegerlendir(true) || setModalitem(item)
+                          }
+                          style={{
+                            padding: 10,
+                            backgroundColor: "#3AADFC",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            borderRadius: 10,
+                            marginRight: 5,
+                          }}
+                        >
+                          <Image
+                            source={require("../../assets/icons/duzenle.png")}
+                            resizeMode="stretch"
+                            style={{
+                              width: 20,
+                              height: 20,
+
+                              tintColor: "#fff",
+                            }}
+                          />
+                        </TouchableOpacity>
+                        <LinearGradient
+                          colors={["#28E884", "#28A884"]}
+                          style={{
+                            alignSelf: "center",
+                            width: 120,
+                            alignItems: "center",
+                            borderRadius: 10,
+                            shadowColor: "#000",
+                            shadowOffset: {
+                              width: 0,
+                              height: 3,
+                            },
+                            shadowOpacity: 0.29,
+                            shadowRadius: 4.65,
+
+                            elevation: 7,
+                            padding: 11,
+                          }}
+                          start={{ x: 0, y: 0.5 }}
+                          end={{ x: 1, y: 0.5 }}
+                        >
+                          <TouchableOpacity
+                            onPress={() =>
+                              setUrundegerlendir(true) || setModalitem(item)
+                            }
+                          >
+                            {isLoading ? (
+                              <ActivityIndicator size="small" color="#fff" />
+                            ) : (
+                              <Text
+                                style={{
+                                  fontSize: 14,
+                                  color: "#fff",
+                                  fontWeight: "bold",
+                                }}
+                              >
+                                Tekrar Yayınla
+                              </Text>
+                            )}
+                          </TouchableOpacity>
+                        </LinearGradient>
+                      </View>
+                    </View>
+                  </View>
+                ))
+              ) : (
+                <View
+                  style={{
+                    flex: 1,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    height: 300,
+                  }}
+                >
+                  <Image
+                    style={{ width: 50, height: 50 }}
+                    source={require("../../assets/icons/no_data.png")}
+                    resizeMode="stretch"
+                  />
+                </View>
+              )
+            ) : (
+              <View
+                style={{
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flex: 1,
+                }}
+              >
+                <Image
+                  source={require("../../assets/animated/loading.gif")}
+                  style={{ width: 120, height: 120 }}
+                />
+              </View>
+            ))}
+        </View>
         {/* ürün değerlendir */}
         <Modal
           animationType="fade"
@@ -1411,20 +1480,18 @@ const YorumlarimScreen = ({ navigation }) => {
                     start={{ x: 0, y: 0.5 }}
                     end={{ x: 1, y: 0.5 }}
                   >
-                    <TouchableOpacity>
-                      {isLoading ? (
-                        <ActivityIndicator size="small" color="#fff" />
-                      ) : (
-                        <Text
-                          style={{
-                            fontSize: 18,
-                            color: "#fff",
-                            fontWeight: "bold",
-                          }}
-                        >
-                          Takip Et
-                        </Text>
-                      )}
+                    <TouchableOpacity
+                      onPress={() => takipet(modalItem?.seller_id)}
+                    >
+                      <Text
+                        style={{
+                          fontSize: 18,
+                          color: "#fff",
+                          fontWeight: "bold",
+                        }}
+                      >
+                        Takip Et
+                      </Text>
                     </TouchableOpacity>
                   </LinearGradient>
                   <LinearGradient
@@ -1599,7 +1666,7 @@ const styles = StyleSheet.create({
   },
   body: {
     flex: 1,
-    padding: 15,
+    // padding: 15,
   },
   cardone: {
     width: "100%",
@@ -1697,7 +1764,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    marginTop: 22,
     backgroundColor: "rgba(0, 0, 0, 0.5)",
   },
   firstmodalView: {

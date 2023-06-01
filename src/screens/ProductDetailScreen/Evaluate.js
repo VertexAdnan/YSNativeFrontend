@@ -20,6 +20,7 @@ const Evaluate = ({ navigation, setModalVisible2, userInfo, productInfo }) => {
   const [starrate, setStarrate] = useState(0);
   const [isSelected, setSelection] = useState(false);
   const [onayLoading, setOnayloading] = useState(false);
+  
 
   const handleOpenModal = () => {
     setModalVisible(true);
@@ -27,6 +28,7 @@ const Evaluate = ({ navigation, setModalVisible2, userInfo, productInfo }) => {
 
   const handleCloseModal = () => {
     setModalVisible(false);
+    setModalVisible2(true);
   };
 
   const handleTextChange = (newText) => {
@@ -95,13 +97,13 @@ const Evaluate = ({ navigation, setModalVisible2, userInfo, productInfo }) => {
   };
 
   return (
-    <View style={{ flex: 1, justifyContent: "center" }}>
+    <View style={{ flex: 1, justifyContent: "center"}}>
       <View style={styles.container}>
         <View>
           <View style={styles.productcard}>
             <Image
               source={{ uri: productInfo?.image }}
-              resizeMode="stretch"
+              resizeMode="contain"
               style={styles.productImage}
             />
             <View style={{ marginRight: 10, flex: 3 }}>
@@ -133,7 +135,7 @@ const Evaluate = ({ navigation, setModalVisible2, userInfo, productInfo }) => {
 
                 <Text>{productInfo?.rateCount}</Text>
               </View>
-              <Text style={styles.price}>{productInfo.price} TL</Text>
+              <Text style={styles.price}>{productInfo?.price} TL</Text>
             </View>
           </View>
         </View>
@@ -185,7 +187,7 @@ const Evaluate = ({ navigation, setModalVisible2, userInfo, productInfo }) => {
           />
           <Text style={styles.remainingChars}>{remainingChars}</Text>
         </View>
-        <View style={{ flexDirection: "row", marginHorizontal: 20 }}>
+        <View style={{ flexDirection: "row", marginHorizontal: 20,paddingTop:5 }}>
           <CheckBox
             disabled={false}
             value={isSelected}
@@ -217,9 +219,12 @@ const Evaluate = ({ navigation, setModalVisible2, userInfo, productInfo }) => {
             colors={["#2fac66", "#009640"]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 0 }}
-            style={{ paddingHorizontal: 5, borderRadius: 5, marginLeft: 10 }}
+            style={{ paddingHorizontal: 5, borderRadius: 5, marginLeft: 10,height:40,marginBottom:10 }}
           >
-            <TouchableOpacity onPress={() => sendReview()}>
+            <TouchableOpacity onPress={() => {
+              sendReview();
+              setModalVisible2(true);
+              }}>
               <Text style={styles.closeButton}>Onayla</Text>
             </TouchableOpacity>
             <Modal
@@ -264,6 +269,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     borderBottomWidth: 1,
     borderBottomColor: "lightgrey",
+   
   },
   productImage: {
     height: 80,
@@ -282,8 +288,7 @@ const styles = StyleSheet.create({
   },
   container: {
     backgroundColor: "white",
-    //  flex:1,
-    maxHeight: "90%",
+    minHeight: "60%",
     borderWidth: 1,
     borderColor: "grey",
     borderRadius: 20,
@@ -298,20 +303,22 @@ const styles = StyleSheet.create({
     margin: 5,
   },
   container2: {
-    alignItems: "center",
-    justifyContent: "center",
-    padding: 16,
+    // alignItems: "center",
+    // justifyContent: "center",
+    paddingHorizontal: 16,
+    flex:1,
   },
   input: {
     borderWidth: 1,
     borderColor: "#ccc",
-    padding: 20,
+    paddingHorizontal: 20,
     borderRadius: 8,
     marginBottom: -20,
-    maxHeight: 200,
-    width: "100%",
+    maxHeight: "100%",
+    minWidth:"100%",
+    maxWidth:"100%",
     backgroundColor: "#e6e6e6",
-    minHeight: "20%",
+    minHeight: "100%",
     textAlignVertical: "top",
   },
   remainingChars: {
@@ -327,6 +334,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     marginVertical: 15,
+    // flex:1,
+    // maxHeight:80,
   },
   addBasket: {
     alignSelf: "center",

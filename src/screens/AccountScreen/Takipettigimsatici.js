@@ -17,13 +17,14 @@ import Coupon from "./Coupon";
 import { AuthContext } from "../../context/AuthContext";
 import { useNavigation } from "@react-navigation/native";
 
-const Card = ({ page, setKampanyamodal, data, customer_id }) => {
+const Card = ({
+  page,
+  setKampanyamodal,
+  data,
+  customer_id,
+  setKampanyaseller,
+}) => {
   const navigation = useNavigation();
-  //   customer/sub // Takip etmek için
-  // { seller_id: INT, customer_id: INT }
-  // customer/removeSub // Takip kaldırmak için
-  // { seller_id: INT, customer_id: INT }
-
   const takipet = async (id) => {
     try {
       console.log("takip ettiklerim");
@@ -35,7 +36,7 @@ const Card = ({ page, setKampanyamodal, data, customer_id }) => {
             "Content-Type": "application/json",
             Accept: "application/json",
           },
-          body: { seller_id: id, customer_id: customer_id },
+          body: JSON.stringify({ seller_id: id, customer_id: customer_id }),
         }
       );
 
@@ -46,7 +47,8 @@ const Card = ({ page, setKampanyamodal, data, customer_id }) => {
       const result = await response.json();
 
       if (result) {
-        Alert.alert("Yapı Sepeti", "Satıcı Takip Ediyorsunuz.");
+        // Alert.alert("Yapı Sepeti", "Satıcı Takip Ediyorsunuz.");
+        console.log(result);
       }
     } catch (error) {
       console.log("takipci listesi  " + error);
@@ -64,7 +66,7 @@ const Card = ({ page, setKampanyamodal, data, customer_id }) => {
             "Content-Type": "application/json",
             Accept: "application/json",
           },
-          body: { seller_id: id, customer_id: customer_id },
+          body: JSON.stringify({ seller_id: id, customer_id: customer_id }),
         }
       );
 
@@ -75,7 +77,8 @@ const Card = ({ page, setKampanyamodal, data, customer_id }) => {
       const result = await response.json();
 
       if (result) {
-        Alert.alert("Yapı Sepeti", "Satıcı Takipten çıkardınız");
+        // Alert.alert("Yapı Sepeti", "Satıcı Takipten çıkardınız");
+        console.log(result);
       }
     } catch (error) {
       console.log("takipci listesi  " + error);
@@ -98,16 +101,17 @@ const Card = ({ page, setKampanyamodal, data, customer_id }) => {
             justifyContent: "flex-start",
           }}
         >
-          {/* <Image
-            source={require("../../assets/image/home/superfiyat1.jpeg")}
+          <Image
+            // source={require("../../assets/image/home/superfiyat1.jpeg")}
+            source={{ uri: data.picture }}
             style={{
               width: 70,
               height: 70,
               marginRight: 10,
               borderRadius: 50,
             }}
-            resizeMode="stretch"
-          /> */}
+            resizeMode="contain"
+          />
           <View>
             <Text
               style={{
@@ -118,9 +122,9 @@ const Card = ({ page, setKampanyamodal, data, customer_id }) => {
             >
               {data?.company}
             </Text>
-            {/* <View style={styles.star}>
+            <View style={styles.star}>
               <Stars
-                default={3}
+                default={data.rating}
                 count={5}
                 half={false}
                 starSize={50}
@@ -143,24 +147,28 @@ const Card = ({ page, setKampanyamodal, data, customer_id }) => {
               <Text
                 style={{
                   color: "#333333",
-                  fontSize: 18,
+                  fontSize: 16,
                   fontWeight: "700",
                 }}
               >
-                5
+                {data.rating}
               </Text>
-            </View> */}
+            </View>
           </View>
         </View>
-        <Image
-          source={require("../../assets/icons/next.png")}
-          resizeMode="stretch"
-          style={{
-            width: 30,
-            height: 30,
-            tintColor: "#333333",
-          }}
-        />
+        <TouchableOpacity
+          onPress={() => setKampanyamodal(true) || setKampanyaseller(data)}
+        >
+          <Image
+            source={require("../../assets/icons/next.png")}
+            resizeMode="stretch"
+            style={{
+              width: 30,
+              height: 30,
+              tintColor: "#333333",
+            }}
+          />
+        </TouchableOpacity>
       </View>
       <View
         style={{
@@ -176,7 +184,18 @@ const Card = ({ page, setKampanyamodal, data, customer_id }) => {
           start={{ x: 0, y: 0.5 }}
           end={{ x: 1, y: 0.5 }}
         >
-          <TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => {
+              // navigation.navigate("Satıcı");
+              navigation.navigate("Home", {
+                screen: "Satıcı",
+                params: {
+                  id: data?.seller_id,
+                  seller: data?.company,
+                },
+              });
+            }}
+          >
             <Text style={styles.btntext}>Satıcının Ürünleri</Text>
           </TouchableOpacity>
         </LinearGradient>
@@ -186,7 +205,9 @@ const Card = ({ page, setKampanyamodal, data, customer_id }) => {
           start={{ x: 0, y: 0.5 }}
           end={{ x: 1, y: 0.5 }}
         >
-          <TouchableOpacity onPress={() => setKampanyamodal(true)}>
+          <TouchableOpacity
+            onPress={() => setKampanyamodal(true) || setKampanyaseller(data)}
+          >
             <Text style={styles.btntext}>Kampanyaları</Text>
           </TouchableOpacity>
         </LinearGradient>
@@ -237,20 +258,44 @@ const Takipettigimsatici = ({ navigation }) => {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [takipListesi, setTakiplistesi] = useState([]);
   const [list, setList] = useState(null);
+  const [kampansellerid, setKampanyaseller] = useState();
+  const [kampaya, setKampanya] = useState([]);
+  const [kampanyafilter, setKampanyafilter] = useState([]);
   const { userInfo } = useContext(AuthContext);
-  const customer_id = 3356;
-  // const customer_id = userInfo?.customer_id;
+  // const customer_id = 3356;
+  const customer_id = userInfo?.customer_id;
 
-  //   customer/sub // Takip etmek için
-  // { seller_id: INT, customer_id: INT }
-  // customer/removeSub // Takip kaldırmak için
-  // { seller_id: INT, customer_id: INT }
-  // customer/getSubs // Takipçileri listelemek için
-  // { customer_id: INT }
+  const getKampaynalar = async (id) => {
+    try {
+      console.log("takip ettiklerim");
+      const response = await fetch(`https://webv1.yapisepeti.com.tr/coupon`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({ seller_ids: [id] }),
+      });
 
-  // Takip oluşturma apisi aynı zamanda
-  //  takip varsa kaldırır yapılan işleme göre response verir.
-  // İster o şekilde kullanın ister removeSub ucu ile
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
+      // console.log(result);
+      if (result) {
+        setKampanya(result);
+      }
+    } catch (error) {
+      console.log("takipci listesi  " + error);
+    }
+  };
+
+  useEffect(() => {
+    if (kampansellerid) {
+      getKampaynalar(kampansellerid.seller_id);
+    }
+  }, [kampansellerid]);
 
   const getTakip = async () => {
     try {
@@ -263,7 +308,7 @@ const Takipettigimsatici = ({ navigation }) => {
             "Content-Type": "application/json",
             Accept: "application/json",
           },
-          body: { customer_id: customer_id },
+          body: JSON.stringify({ customer_id: customer_id }),
         }
       );
 
@@ -290,7 +335,7 @@ const Takipettigimsatici = ({ navigation }) => {
             "Content-Type": "application/json",
             Accept: "application/json",
           },
-          body: { customer_id: customer_id, nonsub: true },
+          body: JSON.stringify({ customer_id: customer_id, nonsub: true }),
         }
       );
 
@@ -337,10 +382,8 @@ const Takipettigimsatici = ({ navigation }) => {
   useEffect(() => {
     getAllcategories();
     if (page === 1) {
-      console.log("takip ettiklerim");
       getTakip();
     } else {
-      console.log("takip etmediklerim");
       getNotakip();
     }
   }, [page]);
@@ -381,6 +424,16 @@ const Takipettigimsatici = ({ navigation }) => {
       setList(null);
     }
   };
+
+  const filtered = async (id) => {
+    const filteredData = kampaya?.filter((item) => {
+      const categoryIds = JSON.parse(item.category_ids);
+      return Array.isArray(categoryIds) && categoryIds.includes(id);
+    });
+    setKampanyafilter(filteredData);
+  };
+
+
 
   return (
     <SafeAreaView style={styles.container}>
@@ -482,7 +535,7 @@ const Takipettigimsatici = ({ navigation }) => {
         }}
       >
         <View style={{ marginBottom: 50, padding: 10 }}>
-          {takipListesi ? (
+          {takipListesi[0] !== undefined ? (
             list !== null ? (
               list.map((item, index) => (
                 <Card
@@ -491,6 +544,7 @@ const Takipettigimsatici = ({ navigation }) => {
                   data={item}
                   setKampanyamodal={setKampanyamodal}
                   customer_id={customer_id}
+                  setKampanyaseller={setKampanyaseller}
                 />
               ))
             ) : (
@@ -501,6 +555,7 @@ const Takipettigimsatici = ({ navigation }) => {
                   data={item}
                   setKampanyamodal={setKampanyamodal}
                   customer_id={customer_id}
+                  setKampanyaseller={setKampanyaseller}
                 />
               ))
             )
@@ -523,6 +578,7 @@ const Takipettigimsatici = ({ navigation }) => {
         </View>
       </ScrollView>
 
+      {/* kampanaya kuponları */}
       <Modal
         animationType="fade"
         transparent={true}
@@ -552,107 +608,148 @@ const Takipettigimsatici = ({ navigation }) => {
             </Text>
             <Text></Text>
           </LinearGradient>
-          <ScrollView
-            style={{
-              flex: 1,
-              marginBottom: 10,
-            }}
-          >
-            <View style={{ marginBottom: 20 }}>
-              <View
-                style={{
-                  width: "100%",
-                  height: 90,
-                  borderBottomWidth: 1,
-                  borderColor: "lightgrey",
-                  marginTop: 10,
-                }}
-              >
-                <ScrollView
-                  pagingEnabled={false}
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
+          {kampaya[0] !== undefined ? (
+            <ScrollView
+              style={{
+                flex: 1,
+                marginBottom: 10,
+              }}
+            >
+              <View style={{ marginBottom: 20 }}>
+                <View
+                  style={{
+                    width: "100%",
+                    height: 90,
+                    borderBottomWidth: 1,
+                    borderColor: "lightgrey",
+                    marginTop: 10,
+                  }}
                 >
-                  <Image
-                    source={require("../../assets/image/category/avantajliodeme.png")}
-                    resizeMode="stretch"
-                    style={{
-                      width: 120,
-                      height: 70,
-                      margin: 5,
-                    }}
-                  />
-                  <Image
-                    source={require("../../assets/image/category/hizlikargo.png")}
-                    resizeMode="stretch"
-                    style={{
-                      width: 120,
-                      height: 70,
-                      margin: 5,
-                    }}
-                  />
-                  <Image
-                    source={require("../../assets/image/category/superindirim.png")}
-                    resizeMode="stretch"
-                    style={{
-                      width: 120,
-                      height: 80,
-                      margin: 5,
-                    }}
-                  />
-                </ScrollView>
+                  <ScrollView
+                    pagingEnabled={false}
+                    horizontal
+                    showsHorizontalScrollIndicator={false}
+                  >
+                    <Image
+                      source={require("../../assets/image/category/avantajliodeme.png")}
+                      resizeMode="stretch"
+                      style={{
+                        width: 120,
+                        height: 70,
+                        margin: 5,
+                      }}
+                    />
+                    <Image
+                      source={require("../../assets/image/category/hizlikargo.png")}
+                      resizeMode="stretch"
+                      style={{
+                        width: 120,
+                        height: 70,
+                        margin: 5,
+                      }}
+                    />
+                    <Image
+                      source={require("../../assets/image/category/superindirim.png")}
+                      resizeMode="stretch"
+                      style={{
+                        width: 120,
+                        height: 80,
+                        margin: 5,
+                      }}
+                    />
+                  </ScrollView>
+                </View>
+                <View style={styles.ickategori}>
+                  <TouchableOpacity onPress={handlePrevButton}>
+                    <Image
+                      source={require("../../assets/icons/back.png")}
+                      resizeMode="contain"
+                      style={{
+                        width: 25,
+                        height: 25,
+                        marginRight: 5,
+                      }}
+                    />
+                  </TouchableOpacity>
+                  <ScrollView
+                    pagingEnabled={false}
+                    horizontal
+                    ref={scrollViewRef}
+                    showsHorizontalScrollIndicator={false}
+                  >
+                    {categories.map((category, index) => (
+                      <TouchableOpacity
+                        onPress={() => filtered(category.category_id)}
+                        key={index}
+                        style={styles.ickategoricard}
+                      >
+                        <Text>{category.name}</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </ScrollView>
+                  <TouchableOpacity onPress={handleNextButton}>
+                    <Image
+                      source={require("../../assets/icons/next.png")}
+                      resizeMode="contain"
+                      style={{
+                        width: 25,
+                        height: 25,
+                        marginLeft: 5,
+                      }}
+                    />
+                  </TouchableOpacity>
+                </View>
+                {kampanyafilter[0] !== undefined
+                  ? kampanyafilter.map((item, index) => (
+                      <View key={index} style={styles.cardtwo}>
+                        {/* amount, seller, dateStart, dateEnd, category, value */}
+                        <Coupon
+                          kuponcode={item.coupon_code}
+                          amount={item.cart_total}
+                          seller={kampansellerid?.company}
+                          dateStart={item.date_start}
+                          dateEnd={item.date_end}
+                          category={item.categories}
+                          value={item.value}
+                          id={item.coupon_id}
+                          remanining={item.remanining}
+                        />
+                      </View>
+                    ))
+                  : kampaya.map((item, index) => (
+                      <View key={index} style={styles.cardtwo}>
+                        {/* amount, seller, dateStart, dateEnd, category, value */}
+                        <Coupon
+                          kuponcode={item.coupon_code}
+                          amount={item.cart_total}
+                          seller={kampansellerid?.company}
+                          dateStart={item.date_start}
+                          dateEnd={item.date_end}
+                          category={item.categories}
+                          value={item.value}
+                          id={item.coupon_id}
+                          remanining={item.remanining}
+                        />
+                      </View>
+                    ))}
               </View>
-              <View style={styles.ickategori}>
-                <TouchableOpacity onPress={handlePrevButton}>
-                  <Image
-                    source={require("../../assets/icons/back.png")}
-                    resizeMode="contain"
-                    style={{
-                      width: 25,
-                      height: 25,
-                      marginRight: 5,
-                    }}
-                  />
-                </TouchableOpacity>
-                <ScrollView
-                  pagingEnabled={false}
-                  horizontal
-                  ref={scrollViewRef}
-                  showsHorizontalScrollIndicator={false}
-                >
-                  {categories.map((category, index) => (
-                    <TouchableOpacity
-                      onPress={() => filtered(category.category_id, 1)}
-                      key={index}
-                      style={styles.ickategoricard}
-                    >
-                      <Text>{category.name}</Text>
-                    </TouchableOpacity>
-                  ))}
-                </ScrollView>
-                <TouchableOpacity onPress={handleNextButton}>
-                  <Image
-                    source={require("../../assets/icons/next.png")}
-                    resizeMode="contain"
-                    style={{
-                      width: 25,
-                      height: 25,
-                      marginLeft: 5,
-                    }}
-                  />
-                </TouchableOpacity>
-              </View>
-              <View style={styles.cardtwo}>
-                <Coupon />
-              </View>
-              <View style={styles.cardtwo}>
-                <Coupon />
-              </View>
-              <View style={styles.cardtwo}>
-                <Coupon />
-              </View>
+            </ScrollView>
+          ) : (
+            <View
+              style={{
+                flex: 1,
+                alignItems: "center",
+                justifyContent: "center",
+                height: 300,
+              }}
+            >
+              <Image
+                style={{ width: 50, height: 50 }}
+                source={require("../../assets/icons/no_data.png")}
+                resizeMode="stretch"
+              />
             </View>
-          </ScrollView>
+          )}
         </SafeAreaView>
       </Modal>
     </SafeAreaView>
@@ -781,17 +878,17 @@ const styles = StyleSheet.create({
   },
   cardtwo: {
     width: "95%",
-    // backgroundColor: "#fff",
+    //  backgroundColor: "#fff",
     marginBottom: 10,
-    shadowColor: "#000",
-    shadowOffset: {
-      width: 0,
-      height: 3,
-    },
-    shadowOpacity: 0.27,
-    shadowRadius: 4.65,
+    // shadowColor: "#000",
+    // shadowOffset: {
+    //   width: 0,
+    //   height: 3,
+    // },
+    // shadowOpacity: 0.27,
+    // shadowRadius: 4.65,
 
-    elevation: 6,
+    // elevation: 6,
     margin: 10,
   },
   star: {

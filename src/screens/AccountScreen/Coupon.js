@@ -1,10 +1,18 @@
-import React from "react";
-import { View, Text, StyleSheet, Image } from "react-native";
+import React, { useState, useEffect } from "react";
+import { View, Text, StyleSheet, Image, TouchableOpacity } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
+import { useNavigation } from "@react-navigation/native";
 
-const LeftSideContent = () => {
-  const dateStart = "01.01.2023";
-  const dateEnd = "01.01.2024";
+const LeftSideContent = ({
+  amount,
+  seller,
+  dateStart,
+  dateEnd,
+  category,
+  remanining,
+}) => {
+  // const dateStart = "01.01.2023";
+  // const dateEnd = "01.01.2024";
   const date1 = new Date(dateStart);
   const date2 = new Date(dateEnd);
 
@@ -20,28 +28,42 @@ const LeftSideContent = () => {
 
   return (
     <View style={styles.leftSideContent}>
-      <Text style={styles.categoryText}>Ev Yaşam</Text>
+      <Text style={styles.categoryText}>{category}</Text>
       <Text style={styles.amountText}>
-        100 TL Üzeri Harcamalarınızda Geçerli
+        {amount} TL Üzeri Harcamalarınızda Geçerli
       </Text>
-      <Text style={styles.dateText}>Geçerlilik Tarihi : 01.01.2023</Text>
+      <Text style={styles.dateText}>
+        Geçerlilik Tarihi : {dateStart?.split(" ")[0]} -{" "}
+        {dateEnd?.split(" ")[0]}
+      </Text>
       <View
         style={{
           flexDirection: "row",
           alignItems: "center",
+          marginBottom: 5,
+          marginTop: 10,
         }}
       >
-        <Text>Son</Text>
         <Image
-          source={require("../../assets/icons/account/soniki.png")}
+          source={require("../../assets/icons/musteripaneli/and_day.png")}
           resizeMode="stretch"
           style={{
-            width: 20,
-            height: 20,
-            margin: 5,
+            width: 80,
+            height: 30,
           }}
         />
-        <Text>gün</Text>
+        <Text
+          style={{
+            position: "absolute",
+            bottom:8,
+            left:32,
+            color:"#333333",
+            fontWeight:"600",
+            fontSize:10
+          }}
+        >
+          {parseInt(remanining, 10)}
+        </Text>
       </View>
       {/* {getDifferenceInDays(dateEnd) < 7 && (
         <View style={styles.lastDayContainer}>
@@ -50,14 +72,14 @@ const LeftSideContent = () => {
         </View>
       )} */}
       <Text style={styles.sellerText}>
-        <Text style={styles.sellerName}>Yapısepeti</Text> satıcısının bazı
+        <Text style={styles.sellerName}>{seller}</Text> satıcısının bazı
         kategorilerinde geçerlidir.
       </Text>
     </View>
   );
 };
 
-const RightSideContent = ({ value }) => (
+const RightSideContent = ({ value, navigation, id, company, kuponcode }) => (
   <LinearGradient
     colors={["#FDA13D", "#FFB400"]}
     // style={styles.gradient}
@@ -68,8 +90,21 @@ const RightSideContent = ({ value }) => (
     {/* <View style={styles.rightSideContent}> */}
     <View style={styles.rightSideInnerContent}>
       <Text style={styles.valueText}>{value} TL</Text>
-      <Text style={styles.productsText}>Satıcının Ürünleri</Text>
-      <Text style={styles.idText}>HK-202300150</Text>
+      <TouchableOpacity
+        onPress={() => {
+          navigation.navigate("Home", {
+            screen: "Satıcı",
+            params: {
+              id: id,
+              seller: company,
+            },
+          });
+        }}
+      >
+        <Text style={styles.productsText}>Satıcının Ürünleri</Text>
+      </TouchableOpacity>
+
+      <Text style={styles.idText}>{kuponcode}</Text>
     </View>
     {/* </View> */}
   </LinearGradient>
@@ -82,23 +117,76 @@ const RoundedRects = () => (
   </>
 );
 
-const Coupon = () => {
-  const value = 1000;
+const Coupon = ({
+  amount,
+  seller,
+  dateStart,
+  dateEnd,
+  category,
+  value,
+  id,
+  kuponcode,
+  remanining,
+}) => {
+  const navigation = useNavigation();
+  const [kupondetay, setKupondetay] = useState([]);
+
+  const getKupondetay = async (id) => {
+    try {
+      console.log("takip ettiklerim");
+      const response = await fetch(
+        `https://webv1.yapisepeti.com.tr/coupon/getScope/${id}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
+      // console.log(result);
+      if (result) {
+        setKupondetay(result);
+      }
+    } catch (error) {
+      console.log("takipci listesi  " + error);
+    }
+  };
+
+  useEffect(() => {
+    if (id) {
+      getKupondetay(id);
+    }
+  }, [id]);
+  // const value = 1000;
   return (
     <View style={styles.couponContainer}>
       <View style={styles.leftSideContainer}>
         <View style={styles.leftSideContentContainer}>
           <LeftSideContent
-          // amount={amount}
-          // seller={seller}
-          // dateStart={dateStart}
-          // dateEnd={dateEnd}
-          // category={category}
+            amount={amount}
+            seller={seller}
+            dateStart={dateStart}
+            dateEnd={dateEnd}
+            category={category}
+            remanining={remanining}
           />
           <RoundedRects />
         </View>
       </View>
-      <RightSideContent value={value} />
+      <RightSideContent
+        kuponcode={kuponcode}
+        navigation={navigation}
+        value={value}
+        id={id}
+        company={seller}
+      />
       {/* <View style={styles.bigCircle}></View> */}
     </View>
   );
@@ -108,13 +196,24 @@ const styles = StyleSheet.create({
   couponContainer: {
     flex: 1,
     width: "100%",
-    height: 140,
+    minHeight: 140,
     flexDirection: "row",
     overflow: "hidden",
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 3,
+    },
+    shadowOpacity: 0.27,
+    shadowRadius: 4.65,
+
+    elevation: 6,
+    backgroundColor: "#fff",
+    borderRadius: 10,
   },
   leftSideContainer: {
     flex: 2,
-    backgroundColor: "white",
+    backgroundColor: "#fff",
     borderRightWidth: 1,
     borderRightColor: "#ff6000",
 
@@ -164,8 +263,9 @@ const styles = StyleSheet.create({
   sellerText: {
     fontSize: 12,
     fontWeight: "200",
-    position: "absolute",
+    // position: "absolute",
     bottom: 2,
+    color: "#333333",
   },
   sellerName: {
     fontWeight: "bold",

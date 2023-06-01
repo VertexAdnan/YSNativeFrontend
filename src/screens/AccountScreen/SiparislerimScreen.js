@@ -1,4 +1,4 @@
-import React, { useEffect, useState,useContext } from "react";
+import React, { useEffect, useState, useContext } from "react";
 import {
   View,
   StyleSheet,
@@ -17,6 +17,7 @@ import LinearGradient from "react-native-linear-gradient";
 import CheckBox from "@react-native-community/checkbox";
 import { Dropdown } from "react-native-element-dropdown";
 import { AuthContext } from "../../context/AuthContext";
+import Stars from "react-native-stars";
 
 const dataiadesebebi = [
   { label: "1", value: "1" },
@@ -59,16 +60,54 @@ const hizlifiltre = [
 ];
 // ürün detayı kartı
 const Card = ({
+  data,
   siparismodalwork,
   setUrundegerlendir,
   setSaticiyasor,
   setKargomodal,
+  setModalitem,
+  kargoinfo,
+  setUrundegerlendiritem,
+  sellerinfo,
+  setSaticiitem,
+  setProductid,
+  cargodetay,
+  setKargoresim,
+  selectedCard,
+  secilencardid,
+  setSecilencardid,
+  iadeedilenid,
+  setIaddeedilenid,
 }) => {
   const [isPressed, setIsPressed] = useState(false);
+  const [secondPressed, setSecondpressed] = useState(false);
 
+  // const handlePress = () => {
+  //   setIsPressed(!isPressed);
+  // };
   const handlePress = () => {
     setIsPressed(!isPressed);
+
+    if (data.order_status_id === 17) {
+      if (selectedCard) {
+        setIaddeedilenid(
+          iadeedilenid.filter((id) => id !== data.order_product_id)
+        );
+      } else {
+        setIaddeedilenid([...iadeedilenid, data.order_product_id]);
+      }
+    } else {
+      if (selectedCard) {
+        setSecilencardid(
+          secilencardid.filter((id) => id !== data.order_product_id)
+        );
+      } else {
+        setSecilencardid([...secilencardid, data.order_product_id]);
+      }
+    }
+    // Diğer işlemler...
   };
+
   return (
     <Pressable
       style={[
@@ -78,15 +117,13 @@ const Card = ({
       onPress={handlePress}
     >
       <Text numberOfLines={2} style={styles.newcardproductname}>
-        Ürün Adı Lorem ipsum dolor sit amet consectetur adipisicing elit. Nemo
-        molestiae veritatis, minus magnam incidunt voluptatum dolorem ratione
-        dolores tempore saepe!
+        {data.product_name}
       </Text>
 
       <View style={styles.card}>
         <Image
-          // source={{ uri: product.image }}
-          source={require("../../assets/image/home/superfiyat1.jpeg")}
+          source={{ uri: data.product_image }}
+          // source={require("../../assets/image/home/superfiyat1.jpeg")}
           resizeMode="stretch"
           style={{
             width: 65,
@@ -103,78 +140,106 @@ const Card = ({
             <Text style={styles.leftinfotext}>Sipariş Tutarı</Text>
           </View>
           <View style={styles.rightinfo}>
-            <Text style={styles.leftinfotext}>: 10</Text>
-            <Text style={styles.leftinfotext}>: 5</Text>
-            <Text style={styles.leftinfotext}>: 11212 TL</Text>
-            <Text style={styles.leftinfotext}>: 122323 TL</Text>
+            <Text style={styles.leftinfotext}>
+              : {data.order_product_quantity}
+            </Text>
+            <Text style={styles.leftinfotext}>: {data.product_weight}</Text>
+            <Text style={styles.leftinfotext}>: {data.product_price} TL</Text>
+            <Text style={styles.leftinfotext}>: {data.total} TL</Text>
           </View>
         </View>
-        <View style={styles.newcardright}>
-          <LinearGradient
-            colors={["#BC2DFF", "#992DFF"]}
-            style={styles.buttongradient}
-            start={{ x: 0, y: 0.5 }}
-            end={{ x: 1, y: 0.5 }}
-          >
-            <Pressable
-              onPress={() => setUrundegerlendir(true)}
-              //   onPress={() => setModalDetay(!modalDetay)}
+        {data.order_status_id === 7 ? (
+          <View style={styles.newcardright}>
+            {data.order_status_id === 17 || data.order_status_id === 11 ? (
+              <LinearGradient
+                colors={["#BC2DFF", "#992DFF"]}
+                style={styles.buttongradient}
+                start={{ x: 0, y: 0.5 }}
+                end={{ x: 1, y: 0.5 }}
+              >
+                <Pressable
+                  onPress={() =>
+                    setUrundegerlendir(true) || setUrundegerlendiritem(data)
+                  }
+                  //   onPress={() => setModalDetay(!modalDetay)}
+                >
+                  <Text
+                    style={{
+                      color: "#fff",
+                      fontSize: 12,
+                      fontWeight: "700",
+                    }}
+                  >
+                    Değerlendir
+                  </Text>
+                </Pressable>
+              </LinearGradient>
+            ) : (
+              <LinearGradient
+                colors={isPressed ? ["#E8F8FF", "#E8F8FF"] : ["#fff", "#fff"]}
+                style={{
+                  alignSelf: "center",
+                  width: 100,
+                  alignItems: "center",
+                  padding: 10,
+                  margin: 5,
+                }}
+                start={{ x: 0, y: 0.5 }}
+                end={{ x: 1, y: 0.5 }}
+              >
+                <Text></Text>
+              </LinearGradient>
+            )}
+            <LinearGradient
+              colors={["#3AADFC", "#3A83FC"]}
+              style={styles.buttongradient}
+              start={{ x: 0, y: 0.5 }}
+              end={{ x: 1, y: 0.5 }}
             >
-              <Text
-                style={{
-                  color: "#fff",
-                  fontSize: 12,
-                  fontWeight: "700",
-                }}
+              <Pressable
+                onPress={() =>
+                  setSaticiyasor(true) ||
+                  setSaticiitem(sellerinfo) ||
+                  setProductid(data.product_id)
+                }
               >
-                Değerlendir
-              </Text>
-            </Pressable>
-          </LinearGradient>
-          <LinearGradient
-            colors={["#3AADFC", "#3A83FC"]}
-            style={styles.buttongradient}
-            start={{ x: 0, y: 0.5 }}
-            end={{ x: 1, y: 0.5 }}
-          >
-            <Pressable onPress={() => setSaticiyasor(true)}>
-              <Text
-                style={{
-                  color: "#fff",
-                  fontSize: 12,
-                  fontWeight: "700",
-                }}
-              >
-                Satıcıya Sor
-              </Text>
-            </Pressable>
-          </LinearGradient>
-          <Pressable onPress={() => setKargomodal(true)}>
-            <Image
-              // source={{ uri: product.image }}
-              source={require("../../assets/icons/hepsijet-kargo.png")}
-              resizeMode="stretch"
-              style={{
-                width: 75,
-                height: 50,
-                zIndex: 1,
+                <Text
+                  style={{
+                    color: "#fff",
+                    fontSize: 12,
+                    fontWeight: "700",
+                  }}
+                >
+                  Satıcıya Sor
+                </Text>
+              </Pressable>
+            </LinearGradient>
+            <Pressable
+              onPress={() => {
+                setKargomodal(true);
+                cargodetay(data?.order_product_id);
+                setKargoresim(kargoinfo?.logo);
               }}
-            />
-          </Pressable>
-        </View>
-        {/* <Image
-      source={{ uri: product.sku_image }}
-      resizeMode="stretch"
-      style={{
-        width: 60,
-        height: 20,
-      }}
-    /> */}
+            >
+              <Image
+                source={{ uri: kargoinfo?.logo }}
+                resizeMode="stretch"
+                style={{
+                  width: 75,
+                  height: 50,
+                  zIndex: 1,
+                }}
+              />
+            </Pressable>
+          </View>
+        ) : (
+          <View></View>
+        )}
       </View>
 
       <TouchableOpacity
         style={styles.newcardfooter}
-        onPress={() => siparismodalwork(true)}
+        onPress={() => siparismodalwork(true) || setModalitem(data.order_note)}
       >
         <Image
           source={require("../../assets/icons/text.png")}
@@ -217,6 +282,19 @@ const SiparislerimScreen = ({ navigation }) => {
   const [kargoModal, setKargomodal] = useState(false);
   const [iptalsebebiset, setIptalsebebi] = useState("");
   const [orderList, setOrderList] = useState([]);
+  const [modalitem, setModalitem] = useState("");
+  const [kargo, setKargo] = useState([]);
+  const [urundegerlendriitem, setUrundegerlendiritem] = useState(null);
+  const [starrate, setStarrate] = useState(0);
+  const [degerlendirtext, setDegerlendirtext] = useState("");
+  const [saticitem, setSaticiitem] = useState(null);
+  const [productsaticiid, setProductid] = useState("");
+  const [altkardodetay, setAtltkargodetay] = useState(null);
+  const [kargoResim, setKargoresim] = useState("");
+  const [secilencardid, setSecilencardid] = useState([]);
+  const [iadeedilenid, setIaddeedilenid] = useState([]);
+  const [detayOerderid, setDetayorderid] = useState("");
+  const [sellerid, setSellerid] = useState("");
   // detay sayfalarındaki eksik bilgileri bi önceki sayfadan almakiçin
   const [orderdetay, setorderDetay] = useState(null);
   const { userInfo } = useContext(AuthContext);
@@ -245,19 +323,11 @@ const SiparislerimScreen = ({ navigation }) => {
     console.log(filtered);
   };
 
-  // yıldız ikonları ile oy vermek için
-  const [rating, setRating] = useState(0);
-  //apiden gelen rateleri almak için
-  const [rated, setRated] = useState(0);
-
-  const handleRating = (value) => {
-    setRating(value);
-  };
   // apiden post isteği yapıyorum
   // console.log(userInfo.customer_id);
 
   function getOrderList() {
-    const customer_id = 3356;
+    // const customer_id = 3356;
     const postData = {
       customer_id: customer_id,
       //  seller_name: "sefa",
@@ -293,22 +363,49 @@ const SiparislerimScreen = ({ navigation }) => {
       });
   }
 
+  const getKargo = async () => {
+    try {
+      const response = await fetch(
+        `https://webv1.yapisepeti.com.tr/system/shipping/getCargoKeys`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
+      setKargo(result);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   useEffect(() => {
     getOrderList();
+    getKargo();
   }, []);
 
   //  orderid ye göre get işlemi
   const [orderContent, setOrderContent] = useState([]);
-  const [orderProduct, setOrderProduct] = useState([]);
+
+  // /order/get/(:order_id) satıcıya göre gruplanmış sipariş detayı
   // https://webv1.yapisepeti.com.tr/order/get/123456789
+
   function getOrderById(order_id) {
+    setDetayorderid(order_id);
     fetch(`https://webv1.yapisepeti.com.tr/order/get/${order_id}`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
       },
-     
     })
       .then((response) => response.json())
       .then((data) => {
@@ -320,89 +417,6 @@ const SiparislerimScreen = ({ navigation }) => {
       });
   }
 
-  // siparişteki ürünleri değişkene atıyorum
-  useEffect(() => {
-    if (orderContent.length > 0) {
-      setOrderProduct(orderContent[0].orderProducts);
-    }
-  }, [orderContent]);
-
-  // değerlendirme alanı için post işlemi
-  const [review, setReview] = useState([]);
-  function postReview() {
-    const request = {
-      customer_id: 3356,
-      product_id: 1,
-      review: text,
-      rate: rating,
-      perm: isSelected ? 1 : 0,
-    };
-
-    fetch("https://webv1.yapisepeti.com.tr/review/addtoproduct", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(request),
-    })
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error("Network response was not ok");
-        }
-        return response.json();
-      })
-      .then((data) => {
-        setReview(data);
-        console.log(review);
-        console.log(text);
-        console.log(rating);
-      })
-      .catch((error) => {
-        console.error(error);
-      });
-  }
-  //  sorucevap alanı için post işlemi
-  const [qa, setQa] = useState([]);
-  function postQa() {
-    const request = {
-      customer_id: "3356",
-      seller_id: 2,
-      message: text,
-      product_id: 114877, //OPTIONAL
-    };
-    //  API URL:qa/addquestion
-    fetch("https://webv1.yapisepeti.com.tr/qa/addquestion", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(request),
-    })
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error("Network response was not ok");
-        }
-        return response.json();
-      })
-      .then((data) => {
-        setQa(data);
-        // console.log(qa);
-        // console.log(text);
-      })
-      .catch((error) => {
-        console.error(error);
-      });
-  }
-
-  // const groupedProducts = {};
-  // orderContent.forEach((product) => {
-  //   const sellerName = orderContent?.seller.name;
-  //   if (!groupedProducts[sellerName]) {
-  //     groupedProducts[sellerName] = [];
-  //   }
-  //   groupedProducts[sellerName].push(product);
-  // });
-
   const siparismodalwork = (what) => {
     console.log("çalıştımı");
     if (what) {
@@ -411,7 +425,249 @@ const SiparislerimScreen = ({ navigation }) => {
       setSiparisnotmodal(false);
     }
   };
-console.log(orderContent)
+
+  // sipairş iade
+  //   ---------------------------------------
+  //   API URL:order/createReturn
+  //   TYPE:POST
+  // ---------------------------------------
+  // REQUEST:{
+  // "order_product_ids":[22],
+  // "quantity":1,
+  // "seller_id":1,
+  // "reason":"testReason"
+
+  // (çoklu seçim olduysa quantity alanı 0 olarak veya hiç gönderilmeyecek)
+  // }
+  const sendReview = async () => {
+    console.log("send çalıştı");
+    if (degerlendirtext === "" && starrate === 0) {
+      Alert.alert("Yapı Sepeti", "Lütfen boş alanları doldurunuz!");
+    } else {
+      try {
+        const response = await fetch(
+          `https://webv1.yapisepeti.com.tr/review/addtoproduct/?customer_id=${customer_id}`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/json",
+            },
+            body: JSON.stringify({
+              product_id: urundegerlendriitem?.product_id,
+              review: degerlendirtext,
+              rate: starrate,
+              perm: isSelected,
+            }),
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error(`Error! status: ${response.status}`);
+        }
+
+        const result = await response.json();
+        console.log(result);
+        if (result) {
+          seDegerlendirmeOnaylamodal(true);
+          // setIsloading(false);
+          setDegerlendirtext("");
+          setSelection(false);
+          setStarrate(0);
+        } else {
+          Alert.alert("Yapı Sepeti", "Bir hata oluştu!");
+          // setIsloading(false);
+          seDegerlendirmeOnaylamodal(false);
+          setDegerlendirtext("");
+          setSelection(false);
+          setStarrate(0);
+        }
+      } catch (error) {
+        // setIsloading(false);
+        seDegerlendirmeOnaylamodal(false);
+        console.log("sendReview  " + error);
+        Alert.alert("Yapı Sepeti", "Bir hata oluştu!");
+        setDegerlendirtext("");
+        setSelection(false);
+        setStarrate(0);
+      }
+    }
+  };
+
+  const sendSaticisoru = async () => {
+    console.log("send çalıştı");
+    if (text === "") {
+      Alert.alert("Yapı Sepeti", "Lütfen boş alanları doldurunuz!");
+      setIptaletmodal(false);
+    } else {
+      try {
+        const response = await fetch(
+          `https://webv1.yapisepeti.com.tr/qa/addquestion`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/json",
+            },
+            body: JSON.stringify({
+              customer_id: customer_id,
+              seller_id: saticitem?.seller_id,
+              message: text,
+              product_id: productsaticiid,
+            }),
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error(`Error! status: ${response.status}`);
+        }
+
+        const result = await response.json();
+        console.log(result);
+        if (result) {
+          setOnaylamodal(true);
+
+          onChangeText("");
+          setSelection(false);
+          setStarrate(0);
+        } else {
+          Alert.alert("Yapı Sepeti", "Bir hata oluştu!");
+
+          setOnaylamodal(false);
+          onChangeText("");
+        }
+      } catch (error) {
+        setOnaylamodal(false);
+        console.log("sendSaticisoru  " + error);
+        Alert.alert("Yapı Sepeti", "Bir hata oluştu!");
+        onChangeText("");
+      }
+    }
+  };
+
+  const iptalet = async () => {
+    //     order/cancelorder
+    // ?customer_id URL sonuna
+    //  Request:order_product_ids
+
+    if (secilencardid[0] === undefined) {
+      Alert.alert("Yapı Sepeti", "Lütfen iptal edilecek siparişi seçiniz.!");
+      setIptaletmodal(!iptaletmpodal);
+    } else {
+      if (iptalsebebiset === "") {
+        Alert.alert("Yapı Sepeti", "Lütfen iptal sebebinizi seçiniz.!");
+      } else {
+        try {
+          const response = await fetch(
+            `https://webv1.yapisepeti.com.tr/order/cancelorder?customer_id=${customer_id}`,
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Accept: "application/json",
+              },
+              body: JSON.stringify({
+                order_product_ids: secilencardid,
+                reason: iptalsebebiset,
+              }),
+            }
+          );
+
+          if (!response.ok) {
+            throw new Error(`Error! status: ${response.status}`);
+          }
+
+          const result = await response.json();
+          console.log(result);
+
+          if (result.error === false) {
+            setIptalonay(true);
+            setIptalsebebi("");
+            setSecilencardid([]);
+            getOrderById(detayOerderid);
+          } else {
+            Alert.alert("Yapı Sepeti", `${result?.response}`);
+          }
+        } catch (error) {
+          console.log("iptal et  " + error);
+          Alert.alert("Yapı Sepeti", "Bir Hata oluştu tekrar deneyeniniz.!");
+        }
+      }
+    }
+  };
+  const iadeet = async () => {
+   
+    if (iadesebebi === "") {
+      Alert.alert("Yapı Sepeti", "Lütfen iade sebebinizi seçiniz.!");
+    } else {
+      try {
+        const response = await fetch(
+          `https://webv1.yapisepeti.com.tr/order/createReturn?seller_id=${seller_id}`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/json",
+            },
+            body: JSON.stringify({
+              order_product_ids: iadeedilenid,
+              quantity: iadeedilenid.length > 1 ? 0 : kargonereye,
+              // seller_id: sellerid,
+              reason: iadesebebi,
+            }),
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error(`Error! status: ${response.status}`);
+        }
+
+        const result = await response.json();
+        console.log(result);
+        if (result.error === false) {
+          setiadeonayla(true);
+          setIadesebebi("")
+          setKargonereye("")
+        } else {
+         
+          Alert.alert("Yapı Sepeti", "Bir hata oluştu!");
+          setIadesebebi("")
+          setKargonereye("")
+        }
+      } catch (error) {
+        Alert.alert("Yapı Sepeti", "Bir hata oluştu!");
+        setIadesebebi("")
+        setKargonereye("")
+      }
+    }
+  };
+
+  const cargodetay = async (id) => {
+    try {
+      const response = await fetch(
+        `https://webv1.yapisepeti.com.tr/order/cargoInfo/${id}?customer_id=${customer_id}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
+      setAtltkargodetay(result);
+    } catch (error) {
+      console.error("kargo detay " + error);
+    }
+  };
+
+  // console.log(orderContent[0].orderProducts[0]);
+
   return (
     <SafeAreaView
       style={[
@@ -917,54 +1173,11 @@ console.log(orderContent)
             </Text>
             <Text></Text>
           </LinearGradient>
-          {/* {orderContent.map((order) => ( */}
+
           <View style={styles.modalView}>
             <ScrollView style={styles.modalbody}>
               <View style={{ marginBottom: 50 }}>
-                <View style={styles.newheadercard}>
-                  <View style={styles.newheaderleft}>
-                    <Text style={styles.newheaedrtext}>Alankarlı</Text>
-                  </View>
-                  <View style={styles.newheaderright}>
-                    <Text style={styles.newheaderrighttext}>
-                      Siparişiniz Alındı
-                    </Text>
-                    <LinearGradient
-                      colors={["#Ff4242", "#D90000"]}
-                      style={styles.newheaderbuttongradient}
-                      start={{ x: 0, y: 0.5 }}
-                      end={{ x: 1, y: 0.5 }}
-                    >
-                      <Pressable
-                        onPress={() => setIptaletmodal(true)}
-                        //   onPress={() => setModalDetay(!modalDetay)}
-                      >
-                        <Text
-                          style={{
-                            color: "#fff",
-                            fontSize: 14,
-                            fontWeight: "700",
-                          }}
-                        >
-                          İptal Et
-                        </Text>
-                      </Pressable>
-                    </LinearGradient>
-                  </View>
-                </View>
-                <Card
-                  siparismodalwork={siparismodalwork}
-                  setUrundegerlendir={setUrundegerlendir}
-                  setSaticiyasor={setSaticiyasor}
-                  setKargomodal={setKargomodal}
-                />
-                <Card
-                  siparismodalwork={siparismodalwork}
-                  setUrundegerlendir={setUrundegerlendir}
-                  setSaticiyasor={setSaticiyasor}
-                  setKargomodal={setKargomodal}
-                />
-                <View style={styles.newheadercard}>
+                {/* <View style={styles.newheadercard}>
                   <View style={styles.newheaderleft}>
                     <Text style={styles.newheaedrtext}>Yapı Sepeti</Text>
                   </View>
@@ -1033,503 +1246,320 @@ console.log(orderContent)
                       </LinearGradient>
                     </View>
                   </View>
-                </View>
-                <Card
-                  siparismodalwork={siparismodalwork}
-                  setUrundegerlendir={setUrundegerlendir}
-                  setSaticiyasor={setSaticiyasor}
-                  setKargomodal={setKargomodal}
-                />
-                <Card
-                  siparismodalwork={siparismodalwork}
-                  setUrundegerlendir={setUrundegerlendir}
-                  setSaticiyasor={setSaticiyasor}
-                  setKargomodal={setKargomodal}
-                />
-              </View>
+                </View> */}
 
-              {/* {orderProduct.map((product, index) => (
-                <View style={styles.modalcard} key={index}>
-                  <Text
-                    style={[styles.durum, { margin: 10 }]}
-                    numberOfLines={2}
+                {orderContent[0] !== undefined ? (
+                  orderContent[0].orderProducts.map((seller, index) => (
+                    <View key={index}>
+                      <View style={styles.newheadercard}>
+                        <View style={styles.newheaderleft}>
+                          <Text style={styles.newheaedrtext}>
+                            {seller.seller_info.company}
+                          </Text>
+                        </View>
+                        <View style={styles.newheaderright}>
+                          <Text style={styles.newheaderrighttext}>
+                            {seller.seller_info.title}
+                          </Text>
+
+                          {seller.status_id !== 17 ? (
+                            <View
+                              style={{
+                                flexDirection: "row",
+                                alignItems: "center",
+                                justifyContent: "center",
+                              }}
+                            >
+                              <Pressable
+                                style={{
+                                  flexDirection: "row",
+                                  alignItems: "center",
+                                  justifyContent: "center",
+                                  backgroundColor: "#fff",
+                                  padding: 10,
+                                  borderRadius: 10,
+                                }}
+                                onPress={() =>
+                                  Linking.openURL(
+                                    `${orderContent[0]?.orderInfo?.order_contract}`
+                                  )
+                                }
+                              >
+                                <Image
+                                  source={require("../../assets/icons/pdf.png")}
+                                  resizeMode="stretch"
+                                  style={{
+                                    width: 15,
+                                    height: 15,
+                                    marginRight: 5,
+                                  }}
+                                />
+                                <Text
+                                  style={{
+                                    color: "#333333",
+                                    fontSize: 14,
+                                    fontWeight: "700",
+                                  }}
+                                >
+                                  Fatura
+                                </Text>
+                              </Pressable>
+                              <LinearGradient
+                                colors={["#Ff8431", "#FF4B31"]}
+                                style={styles.newheaderbuttongradient}
+                                start={{ x: 0, y: 0.5 }}
+                                end={{ x: 1, y: 0.5 }}
+                              >
+                                <Pressable
+                                  onPress={() =>
+                                {    setiadeetmodal(true)
+                                    setSellerid(seller?.seller_info.seller_id)}
+                                  }
+                                  //   onPress={() => setModalDetay(!modalDetay)}
+                                >
+                                  <Text
+                                    style={{
+                                      color: "#fff",
+                                      fontSize: 14,
+                                      fontWeight: "700",
+                                    }}
+                                  >
+                                    İade Et
+                                  </Text>
+                                </Pressable>
+                              </LinearGradient>
+                            </View>
+                          ) : seller.status_id !== 7 ||
+                            seller.status_id !== 11 ? (
+                            <LinearGradient
+                              colors={["#Ff4242", "#D90000"]}
+                              style={styles.newheaderbuttongradient}
+                              start={{ x: 0, y: 0.5 }}
+                              end={{ x: 1, y: 0.5 }}
+                            >
+                              <Pressable
+                                onPress={() => setIptaletmodal(true)}
+                                //   onPress={() => setModalDetay(!modalDetay)}
+                              >
+                                <Text
+                                  style={{
+                                    color: "#fff",
+                                    fontSize: 14,
+                                    fontWeight: "700",
+                                  }}
+                                >
+                                  İptal Et
+                                </Text>
+                              </Pressable>
+                            </LinearGradient>
+                          ) : (
+                            <Text></Text>
+                          )}
+                        </View>
+                      </View>
+
+                      {seller.products?.map((item, secondindex) => (
+                        <Card
+                          key={secondindex}
+                          data={item}
+                          sellerinfo={seller.seller_info}
+                          siparismodalwork={siparismodalwork}
+                          setUrundegerlendir={setUrundegerlendir}
+                          setSaticiyasor={setSaticiyasor}
+                          setKargomodal={setKargomodal}
+                          setModalitem={setModalitem}
+                          kargoinfo={kargo?.find(
+                            (kar) => kar.cargokey === item.cargokey
+                          )}
+                          setUrundegerlendiritem={setUrundegerlendiritem}
+                          setSaticiitem={setSaticiitem}
+                          setProductid={setProductid}
+                          cargodetay={cargodetay}
+                          setKargoresim={setKargoresim}
+                          selectedCard={secilencardid?.includes(
+                            item.order_product_id
+                          )}
+                          secilencardid={secilencardid}
+                          setSecilencardid={setSecilencardid}
+                          iadeedilenid={iadeedilenid}
+                          setIaddeedilenid={setIaddeedilenid}
+                        />
+                      ))}
+                    </View>
+                  ))
+                ) : (
+                  <View
+                    style={{
+                      alignItems: "center",
+                      justifyContent: "center",
+                      flex: 1,
+                      height: 500,
+                    }}
                   >
-                    {product.name}
-                  </Text>
-                  <View style={styles.card}>
                     <Image
-                      source={{ uri: product.image }}
-                      resizeMode="stretch"
-                      style={{
-                        width: 65,
-                        height: 65,
-                        borderRadius: 10,
-                        marginRight: 2,
-                      }}
-                    />
-                    <View style={styles.cardbodyinfo}>
-                      <View style={styles.leftinfo}>
-                        <Text style={styles.leftinfotext}>Sipariş Adet </Text>
-                        <Text style={styles.leftinfotext}>Ürün Fiyatı</Text>
-                        <Text style={styles.leftinfotext}>Sipariş Durumu</Text>
-                        <Text style={styles.leftinfotext}>Satıcı</Text>
-                      </View>
-                      <View style={styles.rightinfo}>
-                        <Text style={styles.leftinfotext}>
-                          : {product.quantity}
-                        </Text>
-                        <Text style={styles.leftinfotext}>
-                          : {product.price}
-                        </Text>
-                        <Text style={styles.leftinfotext}>
-                          : {orderdetay.status}
-                        </Text>
-                        <Text style={styles.leftinfotext}>
-                          : {orderdetay.seller_names}
-                        </Text>
-                      </View>
-                    </View>
-                    <Image
-                      source={{ uri: product.sku_image }}
-                      resizeMode="stretch"
-                      style={{
-                        width: 60,
-                        height: 20,
-                      }}
+                      source={require("../../assets/animated/loading.gif")}
+                      style={{ width: 120, height: 120 }}
                     />
                   </View>
-
-                  <View>
-                    <View
-                      style={{
-                        backgroundColor: value,
-                        borderColor: "lightgrey",
-                        borderTopWidth: 1,
-                        marginBottom: 10,
-                        backgroundColor: "#fff",
-                      }}
-                    >
-                      <TextInput
-                        editable
-                        multiline
-                        numberOfLines={4}
-                        maxLength={40}
-                        onChangeText={(text) => onChangeText(text)}
-                        value={text}
-                        style={{ padding: 10, height: 80, color: "grey" }}
-                        placeholder="Sipariş Notu"
-                      />
-                    </View>
-                  </View>
-                  <View style={styles.modalcardfooter}>
-                    <TouchableOpacity
-                      onPress={() => setiadeetmodal(true)}
-                      style={styles.sepet}
-                    >
-                      <Text style={styles.sepettext}>İade Et</Text>
-                    </TouchableOpacity>
-
-                    <TouchableOpacity
-                      onPress={() => {
-                        setUrundegerlendir(true);
-                        getOrderById(product.order_id);
-                      }}
-                      style={styles.saticiyasor}
-                    >
-                      <Image
-                        source={require("../../assets/icons/text.png")}
-                        resizeMode="stretch"
-                        style={{
-                          width: 20,
-                          height: 20,
-                          marginRight: 5,
-                        }}
-                      />
-                      <Text style={styles.saticiyasortext}>Değerlendir</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      onPress={() => {
-                        setSaticiyasor(true);
-                        getOrderById(product.order_id);
-                      }}
-                      style={styles.saticiyasor}
-                    >
-                      <Image
-                        source={require("../../assets/icons/account/soru.png")}
-                        resizeMode="stretch"
-                        style={{
-                          width: 20,
-                          height: 20,
-                          marginRight: 5,
-                        }}
-                      />
-                      <Text style={styles.saticiyasortext}>Satıcıya Sor?</Text>
-                    </TouchableOpacity>
-                  </View>
-                </View>
-              ))} */}
+                )}
+              </View>
             </ScrollView>
           </View>
         </SafeAreaView>
+
         {/* satıcıya sor */}
-        {orderProduct?.map((order) => (
-          <Modal
-            animationType="slide"
-            transparent={true}
-            visible={saticiyasor}
-            onRequestClose={() => {
-              Alert.alert("Modal has been closed.");
-              setSaticiyasor(!saticiyasor);
-            }}
-          >
-            <View style={styles.saticiyasorview}>
-              <View style={styles.firstmodalView}>
-                <View style={[styles.flex, { width: "80%" }]}>
-                  <Image
-                    source={require("../../assets/image/home/superfiyat1.jpeg")}
-                    resizeMode="stretch"
-                    style={{
-                      width: 85,
-                      height: 85,
-                      borderRadius: 10,
-                      marginRight: 2,
-                    }}
-                  />
-                  <View style={{ marginLeft: 10 }}>
-                    <Text style={styles.urunadı}>{order.name}</Text>
-                    <View style={styles.star}>
-                      <Image
-                        source={require("../../assets/icons/star.png")}
-                        resizeMode="stretch"
-                        style={[styles.starIcon, { tintColor: "#ffd700" }]}
-                      />
-                      <Image
-                        source={require("../../assets/icons/star.png")}
-                        resizeMode="stretch"
-                        style={[styles.starIcon, { tintColor: "#ffd700" }]}
-                      />
-                      <Image
-                        source={require("../../assets/icons/star.png")}
-                        resizeMode="stretch"
-                        style={[styles.starIcon, { tintColor: "#ffd700" }]}
-                      />
-                      <Image
-                        source={require("../../assets/icons/star.png")}
-                        resizeMode="stretch"
-                        style={styles.starIcon}
-                      />
-                      <Image
-                        source={require("../../assets/icons/star.png")}
-                        resizeMode="stretch"
-                        style={styles.starIcon}
-                      />
-                      <Text>3.0</Text>
-                    </View>
-                    <Text style={styles.urunadı}>{order.price} TL</Text>
-                  </View>
-                </View>
-                <View style={{ marginTop: 20 }}>
-                  <Text style={[styles.urunadı, { alignSelf: "center" }]}>
-                    Satıcıya Sor?
+        <Modal
+          animationType="fade"
+          transparent={true}
+          visible={saticiyasor}
+          onRequestClose={() => {
+            Alert.alert("Modal has been closed.");
+            setSaticiyasor(!saticiyasor);
+          }}
+        >
+          <View style={styles.saticiyasorview}>
+            <View style={styles.firstmodalView}>
+              <View style={[styles.flex, { width: "80%" }]}>
+                <Image
+                  // source={require("../../assets/image/home/superfiyat1.jpeg")}
+                  source={{ uri: saticitem?.picture }}
+                  resizeMode="stretch"
+                  style={{
+                    width: 85,
+                    height: 85,
+                    borderRadius: 10,
+                    marginRight: 2,
+                  }}
+                />
+                <View style={{ marginLeft: 10 }}>
+                  <Text style={styles.urunadı}>
+                    {saticitem && saticitem.company}
                   </Text>
-                  <View
-                    style={{
-                      backgroundColor: value,
-                      borderColor: "lightgrey",
-                      borderWidth: 1,
-                      borderRadius: 5,
-                      marginBottom: 10,
-                      width: 300,
-                      backgroundColor: "#f5f5f5",
-                    }}
-                  >
-                    <TextInput
-                      editable
-                      multiline
-                      numberOfLines={4}
-                      maxLength={40}
-                      onChangeText={(text) => onChangeText(text)}
-                      value={text}
-                      style={{ padding: 10, height: 80, color: "grey" }}
-                      placeholder="Sorunuzu bu alana yazabilirsiniz"
+                  <View style={styles.starmodal}>
+                    <Stars
+                      default={saticitem?.rating}
+                      count={5}
+                      half={false}
+                      starSize={50}
+                      disabled={true}
+                      fullStar={
+                        <Image
+                          source={require("../../assets/icons/star.png")}
+                          resizeMode="stretch"
+                          style={[styles.starIcon, { tintColor: "#FFD700" }]}
+                        />
+                      }
+                      emptyStar={
+                        <Image
+                          source={require("../../assets/icons/star.png")}
+                          resizeMode="stretch"
+                          style={styles.starIcon}
+                        />
+                      }
                     />
+                    <Text>{saticitem?.rating}</Text>
                   </View>
+                  {/* <Text style={styles.urunadı}>21212 TL</Text> */}
                 </View>
+              </View>
+              <View style={{ marginTop: 20 }}>
+                <Text style={[styles.urunadı, { alignSelf: "center" }]}>
+                  Satıcıya Sor?
+                </Text>
                 <View
                   style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "center",
+                    backgroundColor: value,
+                    borderColor: "lightgrey",
+                    borderWidth: 1,
+                    borderRadius: 5,
+                    marginBottom: 10,
+                    width: 300,
+                    backgroundColor: "#f5f5f5",
                   }}
                 >
-                  <LinearGradient
-                    colors={["#fda13d", "#ff3d4e"]}
-                    style={styles.buttongradient}
-                    start={{ x: 0, y: 0.5 }}
-                    end={{ x: 1, y: 0.5 }}
-                  >
-                    <Pressable onPress={() => setSaticiyasor(!saticiyasor)}>
-                      <Text
-                        style={{
-                          color: "#fff",
-                          fontSize: 18,
-                          fontWeight: "700",
-                        }}
-                      >
-                        Vazgeç
-                      </Text>
-                    </Pressable>
-                  </LinearGradient>
-                  <LinearGradient
-                    colors={["#2fac66", "#009640"]}
-                    style={styles.buttongradient}
-                    start={{ x: 0, y: 0.5 }}
-                    end={{ x: 1, y: 0.5 }}
-                  >
-                    <TouchableOpacity
-                      onPress={() => {
-                        setOnaylamodal(true);
-                        postQa();
+                  <TextInput
+                    editable
+                    multiline
+                    numberOfLines={4}
+                    maxLength={40}
+                    onChangeText={(text) => onChangeText(text)}
+                    value={text}
+                    style={{ padding: 10, height: 80, color: "grey" }}
+                    placeholder="Sorunuzu bu alana yazabilirsiniz"
+                  />
+                </View>
+              </View>
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <LinearGradient
+                  colors={["#fda13d", "#ff3d4e"]}
+                  style={styles.buttongradient}
+                  start={{ x: 0, y: 0.5 }}
+                  end={{ x: 1, y: 0.5 }}
+                >
+                  <Pressable onPress={() => setSaticiyasor(!saticiyasor)}>
+                    <Text
+                      style={{
+                        color: "#fff",
+                        fontSize: 18,
+                        fontWeight: "700",
                       }}
                     >
-                      <Text
-                        style={{
-                          fontSize: 18,
-                          color: "#fff",
-                          fontWeight: "600",
-                        }}
-                      >
-                        Onayla
-                      </Text>
-                    </TouchableOpacity>
-                  </LinearGradient>
-                </View>
+                      Vazgeç
+                    </Text>
+                  </Pressable>
+                </LinearGradient>
+                <LinearGradient
+                  colors={["#2fac66", "#009640"]}
+                  style={styles.buttongradient}
+                  start={{ x: 0, y: 0.5 }}
+                  end={{ x: 1, y: 0.5 }}
+                >
+                  <TouchableOpacity onPress={() => sendSaticisoru()}>
+                    <Text
+                      style={{
+                        fontSize: 18,
+                        color: "#fff",
+                        fontWeight: "600",
+                      }}
+                    >
+                      Onayla
+                    </Text>
+                  </TouchableOpacity>
+                </LinearGradient>
               </View>
             </View>
-            <Modal
-              animationType="slide"
-              transparent={true}
-              visible={onaylaModal}
-              onRequestClose={() => {
-                Alert.alert("Modal has been closed.");
-                setOnaylamodal(!onaylaModal);
-              }}
-            >
-              <View style={styles.centeredView}>
-                <View style={styles.firstmodalView}>
-                  <Image
-                    source={require("../../assets/icons/account/thanks.png")}
-                    resizeMode="stretch"
-                    style={{
-                      width: 150,
-                      height: 65,
-                      borderRadius: 10,
-                      marginRight: 2,
-                    }}
-                  />
-                  <Text style={[styles.modalText, { marginTop: 20 }]}>
-                    Sorunuz satıcıya iletildi. Sorunuz cevaplandığında size
-                    bildirim göndereceğiz.
-                  </Text>
-                  <View
-                    style={{
-                      flexDirection: "row",
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                  >
-                    <LinearGradient
-                      colors={["#fda13d", "#ff3d4e"]}
-                      style={styles.buttongradient}
-                      start={{ x: 0, y: 0.5 }}
-                      end={{ x: 1, y: 0.5 }}
-                    >
-                      <Pressable
-                        onPress={() =>
-                          setOnaylamodal(!onaylaModal) || setSaticiyasor(false)
-                        }
-                      >
-                        <Text
-                          style={{
-                            color: "#fff",
-                            fontSize: 18,
-                            fontWeight: "700",
-                          }}
-                        >
-                          Kapat
-                        </Text>
-                      </Pressable>
-                    </LinearGradient>
-                  </View>
-                </View>
-              </View>
-            </Modal>
-          </Modal>
-        ))}
-        {/* ürün değerlendir */}
-        {orderProduct?.map((order) => (
+          </View>
           <Modal
-            animationType="slide"
+            animationType="fade"
             transparent={true}
-            visible={degerlendirmodal}
+            visible={onaylaModal}
             onRequestClose={() => {
-              setUrundegerlendir(!degerlendirmodal);
+              Alert.alert("Modal has been closed.");
+              setOnaylamodal(!onaylaModal);
             }}
           >
-            <View style={styles.urundegerlendirview}>
+            <View style={styles.centeredView}>
               <View style={styles.firstmodalView}>
-                <View style={[styles.flex, { width: "80%" }]}>
-                  <Image
-                    source={require("../../assets/image/home/superfiyat1.jpeg")}
-                    resizeMode="stretch"
-                    style={{
-                      width: 85,
-                      height: 85,
-                      borderRadius: 10,
-                      marginRight: 2,
-                    }}
-                  />
-                  <View style={{ marginLeft: 10 }}>
-                    <Text style={styles.urunadı}>{order.name}</Text>
-                    <View style={styles.star}>
-                      <Image
-                        source={require("../../assets/icons/star.png")}
-                        resizeMode="stretch"
-                        style={[styles.starIcon, { tintColor: "#ffd700" }]}
-                      />
-                      <Image
-                        source={require("../../assets/icons/star.png")}
-                        resizeMode="stretch"
-                        style={[styles.starIcon, { tintColor: "#ffd700" }]}
-                      />
-                      <Image
-                        source={require("../../assets/icons/star.png")}
-                        resizeMode="stretch"
-                        style={[styles.starIcon, { tintColor: "#ffd700" }]}
-                      />
-                      <Image
-                        source={require("../../assets/icons/star.png")}
-                        resizeMode="stretch"
-                        style={styles.starIcon}
-                      />
-                      <Image
-                        source={require("../../assets/icons/star.png")}
-                        resizeMode="stretch"
-                        style={styles.starIcon}
-                      />
-                      <Text>3.0</Text>
-                    </View>
-                    <Text style={styles.urunadı}>{order.price} TL</Text>
-                  </View>
-                </View>
-                <View style={{ marginTop: 20 }}>
-                  <Text
-                    style={[
-                      styles.urunadı,
-                      {
-                        alignSelf: "center",
-                        textAlign: "center",
-                        marginBottom: 10,
-                      },
-                    ]}
-                  >
-                    Ürünü aşağıdan puanlayabilir ve yorum yazabilirsiniz.
-                  </Text>
-                  <View
-                    style={[
-                      styles.star,
-                      { alignSelf: "center", marginBottom: 20 },
-                    ]}
-                  >
-                    <TouchableOpacity onPress={() => handleRating(1)}>
-                      <Image
-                        source={require("../../assets/icons/star.png")}
-                        resizeMode="stretch"
-                        style={[
-                          styles.starIcon,
-                          { tintColor: rating >= 1 ? "#ffd700" : "grey" },
-                        ]}
-                      />
-                    </TouchableOpacity>
-                    <TouchableOpacity onPress={() => handleRating(2)}>
-                      <Image
-                        source={require("../../assets/icons/star.png")}
-                        resizeMode="stretch"
-                        style={[
-                          styles.starIcon,
-                          { tintColor: rating >= 2 ? "#ffd700" : "grey" },
-                        ]}
-                      />
-                    </TouchableOpacity>
-                    <TouchableOpacity onPress={() => handleRating(3)}>
-                      <Image
-                        source={require("../../assets/icons/star.png")}
-                        resizeMode="stretch"
-                        style={[
-                          styles.starIcon,
-                          { tintColor: rating >= 3 ? "#ffd700" : "grey" },
-                        ]}
-                      />
-                    </TouchableOpacity>
-                    <TouchableOpacity onPress={() => handleRating(4)}>
-                      <Image
-                        source={require("../../assets/icons/star.png")}
-                        resizeMode="stretch"
-                        style={[
-                          styles.starIcon,
-                          { tintColor: rating >= 4 ? "#ffd700" : "grey" },
-                        ]}
-                      />
-                    </TouchableOpacity>
-                    <TouchableOpacity onPress={() => handleRating(5)}>
-                      <Image
-                        source={require("../../assets/icons/star.png")}
-                        resizeMode="stretch"
-                        style={[
-                          styles.starIcon,
-                          { tintColor: rating >= 5 ? "#ffd700" : "grey" },
-                        ]}
-                      />
-                    </TouchableOpacity>
-                    <Text>{rating}.0</Text>
-                  </View>
-                  <View
-                    style={{
-                      backgroundColor: value,
-                      borderColor: "lightgrey",
-                      borderWidth: 1,
-                      borderRadius: 5,
-                      marginBottom: 10,
-                      width: 300,
-                      backgroundColor: "#f5f5f5",
-                    }}
-                  >
-                    <TextInput
-                      editable
-                      multiline
-                      numberOfLines={4}
-                      maxLength={40}
-                      onChangeText={(text) => onChangeText(text)}
-                      value={text}
-                      style={{ padding: 10, height: 80, color: "grey" }}
-                      placeholder="Diğer müşterilerimizin bu ürün hakkında bilgi almasına yardımcı olabilirisiniz."
-                    />
-                  </View>
-                  <View style={styles.checkboxContainer}>
-                    <CheckBox
-                      disabled={false}
-                      value={isSelected}
-                      onValueChange={(newValue) => setSelection(newValue)}
-                      style={styles.checkbox}
-                      boxType="square"
-                    />
-                    <Text style={styles.label}>
-                      Yorumlarda ismimin gözükmesine ve yorum detaylarının site
-                      genelinde kullanılmasına izin veriyorum.Aydınlatma metnine
-                      ulaşmak için tıklayınız.
-                    </Text>
-                  </View>
-                </View>
+                <Image
+                  source={require("../../assets/icons/account/thanks.png")}
+                  resizeMode="stretch"
+                  style={{
+                    width: 150,
+                    height: 65,
+                    borderRadius: 10,
+                    marginRight: 2,
+                  }}
+                />
+                <Text style={[styles.modalText, { marginTop: 20 }]}>
+                  Sorunuz satıcıya iletildi. Sorunuz cevaplandığında size
+                  bildirim göndereceğiz.
+                </Text>
                 <View
                   style={{
                     flexDirection: "row",
@@ -1544,7 +1574,9 @@ console.log(orderContent)
                     end={{ x: 1, y: 0.5 }}
                   >
                     <Pressable
-                      onPress={() => setUrundegerlendir(!degerlendirmodal)}
+                      onPress={() =>
+                        setOnaylamodal(!onaylaModal) || setSaticiyasor(false)
+                      }
                     >
                       <Text
                         style={{
@@ -1553,101 +1585,280 @@ console.log(orderContent)
                           fontWeight: "700",
                         }}
                       >
-                        Vazgeç
+                        Kapat
                       </Text>
                     </Pressable>
-                  </LinearGradient>
-                  <LinearGradient
-                    colors={["#2fac66", "#009640"]}
-                    style={styles.buttongradient}
-                    start={{ x: 0, y: 0.5 }}
-                    end={{ x: 1, y: 0.5 }}
-                  >
-                    <TouchableOpacity
-                      onPress={() => {
-                        seDegerlendirmeOnaylamodal(true);
-                        postReview();
-                      }}
-                    >
-                      <Text
-                        style={{
-                          fontSize: 18,
-                          color: "#fff",
-                          fontWeight: "600",
-                        }}
-                      >
-                        Onayla
-                      </Text>
-                    </TouchableOpacity>
                   </LinearGradient>
                 </View>
               </View>
             </View>
-            <Modal
-              animationType="slide"
-              transparent={true}
-              visible={degerlnedironaylaModal}
-              onRequestClose={() => {
-                Alert.alert("Modal has been closed.");
-                seDegerlendirmeOnaylamodal(!degerlnedironaylaModal);
-              }}
-            >
-              <View style={styles.centeredView}>
-                <View style={styles.firstmodalView}>
-                  <Image
-                    source={require("../../assets/icons/account/thanks.png")}
-                    resizeMode="stretch"
-                    style={{
-                      width: 150,
-                      height: 65,
-                      borderRadius: 10,
-                      marginRight: 2,
-                    }}
-                  />
-                  <Text style={[styles.modalText, { marginTop: 20 }]}>
-                    Diğer müşterilerimizin bu ürün hakkında bilgi almasına katkı
-                    sağladığınız için teşekkür ederiz.
+          </Modal>
+        </Modal>
+
+        {/* ürün değerlendir */}
+
+        <Modal
+          animationType="fade"
+          transparent={true}
+          visible={degerlendirmodal}
+          onRequestClose={() => {
+            setUrundegerlendir(!degerlendirmodal);
+          }}
+        >
+          <View style={styles.urundegerlendirview}>
+            <View style={styles.firstmodalView}>
+              <View style={[styles.flex, { width: "80%" }]}>
+                <Image
+                  source={{ uri: urundegerlendriitem?.product_image }}
+                  // source={require("../../assets/image/home/superfiyat1.jpeg")}
+                  resizeMode="stretch"
+                  style={{
+                    width: 85,
+                    height: 85,
+                    borderRadius: 10,
+                    marginRight: 2,
+                  }}
+                />
+                <View style={{ marginLeft: 10 }}>
+                  <Text style={styles.urunadı}>
+                    {urundegerlendriitem?.product_name}
                   </Text>
-                  <View
-                    style={{
-                      flexDirection: "row",
-                      alignItems: "center",
-                      justifyContent: "center",
-                    }}
-                  >
-                    <LinearGradient
-                      colors={["#fda13d", "#ff3d4e"]}
-                      style={styles.buttongradient}
-                      start={{ x: 0, y: 0.5 }}
-                      end={{ x: 1, y: 0.5 }}
-                    >
-                      <Pressable
-                        onPress={() =>
-                          seDegerlendirmeOnaylamodal(!degerlnedironaylaModal) ||
-                          setUrundegerlendir(false)
-                        }
-                      >
-                        <Text
-                          style={{
-                            color: "#fff",
-                            fontSize: 18,
-                            fontWeight: "700",
-                          }}
-                        >
-                          Kapat
-                        </Text>
-                      </Pressable>
-                    </LinearGradient>
+                  <View style={styles.starmodal}>
+                    <Stars
+                      default={urundegerlendriitem?.rate}
+                      count={5}
+                      half={false}
+                      starSize={50}
+                      disabled={true}
+                      fullStar={
+                        <Image
+                          source={require("../../assets/icons/star.png")}
+                          resizeMode="stretch"
+                          style={[styles.starIcon, { tintColor: "#FFD700" }]}
+                        />
+                      }
+                      emptyStar={
+                        <Image
+                          source={require("../../assets/icons/star.png")}
+                          resizeMode="stretch"
+                          style={styles.starIcon}
+                        />
+                      }
+                    />
+                    <Text>{urundegerlendriitem?.rateCount}</Text>
                   </View>
+                  <Text style={styles.urunadı}>
+                    {urundegerlendriitem?.product_price} TL
+                  </Text>
                 </View>
               </View>
-            </Modal>
+              <View style={{ marginTop: 20 }}>
+                <Text
+                  style={[
+                    styles.urunadı,
+                    {
+                      alignSelf: "center",
+                      textAlign: "center",
+                      marginBottom: 10,
+                    },
+                  ]}
+                >
+                  Ürünü aşağıdan puanlayabilir ve yorum yazabilirsiniz.
+                </Text>
+                <View
+                  style={[
+                    styles.starmodal,
+                    { alignSelf: "center", marginBottom: 20 },
+                  ]}
+                >
+                  <Stars
+                    default={1}
+                    update={(val) => {
+                      setStarrate(val);
+                    }}
+                    count={5}
+                    half={false}
+                    starSize={50}
+                    fullStar={
+                      <Image
+                        source={require("../../assets/icons/star.png")}
+                        resizeMode="stretch"
+                        style={styles.degerlendirstarIconmodalyellow}
+                      />
+                    }
+                    emptyStar={
+                      <Image
+                        source={require("../../assets/icons/star.png")}
+                        resizeMode="stretch"
+                        style={styles.degerlendirIconmodal}
+                      />
+                    }
+                    halfStar={
+                      <Image
+                        source={require("../../assets/icons/star.png")}
+                        resizeMode="stretch"
+                        style={styles.degerlendirIconmodal}
+                      />
+                    }
+                  />
+                </View>
+                <View
+                  style={{
+                    backgroundColor: value,
+                    borderColor: "lightgrey",
+                    borderWidth: 1,
+                    borderRadius: 5,
+                    marginBottom: 10,
+                    width: 300,
+                    backgroundColor: "#f5f5f5",
+                  }}
+                >
+                  <TextInput
+                    editable
+                    multiline
+                    numberOfLines={4}
+                    maxLength={40}
+                    onChangeText={(text) => setDegerlendirtext(text)}
+                    value={degerlendirtext}
+                    style={{ padding: 10, height: 80, color: "grey" }}
+                    placeholder="Diğer müşterilerimizin bu ürün hakkında bilgi almasına yardımcı olabilirisiniz."
+                  />
+                </View>
+                <View style={styles.checkboxContainer}>
+                  <CheckBox
+                    disabled={false}
+                    value={isSelected}
+                    onValueChange={(newValue) => setSelection(newValue)}
+                    style={styles.checkbox}
+                    boxType="square"
+                  />
+                  <Text style={styles.label}>
+                    Yorumlarda ismimin gözükmesine ve yorum detaylarının site
+                    genelinde kullanılmasına izin veriyorum.Aydınlatma metnine
+                    ulaşmak için tıklayınız.
+                  </Text>
+                </View>
+              </View>
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <LinearGradient
+                  colors={["#fda13d", "#ff3d4e"]}
+                  style={styles.buttongradient}
+                  start={{ x: 0, y: 0.5 }}
+                  end={{ x: 1, y: 0.5 }}
+                >
+                  <Pressable
+                    onPress={() => setUrundegerlendir(!degerlendirmodal)}
+                  >
+                    <Text
+                      style={{
+                        color: "#fff",
+                        fontSize: 18,
+                        fontWeight: "700",
+                      }}
+                    >
+                      Vazgeç
+                    </Text>
+                  </Pressable>
+                </LinearGradient>
+                <LinearGradient
+                  colors={["#2fac66", "#009640"]}
+                  style={styles.buttongradient}
+                  start={{ x: 0, y: 0.5 }}
+                  end={{ x: 1, y: 0.5 }}
+                >
+                  <TouchableOpacity onPress={() => sendReview()}>
+                    <Text
+                      style={{
+                        fontSize: 18,
+                        color: "#fff",
+                        fontWeight: "600",
+                      }}
+                    >
+                      Onayla
+                    </Text>
+                  </TouchableOpacity>
+                </LinearGradient>
+              </View>
+            </View>
+          </View>
+          <Modal
+            animationType="fade"
+            transparent={true}
+            visible={degerlnedironaylaModal}
+            onRequestClose={() => {
+              Alert.alert("Modal has been closed.");
+              seDegerlendirmeOnaylamodal(!degerlnedironaylaModal);
+            }}
+          >
+            <View
+              style={{
+                flex: 1,
+                justifyContent: "center",
+                alignItems: "center",
+                marginBottom: 60,
+                backgroundColor: "rgba(0, 0, 0, 0.5)",
+              }}
+            >
+              <View style={styles.firstmodalView}>
+                <Image
+                  source={require("../../assets/icons/account/thanks.png")}
+                  resizeMode="stretch"
+                  style={{
+                    width: 150,
+                    height: 65,
+                    borderRadius: 10,
+                    marginRight: 2,
+                  }}
+                />
+                <Text style={[styles.modalText, { marginTop: 20 }]}>
+                  Diğer müşterilerimizin bu ürün hakkında bilgi almasına katkı
+                  sağladığınız için teşekkür ederiz.
+                </Text>
+                <View
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <LinearGradient
+                    colors={["#fda13d", "#ff3d4e"]}
+                    style={styles.buttongradient}
+                    start={{ x: 0, y: 0.5 }}
+                    end={{ x: 1, y: 0.5 }}
+                  >
+                    <Pressable
+                      onPress={() =>
+                        seDegerlendirmeOnaylamodal(!degerlnedironaylaModal) ||
+                        setUrundegerlendir(false)
+                      }
+                    >
+                      <Text
+                        style={{
+                          color: "#fff",
+                          fontSize: 18,
+                          fontWeight: "700",
+                        }}
+                      >
+                        Kapat
+                      </Text>
+                    </Pressable>
+                  </LinearGradient>
+                </View>
+              </View>
+            </View>
           </Modal>
-        ))}
+        </Modal>
 
         {/* iade et  */}
         <Modal
-          animationType="slide"
+          animationType="fade"
           transparent={true}
           visible={iadeetmodal}
           onRequestClose={() => {
@@ -1723,6 +1934,8 @@ console.log(orderContent)
                     borderBottomLeftRadius: 10,
                     color: "#333333",
                   }}
+                  value={kargonereye}
+                  onChangeText={(text) => setKargonereye(text)}
                 />
                 <Dropdown
                   style={{
@@ -1778,7 +1991,7 @@ console.log(orderContent)
                   start={{ x: 0, y: 0.5 }}
                   end={{ x: 1, y: 0.5 }}
                 >
-                  <TouchableOpacity onPress={() => setiadeonayla(true)}>
+                  <TouchableOpacity onPress={() => iadeet()}>
                     <Text
                       style={{ fontSize: 18, color: "#fff", fontWeight: "600" }}
                     >
@@ -1947,7 +2160,7 @@ console.log(orderContent)
 
         {/* iptal et */}
         <Modal
-          animationType="slide"
+          animationType="fade"
           transparent={true}
           visible={iptaletmpodal}
           onRequestClose={() => {
@@ -1981,6 +2194,20 @@ console.log(orderContent)
                 onChange={(item) => {
                   setIptalsebebi(item.value);
                 }}
+                selectedTextProps={{
+                  style: {
+                    fontSize: 12,
+                    color: "#333333",
+                  },
+                }}
+                selectedTextStyle={{
+                  fontSize: 14,
+                  color: "#333333",
+                }}
+                itemTextStyle={{
+                  color: "#333333",
+                  fontSize: 14,
+                }}
               />
               <View
                 style={{
@@ -2013,7 +2240,7 @@ console.log(orderContent)
                   start={{ x: 0, y: 0.5 }}
                   end={{ x: 1, y: 0.5 }}
                 >
-                  <TouchableOpacity onPress={() => setIptalonay(true)}>
+                  <TouchableOpacity onPress={() => iptalet()}>
                     <Text
                       style={{
                         fontSize: 18,
@@ -2274,41 +2501,7 @@ console.log(orderContent)
                   marginBottom: 10,
                 }}
               >
-                Siparişimin üzerine yazılmasını istediğim kişi isimleri
-                aşağıdaki gibidir.
-              </Text>
-              <Text
-                style={{
-                  color: "#333333",
-                  fontWeight: "500",
-                  alignSelf: "flex-start",
-                  fontSize: 14,
-                  marginTop: 5,
-                }}
-              >
-                Samed SAĞLICAN
-              </Text>
-              <Text
-                style={{
-                  color: "#333333",
-                  fontWeight: "500",
-                  alignSelf: "flex-start",
-                  fontSize: 14,
-                  marginTop: 5,
-                }}
-              >
-                Adnan GÜLTEN
-              </Text>
-              <Text
-                style={{
-                  color: "#333333",
-                  fontWeight: "500",
-                  alignSelf: "flex-start",
-                  fontSize: 14,
-                  marginTop: 5,
-                }}
-              >
-                Azade KAR
+                {modalitem}
               </Text>
             </View>
           </Pressable>
@@ -2358,8 +2551,8 @@ console.log(orderContent)
                 }}
               />
               <Image
-                // source={{ uri: product.image }}
-                source={require("../../assets/icons/hepsijet-kargo.png")}
+                source={{ uri: kargoResim && kargoResim }}
+                // source={require("../../assets/icons/hepsijet-kargo.png")}
                 resizeMode="stretch"
                 style={{
                   width: 85,
@@ -2368,17 +2561,59 @@ console.log(orderContent)
                   alignSelf: "center",
                 }}
               />
-              <Image
-                // source={{ uri: product.image }}
-                source={require("../../assets/icons/siparisalindi.png")}
-                resizeMode="stretch"
-                style={{
-                  width: 280,
-                  height: 200,
-                  zIndex: 1,
-                  alignSelf: "center",
-                }}
-              />
+
+              {altkardodetay?.cargo_stage === "Kargoda" && (
+                <Image
+                  // source={{ uri: product.image }}
+                  source={require("../../assets/icons/kargoda.png")}
+                  resizeMode="stretch"
+                  style={{
+                    width: 280,
+                    height: 200,
+                    zIndex: 1,
+                    alignSelf: "center",
+                  }}
+                />
+              )}
+              {altkardodetay?.cargo_stage === "Hazırlanıyor" && (
+                <Image
+                  // source={{ uri: product.image }}
+                  source={require("../../assets/icons/hazirlaniyor.png")}
+                  resizeMode="stretch"
+                  style={{
+                    width: 280,
+                    height: 200,
+                    zIndex: 1,
+                    alignSelf: "center",
+                  }}
+                />
+              )}
+              {altkardodetay?.cargo_stage === "Teslim Edildi" && (
+                <Image
+                  // source={{ uri: product.image }}
+                  source={require("../../assets/icons/teslimedildi.png")}
+                  resizeMode="stretch"
+                  style={{
+                    width: 280,
+                    height: 200,
+                    zIndex: 1,
+                    alignSelf: "center",
+                  }}
+                />
+              )}
+              {altkardodetay?.cargo_stage === "Sipariş Alındı" && (
+                <Image
+                  // source={{ uri: product.image }}
+                  source={require("../../assets/icons/siparisalindi.png")}
+                  resizeMode="stretch"
+                  style={{
+                    width: 280,
+                    height: 200,
+                    zIndex: 1,
+                    alignSelf: "center",
+                  }}
+                />
+              )}
               <View
                 style={{
                   borderWidth: 1,
@@ -2396,13 +2631,21 @@ console.log(orderContent)
                     <Text style={styles.leftinfotext}>Teslim Alan</Text>
                   </View>
                   <View style={{ width: "70%", marginLeft: 5 }}>
-                    <Text style={styles.rightinfotext}>: Samed SAĞLICAN</Text>
                     <Text style={styles.rightinfotext}>
-                      : Parsana Mah.Zümrütova Sk.No:1/2 Selçuklu/KONYA
+                      : {altkardodetay?.customer_name}
                     </Text>
-                    <Text style={styles.rightinfotext}>: 5</Text>
-                    <Text style={styles.rightinfotext}>: 11212 TL</Text>
-                    <Text style={styles.rightinfotext}>: 122323 TL</Text>
+                    <Text numberOfLines={1} style={styles.rightinfotext}>
+                      : {altkardodetay?.shipping_addr}
+                    </Text>
+                    <Text style={styles.rightinfotext}>
+                      : {altkardodetay?.telephone}
+                    </Text>
+                    <Text style={styles.rightinfokargodurumutext}>
+                      : {altkardodetay?.cargo_status}
+                    </Text>
+                    <Text style={styles.rightinfotext}>
+                      : {altkardodetay?.receiver_name}
+                    </Text>
                   </View>
                 </View>
               </View>
@@ -2420,9 +2663,11 @@ console.log(orderContent)
                     <Text style={styles.leftinfotext}>Gönderici Adresi</Text>
                   </View>
                   <View style={{ width: "70%", marginLeft: 5 }}>
-                    <Text style={styles.rightinfotext}>: Herapor Pompa</Text>
                     <Text style={styles.rightinfotext}>
-                      : Parsana Mah.Zümrütova Sk.No:1/2 Selçuklu/KONYA
+                      :{altkardodetay?.sender_name}
+                    </Text>
+                    <Text numberOfLines={1} style={styles.rightinfotext}>
+                      : {altkardodetay?.sender_addr}
                     </Text>
                   </View>
                 </View>
@@ -2479,22 +2724,28 @@ console.log(orderContent)
               <View style={styles.priceDetailInfo}>
                 <View style={styles.priceDetailInfoExtra}>
                   <Text style={styles.priceDetailInfoExtralabel}>Kargo</Text>
-                  <Text style={styles.priceDetailInfoExtraprice}>+12 TL</Text>
+                  <Text style={styles.priceDetailInfoExtraprice}>
+                    +{orderContent[0]?.orderInfo?.shipping_price} TL
+                  </Text>
                 </View>
 
                 <View style={styles.priceDetailInfoExtra}>
                   <Text style={styles.priceDetailInfoExtralabel}>Ürünler</Text>
-                  <Text style={styles.priceDetailInfoExtraprice}>123 TL</Text>
+                  <Text style={styles.priceDetailInfoExtraprice}>
+                    {orderContent[0]?.orderInfo?.total} TL
+                  </Text>
                 </View>
               </View>
               <View style={styles.kuponcontainer}>
                 <Text style={styles.priceDetailInfoExtralabel}>Kupon</Text>
-                <Text style={styles.kupon}>-100</Text>
+                <Text style={styles.kupon}>
+                  - {orderContent[0]?.orderInfo?.coupon_discount}{" "}
+                </Text>
               </View>
             </View>
           </Pressable>
         </Modal>
-
+        {/* footer */}
         <View style={styles.footer}>
           <View style={{ marginBottom: 10, marginLeft: 10 }}>
             <TouchableOpacity onPress={() => setPriceModal(!priceModal)}>
@@ -2504,7 +2755,9 @@ console.log(orderContent)
               style={styles.flex}
               onPress={() => setPriceModal(!priceModal)}
             >
-              <Text style={styles.price}>123456 TL</Text>
+              <Text style={styles.price}>
+                {orderContent[0]?.orderInfo?.total} TL
+              </Text>
 
               <Image
                 source={
@@ -2682,11 +2935,23 @@ const styles = StyleSheet.create({
     color: "#333333",
     marginBottom: 8,
   },
+  leftinfoadrestext: {
+    fontSize: 14,
+    fontWeight: "600",
+    color: "#333333",
+    marginBottom: 12,
+  },
   rightinfotext: {
     fontSize: 14,
     fontWeight: "400",
     color: "#333333",
     marginBottom: 8,
+  },
+  rightinfokargodurumutext: {
+    fontSize: 14,
+    fontWeight: "500",
+    color: "#ff6000",
+    marginBottom: 12,
   },
   durum: {
     fontSize: 14,
@@ -2866,24 +3131,28 @@ const styles = StyleSheet.create({
   },
   centeredView: {
     flex: 1,
-    justifyContent: "flex-end",
-    // alignItems: "center",
+    justifyContent: "center",
+    alignItems: "center",
     marginBottom: 60,
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
   },
   iptalmodalview: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
   },
   saticiyasorview: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
   },
   urundegerlendirview: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
   },
   ortamodalView: {
     // margin: 20,
@@ -3206,6 +3475,29 @@ const styles = StyleSheet.create({
     elevation: 2,
     // margin: 5,
     marginBottom: 10,
+  },
+  starmodal: {
+    flexDirection: "row",
+    marginBottom: 5,
+  },
+  starIconmodal: {
+    tintColor: "darkgrey",
+    width: 15,
+    height: 15,
+    marginRight: 5,
+  },
+  degerlendirIconmodal: {
+    tintColor: "darkgrey",
+    width: 25,
+    height: 25,
+    marginRight: 5,
+  },
+  degerlendirstarIconmodalyellow: {
+    tintColor: "darkgrey",
+    width: 25,
+    height: 25,
+    marginRight: 5,
+    tintColor: "#FFD700",
   },
 });
 

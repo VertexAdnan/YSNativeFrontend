@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import {
   View,
   StyleSheet,
@@ -12,6 +12,7 @@ import {
 import LinearGradient from "react-native-linear-gradient";
 import MaskInput from "react-native-mask-input";
 import { Dropdown } from "react-native-element-dropdown";
+import { AuthContext } from "../../context/AuthContext";
 
 const data = [
   { label: "Siparişiniz Alındı", value: "1" },
@@ -32,7 +33,9 @@ const BildirimlerScreen = ({ navigation }) => {
   const [date, setDate] = useState("");
   const [siparisdurum, setSiparisdurum] = useState("");
   const [list, setList] = useState(null);
-  const customer_id = 1;
+  const { userInfo } = useContext(AuthContext);
+  // const customer_id = 3356;
+  const customer_id = userInfo?.customer_id;
   const viewed = "ANY";
 
   const getNotifications = async () => {
@@ -64,8 +67,8 @@ const BildirimlerScreen = ({ navigation }) => {
 
   const handleSearch = (text, date) => {
     const originalDate = date;
-    const dateParts = originalDate.split("-"); 
-    const newDate = `${dateParts[2]}-${dateParts[1]}-${dateParts[0]}`; 
+    const dateParts = originalDate.split("-");
+    const newDate = `${dateParts[2]}-${dateParts[1]}-${dateParts[0]}`;
 
     const filteredList = notifications?.filter((item) => {
       const searcedText = text.toLowerCase();
@@ -177,8 +180,9 @@ const BildirimlerScreen = ({ navigation }) => {
         </View>
       </View>
       <ScrollView style={styles.body}>
-        {list !== null
-          ? list.map((notification) => {
+        {notifications[0] !== undefined ? (
+          list !== null ? (
+            list.map((notification) => {
               if (notification.type === "default") {
                 // sipariş bildirimi
                 return (
@@ -262,7 +266,8 @@ const BildirimlerScreen = ({ navigation }) => {
                 );
               }
             })
-          : notifications.map((notification) => {
+          ) : (
+            notifications.map((notification) => {
               if (notification.type === "default") {
                 // sipariş bildirimi
                 return (
@@ -345,7 +350,24 @@ const BildirimlerScreen = ({ navigation }) => {
                   </View>
                 );
               }
-            })}
+            })
+          )
+        ) : (
+          <View
+            style={{
+              flex: 1,
+              alignItems: "center",
+              justifyContent: "center",
+              height: 500,
+            }}
+          >
+            <Image
+              style={{ width: 50, height: 50 }}
+              source={require("../../assets/icons/no_data.png")}
+              resizeMode="stretch"
+            />
+          </View>
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -408,6 +430,7 @@ const styles = StyleSheet.create({
   },
   dateinput: {
     padding: 13,
+    height: 45,
   },
   genderdropdown: {
     height: 45,

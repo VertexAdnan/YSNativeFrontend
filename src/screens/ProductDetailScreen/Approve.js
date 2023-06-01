@@ -19,7 +19,7 @@ const Approve = ({navigation,setModalVisible,setModalVisibleQ}) => {
   
   return (
     <View style={styles.container}>
-        <View style={{paddingVertical:30,borderWidth:1,borderColor:"#e6e6e6",borderRadius:5}}>
+        <View style={{paddingVertical:30,borderWidth:1,borderColor:"#e6e6e6",borderRadius:10}}>
         <Image
                 source={require('../../assets/icons/thanks.png')}
                 resizeMode="cover"
@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
     // flex: 1,
     borderWidth: 1,
     borderColor: 'grey',
-   
+    borderRadius:10,   
     justifyContent:"center",
     alignItems:"center",
 
@@ -94,7 +94,7 @@ const styles = StyleSheet.create({
   container2: {
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 16,
+    paddingHorizontal: 16,
   },
 
   buton_container:{
@@ -112,12 +112,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     marginLeft: 10,
   },
-  starIcon: {
-    tintColor: 'darkgrey',
-    width: 15,
-    height: 15,
-    marginRight: 5,
-  },
+  // starIcon: {
+  //   tintColor: 'darkgrey',
+  //   width: 15,
+  //   height: 15,
+  //   marginRight: 5,
+  // },
   favoritebuton: {
     position: 'absolute',
     top: 0,
@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
   starIcon: {
     alignSelf:"center",
     resizeMode:"contain",
-    width:100
+    width:140,
 
   },
 });

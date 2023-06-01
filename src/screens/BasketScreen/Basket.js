@@ -121,7 +121,27 @@ const Basket = ({ navigation }) => {
     }
   };
 
-  console.log(userInfo)
+//   ---------------------------------------
+//   API URL:order/createOrder
+//   TYPE:POST
+// ---------------------------------------
+// REQUEST:{
+// customer_id (yoksa urlnin sonuna ?cart_id verilecek)
+// coupon_ids:[ ], (seçilen kuponlar) optional 
+// user_coupon_id: (secilen harca kazan kuponu) optional
+
+// //kart bilgileri
+// bank: banka idsi
+// firstname
+// lastname
+// telephone
+// cart_number
+// cvv
+// year
+// month
+// company (optional)
+
+// }
   return (
     <SafeAreaView style={styles.container}>
       <LinearGradient

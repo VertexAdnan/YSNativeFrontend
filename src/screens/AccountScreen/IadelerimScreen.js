@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useContext } from "react";
 import {
   View,
   StyleSheet,
@@ -11,8 +11,12 @@ import {
   Modal,
   Pressable,
   Alert,
+  ActivityIndicator,
 } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
+import Stars from "react-native-stars";
+import { AuthContext } from "../../context/AuthContext";
+import CheckBox from "@react-native-community/checkbox";
 
 const hizlifiltre = [
   { label: "İptallerim", value: 0 },
@@ -34,6 +38,15 @@ const IadelerimScreen = ({ navigation }) => {
   const [filtre, setFiltre] = useState(0);
   const [alttagid, setAlttagid] = useState("");
   const [detay, setDetay] = useState([]);
+  const [degerlendirmodal, setUrundegerlendir] = useState(false);
+  const [degerlnedironaylaModal, seDegerlendirmeOnaylamodal] = useState(false);
+  const [modalItem, setModalitem] = useState(null);
+  const [isSelected, setSelection] = useState(false);
+  const [isLoading, setIsloading] = useState(false);
+  const [starrate, setStarrate] = useState(0);
+  const { userInfo } = useContext(AuthContext);
+  const customer_id = 3356;
+  // const customer_id = userInfo?.customer_id;
 
   // const [urunInfo, setUruninfo] = useState([]);
 
@@ -52,7 +65,6 @@ const IadelerimScreen = ({ navigation }) => {
 
   // listeyi getirmek için
   const [returnData, setReturnData] = useState([]);
-  const customer_id = 3356;
 
   // ---İPTAL VE İADE DETAY---
   // -------------------------
@@ -115,9 +127,9 @@ const IadelerimScreen = ({ navigation }) => {
   function postQa() {
     const request = {
       customer_id: { customer_id },
-      seller_id: modalData?.seller_id,
+      seller_id: 1,
       message: text,
-      product_id: modalData?.product_id, //OPTIONAL
+      product_id: 1, //OPTIONAL
     };
     //  API URL:qa/addquestion
     fetch("https://webv1.yapisepeti.com.tr/qa/addquestion", {
@@ -135,13 +147,96 @@ const IadelerimScreen = ({ navigation }) => {
       })
       .then((data) => {
         setQa(data);
-        console.log(qa);
-        console.log(text);
+        onChangeText("");
       })
       .catch((error) => {
         console.error(error);
       });
   }
+
+  const addBasket = async (id) => {
+    console.log(id);
+    try {
+      const response = await fetch(
+        `https://webv1.yapisepeti.com.tr/cart/addToCart/${id}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            customer_id: userInfo?.customer_id,
+            sku_id: "",
+            quantity: 1,
+          }),
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+
+      const result = await response.json();
+      console.log(result);
+    } catch (error) {
+      console.log("addBasket  " + error);
+    }
+  };
+  const sendReview = async () => {
+    console.log("send çalıştı");
+    if (text === "" && starrate === 0) {
+      Alert.alert("Yapı Sepeti", "Lütfen boş alanları doldurunuz!");
+    } else {
+      setIsloading(true);
+      try {
+        const response = await fetch(
+          `https://webv1.yapisepeti.com.tr/review/addtoproduct/?customer_id=${customer_id}`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/json",
+            },
+            body: JSON.stringify({
+              product_id: modalItem?.product_id,
+              review: text,
+              rate: starrate,
+              perm: isSelected,
+            }),
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error(`Error! status: ${response.status}`);
+        }
+
+        const result = await response.json();
+        console.log(result);
+        if (result) {
+          seDegerlendirmeOnaylamodal(true);
+          setIsloading(false);
+          onChangeText("");
+          setSelection(false)
+          setStarrate(0)
+        } else {
+          Alert.alert("Yapı Sepeti", "Bir hata oluştu!");
+          setIsloading(false);
+          seDegerlendirmeOnaylamodal(false);
+          onChangeText("");
+          setSelection(false)
+          setStarrate(0)
+        }
+      } catch (error) {
+        setIsloading(false);
+        seDegerlendirmeOnaylamodal(false);
+        console.log("sendReview  " + error);
+        Alert.alert("Yapı Sepeti", "Bir hata oluştu!");
+        onChangeText("");
+        setSelection(false)
+        setStarrate(0)
+      }
+    }
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -199,7 +294,7 @@ const IadelerimScreen = ({ navigation }) => {
             marginBottom: 50,
           }}
         >
-          {returnData ? (
+          {returnData[0] !== undefined ? (
             filteredData[0] !== undefined ? (
               filteredData.map((data, index) => (
                 <View key={index} style={styles.card}>
@@ -543,9 +638,7 @@ const IadelerimScreen = ({ navigation }) => {
                       color: "#333333",
                       fontWeight: "600",
                     }}
-                  >
-                    {/* {sellers?.seller[0]?.company} */}
-                  </Text>
+                  ></Text>
                   <LinearGradient
                     colors={["#3AADFC", "#3A83FC"]}
                     style={styles.saticiyasorgradient}
@@ -638,7 +731,11 @@ const IadelerimScreen = ({ navigation }) => {
                         start={{ x: 0, y: 0.5 }}
                         end={{ x: 1, y: 0.5 }}
                       >
-                        <TouchableOpacity>
+                        <TouchableOpacity
+                          onPress={() =>
+                            setUrundegerlendir(true) || setModalitem(item)
+                          }
+                        >
                           <Text style={styles.sepettext}>Değerlendir</Text>
                         </TouchableOpacity>
                       </LinearGradient>
@@ -648,7 +745,9 @@ const IadelerimScreen = ({ navigation }) => {
                         start={{ x: 0, y: 0.5 }}
                         end={{ x: 1, y: 0.5 }}
                       >
-                        <TouchableOpacity>
+                        <TouchableOpacity
+                          onPress={() => addBasket(item.product_id)}
+                        >
                           <Text style={styles.sepettext}>Sepete Ekle</Text>
                         </TouchableOpacity>
                       </LinearGradient>
@@ -673,7 +772,7 @@ const IadelerimScreen = ({ navigation }) => {
             {detay && (
               <View style={styles.firstmodalView}>
                 <View style={[styles.flex, { width: "80%" }]}>
-                  <Image
+                  {/* <Image
                     source={require("../../assets/image/home/superfiyat1.jpeg")}
                     resizeMode="stretch"
                     style={{
@@ -682,72 +781,35 @@ const IadelerimScreen = ({ navigation }) => {
                       borderRadius: 10,
                       marginRight: 2,
                     }}
-                  />
+                  /> */}
                   <View style={{ marginLeft: 10 }}>
                     <Text style={styles.urunadı}>
-                      {modalData?.product_name}
+                      {detay[0]?.seller_info[0]?.company}
                     </Text>
-                    <View style={styles.star}>
-                      <Image
-                        source={require("../../assets/icons/star.png")}
-                        resizeMode="stretch"
-                        style={[
-                          styles.starIcon,
-                          {
-                            tintColor:
-                              modalData?.rate >= 1 ? "#ffd700" : "grey",
-                          },
-                        ]}
+                    <View style={styles.starmodal}>
+                      <Stars
+                        default={detay[0]?.seller_info[0]?.rating}
+                        count={5}
+                        half={false}
+                        starSize={50}
+                        disabled={true}
+                        fullStar={
+                          <Image
+                            source={require("../../assets/icons/star.png")}
+                            resizeMode="stretch"
+                            style={[styles.starIcon, { tintColor: "#FFD700" }]}
+                          />
+                        }
+                        emptyStar={
+                          <Image
+                            source={require("../../assets/icons/star.png")}
+                            resizeMode="stretch"
+                            style={styles.starIcon}
+                          />
+                        }
                       />
-                      <Image
-                        source={require("../../assets/icons/star.png")}
-                        resizeMode="stretch"
-                        style={[
-                          styles.starIcon,
-                          {
-                            tintColor:
-                              modalData?.rate >= 2 ? "#ffd700" : "grey",
-                          },
-                        ]}
-                      />
-                      <Image
-                        source={require("../../assets/icons/star.png")}
-                        resizeMode="stretch"
-                        style={[
-                          styles.starIcon,
-                          {
-                            tintColor:
-                              modalData?.rate >= 3 ? "#ffd700" : "grey",
-                          },
-                        ]}
-                      />
-                      <Image
-                        source={require("../../assets/icons/star.png")}
-                        resizeMode="stretch"
-                        style={[
-                          styles.starIcon,
-                          {
-                            tintColor:
-                              modalData?.rate >= 4 ? "#ffd700" : "grey",
-                          },
-                        ]}
-                      />
-                      <Image
-                        source={require("../../assets/icons/star.png")}
-                        resizeMode="stretch"
-                        style={[
-                          styles.starIcon,
-                          {
-                            tintColor:
-                              modalData?.rate >= 5 ? "#ffd700" : "grey",
-                          },
-                        ]}
-                      />
-                      <Text>{modalData?.rate}</Text>
+                      <Text> {detay[0]?.seller_info[0]?.rating} </Text>
                     </View>
-                    <Text style={styles.urunadı}>
-                      {modalData?.product_price} TL
-                    </Text>
                   </View>
                 </View>
                 <View style={{ marginTop: 20 }}>
@@ -870,6 +932,269 @@ const IadelerimScreen = ({ navigation }) => {
                     <Pressable
                       onPress={() =>
                         setOnaylamodal(!onaylaModal) || setSaticiyasor(false)
+                      }
+                    >
+                      <Text
+                        style={{
+                          color: "#fff",
+                          fontSize: 18,
+                          fontWeight: "700",
+                        }}
+                      >
+                        Kapat
+                      </Text>
+                    </Pressable>
+                  </LinearGradient>
+                </View>
+              </View>
+            </View>
+          </Modal>
+        </Modal>
+        {/* ürün değerlendir */}
+        <Modal
+          animationType="fade"
+          transparent={true}
+          visible={degerlendirmodal}
+          onRequestClose={() => {
+            Alert.alert("Modal has been closed.");
+            setUrundegerlendir(!degerlendirmodal);
+          }}
+        >
+          <View style={styles.centeredView}>
+            <View style={styles.firstmodalView}>
+              <View style={[styles.flex, { width: "80%" }]}>
+                <Image
+                  // source={require("../../assets/image/home/superfiyat1.jpeg")}
+                  source={{ uri: modalItem && modalItem?.product_image }}
+                  resizeMode="stretch"
+                  style={{
+                    width: 85,
+                    height: 85,
+                    borderRadius: 10,
+                    marginRight: 2,
+                  }}
+                />
+                <View style={{ marginLeft: 10 }}>
+                  <Text style={styles.urunadı}>
+                    {modalItem && modalItem.product_name}
+                  </Text>
+                  <View style={styles.starmodal}>
+                    <Stars
+                      default={modalItem && modalItem.rating}
+                      count={5}
+                      half={false}
+                      starSize={50}
+                      disabled={true}
+                      fullStar={
+                        <Image
+                          source={require("../../assets/icons/star.png")}
+                          resizeMode="stretch"
+                          style={[styles.starIcon, { tintColor: "#FFD700" }]}
+                        />
+                      }
+                      emptyStar={
+                        <Image
+                          source={require("../../assets/icons/star.png")}
+                          resizeMode="stretch"
+                          style={styles.starIcon}
+                        />
+                      }
+                    />
+                    <Text>{modalItem && modalItem.rating}</Text>
+                  </View>
+                </View>
+              </View>
+              <View style={{ marginTop: 20 }}>
+                <Text
+                  style={[
+                    styles.urunadı,
+                    {
+                      alignSelf: "center",
+                      textAlign: "center",
+                      marginBottom: 10,
+                    },
+                  ]}
+                >
+                  Ürünü aşağıdan puanlayabilir ve yorum yazabilirsiniz.
+                </Text>
+                <View
+                  style={[
+                    styles.starmodal,
+                    { alignSelf: "center", marginBottom: 20 },
+                  ]}
+                >
+                  <Stars
+                    default={1}
+                    update={(val) => {
+                      setStarrate(val);
+                    }}
+                    count={5}
+                    half={false}
+                    starSize={50}
+                    fullStar={
+                      <Image
+                        source={require("../../assets/icons/star.png")}
+                        resizeMode="stretch"
+                        style={styles.degerlendirstarIconmodalyellow}
+                      />
+                    }
+                    emptyStar={
+                      <Image
+                        source={require("../../assets/icons/star.png")}
+                        resizeMode="stretch"
+                        style={styles.degerlendirIconmodal}
+                      />
+                    }
+                    halfStar={
+                      <Image
+                        source={require("../../assets/icons/star.png")}
+                        resizeMode="stretch"
+                        style={styles.degerlendirIconmodal}
+                      />
+                    }
+                  />
+                </View>
+                <View
+                  style={{
+                    backgroundColor: value,
+                    borderColor: "lightgrey",
+                    borderWidth: 1,
+                    borderRadius: 5,
+                    marginBottom: 10,
+                    width: 300,
+                    backgroundColor: "#f5f5f5",
+                  }}
+                >
+                  <TextInput
+                    editable
+                    multiline
+                    numberOfLines={4}
+                    maxLength={40}
+                    onChangeText={(text) => onChangeText(text)}
+                    value={text}
+                    style={{ padding: 10, height: 80, color: "grey" }}
+                    placeholder="Diğer müşterilerimizin bu ürün hakkında bilgi almasına yardımcı olabilirisiniz."
+                  />
+                </View>
+                <View style={styles.checkboxContainer}>
+                  <CheckBox
+                    disabled={false}
+                    value={isSelected}
+                    onValueChange={(newValue) => setSelection(newValue)}
+                    style={styles.checkbox}
+                    boxType="square"
+                    onTintColor={isSelected ? "#ff6000" : "grey"}
+                    onCheckColor={isSelected ? "#ff6000" : "grey"}
+                  />
+                  <Text
+                    style={{
+                      color: "#333333",
+                      fontSize: 14,
+                      fontWeight: "600",
+                    }}
+                  >
+                    Yorumlarda ismimin gözükmesine ve yorum detaylarının site
+                    genelinde kullanılmasına izin veriyorum.Aydınlatma metnine
+                    ulaşmak için tıklayınız.
+                  </Text>
+                </View>
+              </View>
+              <View
+                style={{
+                  flexDirection: "row",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <LinearGradient
+                  colors={["#Ff8431", "#FF4B31"]}
+                  style={styles.buttongradient}
+                  start={{ x: 0, y: 0.5 }}
+                  end={{ x: 1, y: 0.5 }}
+                >
+                  <TouchableOpacity
+                    onPress={() => setUrundegerlendir(!degerlendirmodal)}
+                  >
+                    <Text
+                      style={{
+                        fontSize: 16,
+                        color: "#fff",
+                        fontWeight: "600",
+                      }}
+                    >
+                      Kapat
+                    </Text>
+                  </TouchableOpacity>
+                </LinearGradient>
+                <LinearGradient
+                  colors={["#28E884", "#28A884"]}
+                  style={styles.buttongradient}
+                  start={{ x: 0, y: 0.5 }}
+                  end={{ x: 1, y: 0.5 }}
+                >
+                  <TouchableOpacity onPress={() => sendReview()}>
+                    {isLoading ? (
+                      <ActivityIndicator size="small" color="#fff" />
+                    ) : (
+                      <Text
+                        style={{
+                          fontSize: 16,
+                          color: "#fff",
+                          fontWeight: "600",
+                        }}
+                      >
+                        Onayla
+                      </Text>
+                    )}
+                  </TouchableOpacity>
+                </LinearGradient>
+              </View>
+            </View>
+          </View>
+          <Modal
+            animationType="slide"
+            transparent={true}
+            visible={degerlnedironaylaModal}
+            onRequestClose={() => {
+              Alert.alert("Modal has been closed.");
+              seDegerlendirmeOnaylamodal(!degerlnedironaylaModal);
+            }}
+          >
+            <View style={styles.centeredView}>
+              <View style={styles.firstmodalView}>
+                <Image
+                  source={require("../../assets/icons/account/thanks.png")}
+                  resizeMode="stretch"
+                  style={{
+                    width: 150,
+                    height: 65,
+                    borderRadius: 10,
+                    marginRight: 2,
+                  }}
+                />
+                <Text
+                  style={{ marginTop: 20, textAlign: "center", lineHeight: 25 }}
+                >
+                  Diğer müşterilerimizin bu ürün hakkında bilgi almasına katkı
+                  sağladığınız için teşekkür ederiz.
+                </Text>
+                <View
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <LinearGradient
+                    colors={["#fda13d", "#ff3d4e"]}
+                    style={styles.buttongradient}
+                    start={{ x: 0, y: 0.5 }}
+                    end={{ x: 1, y: 0.5 }}
+                  >
+                    <Pressable
+                      onPress={() =>
+                        seDegerlendirmeOnaylamodal(!degerlnedironaylaModal) ||
+                        setUrundegerlendir(false)
                       }
                     >
                       <Text
@@ -1068,7 +1393,22 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    marginTop: 22,
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
+  },
+  firstmodalView: {
+    margin: 20,
+    backgroundColor: "white",
+    borderRadius: 20,
+    padding: 35,
+    alignItems: "center",
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
   },
   firstmodalView: {
     margin: 20,
@@ -1089,7 +1429,7 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     width: 100,
     alignItems: "center",
-    borderRadius: 5,
+    borderRadius: 10,
     shadowColor: "#000",
     shadowOffset: {
       width: 0,
@@ -1223,6 +1563,39 @@ const styles = StyleSheet.create({
   kargoicon: {
     width: 55,
     height: 35,
+    marginRight: 10,
+  },
+  starmodal: {
+    flexDirection: "row",
+    marginBottom: 5,
+  },
+  starIconmodal: {
+    tintColor: "darkgrey",
+    width: 15,
+    height: 15,
+    marginRight: 5,
+  },
+  degerlendirIconmodal: {
+    tintColor: "darkgrey",
+    width: 25,
+    height: 25,
+    marginRight: 5,
+  },
+  degerlendirstarIconmodalyellow: {
+    tintColor: "darkgrey",
+    width: 25,
+    height: 25,
+    marginRight: 5,
+    tintColor: "#FFD700",
+  },
+  checkboxContainer: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    marginTop: 10,
+  },
+  checkbox: {
+    width: 20,
+    height: 20,
     marginRight: 10,
   },
 });

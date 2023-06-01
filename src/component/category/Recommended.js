@@ -1,9 +1,10 @@
 import react from "react";
-import { View, Text, StyleSheet, Image, TouchableOpacity } from "react-native";
+import { View, Text, StyleSheet, Image, TouchableOpacity, ScrollView } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 
-const Recommended = ({ data, userInfo }) => {
+const Recommended = ({ data, userInfo, dataO}) => {
   const navigation = useNavigation();
+
   const addBasket = async (id) => {
     try {
       const response = await fetch(
@@ -33,14 +34,15 @@ const Recommended = ({ data, userInfo }) => {
   };
 
   return (
+    <ScrollView horizontal style={{flex:1}}>
     <View>
-      {data && (
+      {data ? (
         <TouchableOpacity
           onPress={() =>
             navigation.navigate("Category", {
               screen: "Urun Detayı",
               params: {
-                id: data.product_id,
+                id: data?.product_id,
               },
             })
           }
@@ -52,15 +54,15 @@ const Recommended = ({ data, userInfo }) => {
             style={styles.sliderImage}
           />
           <Text numberOfLines={2} style={styles.productname}>
-            {data.name}
+            {data?.name}
           </Text>
 
           <View style={styles.discount}>
             <Text numberOfLines={1} style={styles.firstDiscountext}>
-              {data.price} TL{" "}
+              {data?.price} TL{" "}
             </Text>
             <Text numberOfLines={1} style={styles.secondDiscountext}>
-              %{data.discountRate}{" "}
+              %{data?.discountRate}{" "}
               <Image
                 source={require("../../assets/icons/bottomarrow.png")}
                 resizeMode="stretch"
@@ -70,10 +72,55 @@ const Recommended = ({ data, userInfo }) => {
           </View>
 
           <Text numberOfLines={1} style={styles.price}>
-            {data.special} TL
+            {data?.special} TL
           </Text>
           <TouchableOpacity
-            onPress={() => addBasket(data.product_id)}
+            onPress={() => addBasket(data?.product_id)}
+            style={styles.addBasket}
+          >
+            <Text>SEPETE EKLE</Text>
+          </TouchableOpacity>
+        </TouchableOpacity>
+      ) : dataO && (
+        <TouchableOpacity
+          onPress={() =>
+            navigation.navigate("Category", {
+              screen: "Urun Detayı",
+              params: {
+                id: dataO?.product_id,
+              },
+            })
+          }
+          style={styles.slide}
+        >
+          <Image
+            source={{ uri: dataO.image }}
+            resizeMode="cover"
+            style={styles.sliderImage}
+          />
+          <Text numberOfLines={2} style={styles.productname}>
+            {dataO?.name}
+          </Text>
+
+          <View style={styles.discount}>
+            <Text numberOfLines={1} style={styles.firstDiscountext}>
+              {dataO?.price} TL{" "}
+            </Text>
+            <Text numberOfLines={1} style={styles.secondDiscountext}>
+              %{dataO?.discountRate}{" "}
+              <Image
+                source={require("../../assets/icons/bottomarrow.png")}
+                resizeMode="stretch"
+                style={styles.bottomarrow}
+              />
+            </Text>
+          </View>
+
+          <Text numberOfLines={1} style={styles.price}>
+            {dataO?.special} TL
+          </Text>
+          <TouchableOpacity
+            onPress={() => addBasket(dataO?.product_id)}
             style={styles.addBasket}
           >
             <Text>SEPETE EKLE</Text>
@@ -81,6 +128,7 @@ const Recommended = ({ data, userInfo }) => {
         </TouchableOpacity>
       )}
     </View>
+    </ScrollView>
   );
 };
 
@@ -123,13 +171,15 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     //   marginTop: 10,
     //   marginLeft: 10,
+    width:"100%"
+    
   },
   firstDiscountext: {
     color: "darkgrey",
-    marginRight: 5,
     color: "darkgrey",
     textDecorationLine: "line-through",
     fontSize: 14,
+    flex:4
   },
   bottomarrow: {
     width: 10,
@@ -141,6 +191,7 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: "#008000",
     fontWeight: "600",
+    flex:1
   },
   price: {
     fontSize: 14,

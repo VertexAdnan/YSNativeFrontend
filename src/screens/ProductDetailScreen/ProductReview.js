@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useState, useContext} from 'react';
 import {
   View,
   Text,
@@ -10,8 +10,10 @@ import {
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import Approve from './Approve';
+import { AuthContext } from "../../context/AuthContext";
 
 const ProductReview = ({navigation,setModalVisibleQ,name,p_id,image,rate,price,seller_id}) => {
+  const { userInfo } = useContext(AuthContext);
 
   const [modalVisible, setModalVisible] = useState(false);
 
@@ -20,7 +22,7 @@ const ProductReview = ({navigation,setModalVisibleQ,name,p_id,image,rate,price,s
     setModalVisible(true);
     
   }
-  console.log(qa)
+  useEffect(()=>{console.log(qa)},[postQa])
 
   
   
@@ -44,7 +46,7 @@ const ProductReview = ({navigation,setModalVisibleQ,name,p_id,image,rate,price,s
   const [qa, setQa] = useState([]);
   function postQa() {
     const request = {
-      customer_id: "3356",
+      customer_id: userInfo?.customer_id,
       seller_id: seller_id,
       message: text,
       product_id: p_id, //OPTIONAL
@@ -261,12 +263,13 @@ const styles = StyleSheet.create({
   },
   container: {
     backgroundColor: 'white',
-     flex:1,
-     maxHeight:"60%",
+     maxHeight:"90%",
+    minHeight:"60%",
     borderWidth: 1,
     borderColor: 'grey',
     borderRadius: 20,
     marginHorizontal:5,
+    minWidth:"90%",
     borderColor:"lightgrey",
   },
    closeButton: {
@@ -277,9 +280,9 @@ const styles = StyleSheet.create({
     margin:5,
   },
   container2: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 16,
+    // alignItems: 'center',
+    // justifyContent: 'center',
+    padding: 16,    
   },
   input: {
     borderWidth: 1,
@@ -287,11 +290,12 @@ const styles = StyleSheet.create({
     padding: 20,
     borderRadius:8,
      marginBottom:-20,
-    maxHeight: 200,
-    width: '100%',
+    maxHeight: "100%",
+    minWidth: '100%',
+    maxWidth:"100%",
     backgroundColor: '#e6e6e6',
-    minHeight:"20%",
-    textAlignVertical: 'top'
+     minHeight:"30%",
+    textAlignVertical: 'top',
   },
   remainingChars: {
     alignSelf: 'flex-end',
@@ -304,8 +308,9 @@ const styles = StyleSheet.create({
   buton_container:{
     flexDirection:"row",
     justifyContent:"center",
-    alignItems:"center",
-    marginVertical:15
+     alignItems:"center",
+    marginBottom:15,
+    // flex:1,
   },
   addBasket: {
     alignSelf: 'center',
