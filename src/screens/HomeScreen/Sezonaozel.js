@@ -7,21 +7,24 @@ import {
   Image,
   ScrollView,
   TouchableOpacity,
-  ActivityIndicator
+  ActivityIndicator,
 } from "react-native";
 import Footyer from "../../component/home/Footyer";
 import Stars from "react-native-stars";
 import { AuthContext } from "../../context/AuthContext";
 import { useNavigation } from "@react-navigation/native";
+import Share from "react-native-share";
 
 const Sezonaozel = () => {
-  const [yenigelen, setYenigelen] = useState([]);
+  const [yenigelen, setYenigelen] = useState(null);
+  const [isLoading, setIsloading] = useState(false);
   const navigation = useNavigation();
 
   const { userInfo } = useContext(AuthContext);
 
   const yenigelenApi = async () => {
     try {
+      setIsloading(true);
       const response = await fetch(
         "https://webv2.yapisepeti.com.tr/template/extrasSpecials",
         {
@@ -36,14 +39,17 @@ const Sezonaozel = () => {
         throw new Error(`Error! status: ${response.status}`);
       }
       const result = await response.json();
-      // console.log(result);
+      console.log(result);
       if (result) {
         setYenigelen(result);
+        setIsloading(false);
       } else {
         setYenigelen([]);
+        setIsloading(false);
       }
     } catch (error) {
       console.log("yenigelenApi " + error);
+      setIsloading(false);
     }
   };
 
@@ -113,162 +119,163 @@ const Sezonaozel = () => {
     }
   };
 
+  const onShare = async (href) => {
+    const shareOptions = {
+      title: "Yapı Sepeti",
+      url: ` https://www.yapisepeti.com.tr/getProduct/${href}`,
+    };
+    try {
+      const shareResponse = await Share.open(shareOptions);
+    } catch (error) {
+      console.log("Error=>", error);
+    }
+  };
+
   return (
     <SafeAreaView style={styles.container}>
-      {yenigelen ? (
-        <ScrollView style={{ flex: 1 }}>
-          <View style={styles.header}>
-            <Image
-              source={require("../../assets/image/home/extra/top.png")}
-              resizeMode="stretch"
-              style={styles.topImage}
-            />
-            <Image
-              source={{ uri: yenigelen?.page?.banner }}
-              resizeMode="stretch"
-              style={styles.altImage}
-            />
-          </View>
-          {/* <View style={styles.body}>
-          <Image
-            source={require("../../assets/image/home/sezonaozel/otobakim1-min.jpg")}
-            resizeMode="stretch"
-            style={styles.bodyImage}
-          />
-          <Image
-            source={require("../../assets/image/home/sezonaozel/otoaksesuar4-min.jpg")}
-            resizeMode="stretch"
-            style={styles.bodyImage}
-          />
-          <Image
-            source={require("../../assets/image/home/sezonaozel/ledurunler7-min.jpg")}
-            resizeMode="stretch"
-            style={styles.bodyImage}
-          />
-          <Image
-            source={require("../../assets/image/home/sezonaozel/yalitim.jpg")}
-            resizeMode="stretch"
-            style={styles.bodyImage}
-          />
-          <Image
-            source={require("../../assets/image/home/sezonaozel/outdoorgiyim3-min.jpg")}
-            resizeMode="stretch"
-            style={styles.bodyImage}
-          />
-          <Image
-            source={require("../../assets/image/home/sezonaozel/partiurunleri6-min.jpg")}
-            resizeMode="stretch"
-            style={styles.bodyImage}
-          />
-          <Image
-            source={require("../../assets/image/home/sezonaozel/isiticilar8-min.jpg")}
-            resizeMode="stretch"
-            style={styles.bodyImage}
-          />
-          <Image
-            source={require("../../assets/image/home/sezonaozel/ev.jpg")}
-            resizeMode="stretch"
-            style={styles.bodyImage}
-          />
-        </View> */}
-          <View style={styles.category}>
-            {yenigelen &&
-              yenigelen?.products?.map((item, index) => (
-                <TouchableOpacity
-                  onPress={() =>
-                    navigation.navigate("Category", {
-                      screen: "Urun Detayı",
-                      params: {
-                        id: item.product_id,
-                      },
-                    })
-                  }
-                  key={index}
-                  style={styles.productcard}
-                >
-                  <Image
-                    source={{ uri: item.image }}
-                    resizeMode="stretch"
-                    style={styles.productImage}
-                  />
-                  <Text numberOfLines={2} style={styles.productname}>
-                    {item.name}
-                  </Text>
-                  <View style={styles.star}>
-                    <Stars
-                      default={item.rating}
-                      count={5}
-                      half={false}
-                      starSize={50}
-                      disabled={true}
-                      fullStar={
-                        <Image
-                          source={require("../../assets/icons/star.png")}
-                          resizeMode="stretch"
-                          style={[styles.starIcon, { tintColor: "#FFD700" }]}
-                        />
-                      }
-                      emptyStar={
-                        <Image
-                          source={require("../../assets/icons/star.png")}
-                          resizeMode="stretch"
-                          style={styles.starIcon}
-                        />
-                      }
-                    />
-                    <Text>({item.ratingCount})</Text>
-                  </View>
+      {!isLoading ? (
+        yenigelen ? (
+          <ScrollView style={{ flex: 1 }}>
+            <View style={styles.header}>
+              {/* <Image
+                source={require("../../assets/image/home/extra/top.png")}
+                resizeMode="stretch"
+                style={styles.topImage}
+              /> */}
+              <Image
+                source={{ uri: yenigelen?.page?.banner }}
+                resizeMode="stretch"
+                style={styles.altImage}
+              />
+            </View>
 
-                  <View style={styles.discount}>
-                    <Text style={styles.firstDiscountext}>{item.price} TL</Text>
-                    <Text style={styles.secondDiscountext}>
-                      %{item.discountRate}
+            <View style={styles.category}>
+              {yenigelen &&
+                yenigelen?.products?.products?.map((item, index) => (
+                  <TouchableOpacity
+                    onPress={() =>
+                      navigation.navigate("Category", {
+                        screen: "Urun Detayı",
+                        params: {
+                          id: item.product_id,
+                        },
+                      })
+                    }
+                    key={index}
+                    style={styles.productcard}
+                  >
+                    <Image
+                      source={{ uri: item.image }}
+                      resizeMode="stretch"
+                      style={styles.productImage}
+                    />
+                    <Text numberOfLines={2} style={styles.productname}>
+                      {item.name}
                     </Text>
-                  </View>
-                  <Text style={[styles.price, { color: "#252525" }]}>
-                    {item.special} TL
-                  </Text>
+                    <View style={styles.star}>
+                      <Stars
+                        default={item.rating}
+                        count={5}
+                        half={false}
+                        starSize={50}
+                        disabled={true}
+                        fullStar={
+                          <Image
+                            source={require("../../assets/icons/star.png")}
+                            resizeMode="stretch"
+                            style={[styles.starIcon, { tintColor: "#FFD700" }]}
+                          />
+                        }
+                        emptyStar={
+                          <Image
+                            source={require("../../assets/icons/star.png")}
+                            resizeMode="stretch"
+                            style={styles.starIcon}
+                          />
+                        }
+                      />
+                      <Text>({item.ratingCount})</Text>
+                    </View>
 
-                  <TouchableOpacity
-                    onPress={() => addBasket(item.product_id)}
-                    style={styles.addBasket}
-                  >
-                    <Text>SEPETE EKLE</Text>
+                    <View style={styles.discount}>
+                      <Text style={styles.firstDiscountext}>
+                        {item.price} TL
+                      </Text>
+                      <Text style={styles.secondDiscountext}>
+                        %{item.discountRate}
+                      </Text>
+                    </View>
+                    <Text style={[styles.price, { color: "#252525" }]}>
+                      {item.special} TL
+                    </Text>
+
+                    <TouchableOpacity
+                      onPress={() => addBasket(item.product_id)}
+                      style={styles.addBasket}
+                    >
+                      <Text>SEPETE EKLE</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      onPress={() => addFavorite(item.product_id)}
+                      style={styles.favoritebuton}
+                    >
+                      <Image
+                        source={require("../../assets/icons/favorite.png")}
+                        resizeMode="contain"
+                        style={{
+                          width: 20,
+                          height: 20,
+                        }}
+                      />
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      onPress={() => onShare(item.href)}
+                      style={styles.sharebuton}
+                    >
+                      <Image
+                        source={require("../../assets/icons/share.png")}
+                        resizeMode="contain"
+                        style={{
+                          width: 20,
+                          height: 20,
+                        }}
+                      />
+                    </TouchableOpacity>
                   </TouchableOpacity>
-                  <TouchableOpacity
-                    onPress={() => addFavorite(item.product_id)}
-                    style={styles.favoritebuton}
-                  >
-                    <Image
-                      source={require("../../assets/icons/favorite.png")}
-                      resizeMode="contain"
-                      style={{
-                        width: 20,
-                        height: 20,
-                      }}
-                    />
-                  </TouchableOpacity>
-                  <TouchableOpacity style={styles.sharebuton}>
-                    <Image
-                      source={require("../../assets/icons/share.png")}
-                      resizeMode="contain"
-                      style={{
-                        width: 20,
-                        height: 20,
-                      }}
-                    />
-                  </TouchableOpacity>
-                </TouchableOpacity>
-              ))}
+                ))}
+            </View>
+            <View style={styles.cizgi} />
+            <Footyer />
+          </ScrollView>
+        ) : (
+          <View
+            style={{
+              flex: 1,
+              alignItems: "center",
+              justifyContent: "center",
+              height: 500,
+            }}
+          >
+            <Image
+              style={{ width: 50, height: 50 }}
+              source={require("../../assets/icons/no_data.png")}
+              resizeMode="stretch"
+            />
           </View>
-          <View style={styles.cizgi} />
-          <Footyer />
-        </ScrollView>
+        )
       ) : (
         <View
-          style={{ alignItems: "center", justifyContent: "center", flex: 1 }}
+          style={{
+            alignItems: "center",
+            justifyContent: "center",
+            flex: 1,
+            backgroundColor: "#fff",
+          }}
         >
-          <ActivityIndicator size="large" color="#ff6000" />
+          <Image
+            source={require("../../assets/animated/loading.gif")}
+            style={{ width: 150, height: 150 }}
+          />
         </View>
       )}
     </SafeAreaView>
@@ -299,7 +306,7 @@ const styles = StyleSheet.create({
   },
   altImage: {
     width: "100%",
-    height: "70%",
+    height: "100%",
   },
   body: {
     padding: 10,

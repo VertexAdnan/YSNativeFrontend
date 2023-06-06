@@ -402,7 +402,7 @@ const styles = StyleSheet.create({
   },
   gradient: {
     width: '100%',
-    height: 50,
+    height: 60,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

@@ -10,6 +10,7 @@ import {
 import { AuthContext } from "../../context/AuthContext";
 import Stars from "react-native-stars";
 import { useNavigation } from "@react-navigation/native";
+import Share from "react-native-share";
 
 const Offer = ({ title, secondScroll, type }) => {
   const { userInfo } = useContext(AuthContext);
@@ -73,7 +74,54 @@ const Offer = ({ title, secondScroll, type }) => {
       console.log("addBasket  " + error);
     }
   };
- 
+
+  const addFavorite = async (id) => {
+    console.log(id);
+    if (!userInfo) {
+      Alert.alert(
+        "Yapı Sepeti",
+        "Uygulamaya Giriş yapmadan favorilere ekleyemezsiniz."
+      );
+    } else {
+      try {
+        const response = await fetch(
+          `https://webv1.yapisepeti.com.tr/customer/addToWishlist/`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              customer_id: userInfo?.customer_id,
+              product_id: id,
+            }),
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error(`Error! status: ${response.status}`);
+        }
+
+        const result = await response.json();
+        console.log(result);
+      } catch (error) {
+        console.log("addFavorite  " + error);
+      }
+    }
+  };
+
+  const onShare = async (href) => {
+    const shareOptions = {
+      title: "Yapı Sepeti",
+      url: ` https://www.yapisepeti.com.tr/getProduct/${href}`,
+    };
+    try {
+      const shareResponse = await Share.open(shareOptions);
+    } catch (error) {
+      console.log("Error=>", error);
+    }
+  };
+
   return (
     <View style={styles.sliderContainer}>
       <Text style={styles.headertext}>{title}</Text>
@@ -147,6 +195,32 @@ const Offer = ({ title, secondScroll, type }) => {
                 style={styles.addBasket}
               >
                 <Text>SEPETE EKLE</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => addFavorite(item.product_id)}
+                style={styles.favoritebuton}
+              >
+                <Image
+                  source={require("../../assets/icons/favorite.png")}
+                  resizeMode="contain"
+                  style={{
+                    width: 20,
+                    height: 20,
+                  }}
+                />
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => onShare(item.href)}
+                style={styles.sharebuton}
+              >
+                <Image
+                  source={require("../../assets/icons/share.png")}
+                  resizeMode="contain"
+                  style={{
+                    width: 20,
+                    height: 20,
+                  }}
+                />
               </TouchableOpacity>
             </TouchableOpacity>
           ))}
@@ -452,7 +526,41 @@ const styles = StyleSheet.create({
     width: "100%",
     alignItems: "center",
     borderColor: "lightgrey",
-    borderRadius: 10
+    borderRadius: 10,
+  },
+  favoritebuton: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    backgroundColor: "#fff",
+    padding: 5,
+    borderRadius: 100,
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+
+    elevation: 5,
+  },
+  sharebuton: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    backgroundColor: "#fff",
+    padding: 5,
+    borderRadius: 100,
+    shadowColor: "#000",
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+
+    elevation: 5,
   },
 });
 export default Offer;

@@ -19,6 +19,7 @@ import { AuthContext } from "../../context/AuthContext";
 import EvaluateApprove from "../ProductDetailScreen/EvaluateApprove";
 import ProductReview from "../ProductDetailScreen/ProductReview";
 import Offer from "../../component/home/Offer";
+import Share from "react-native-share";
 
 const ProductDetail = ({ navigation, route }) => {
   const { id } = route.params || {};
@@ -221,10 +222,37 @@ const ProductDetail = ({ navigation, route }) => {
     }
   };
 
+
+console.log(productInfo)
+  const onShare = async () => {
+    const shareOptions = {
+      title: 'Yapı Sepeti',
+      url: ` https://www.yapisepeti.com.tr/getProduct/${productInfo?.href}`,
+
+    };
+    try {
+      const shareResponse = await Share.open(shareOptions);
+    } catch (error) {
+      console.log('Error=>', error);
+    }
+  };
+
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: "white" }}>
       {loading ? (
-        <ActivityIndicator size="large" color="orange" />
+          <View
+          style={{
+            alignItems: "center",
+            justifyContent: "center",
+            flex: 1,
+            height: 500,
+          }}
+        >
+          <Image
+            source={require("../../assets/animated/loading.gif")}
+            style={{ width: 120, height: 120 }}
+          />
+        </View>
       ) : (
         //   <View style={{justifyContent:"center",alignItems:"center"}}>
         //   <Image
@@ -293,6 +321,7 @@ const ProductDetail = ({ navigation, route }) => {
                     shadowRadius: 3.84,
                     elevation: 5,
                   }}
+                  onPress={onShare}
                 >
                   <Image
                     style={{ width: 30, height: 30 }}
@@ -425,8 +454,9 @@ const ProductDetail = ({ navigation, route }) => {
                       navigation.navigate("Category", {
                         screen: "Satıcı",
                         params: {
-                          id: productInfo.seller_id,
-                          seller: productInfo.seller,
+                          id: productInfo?.seller_id,
+                          seller: productInfo?.seller,
+                          seller_href:productInfo?.seller_href
                         },
                       });
                     }}

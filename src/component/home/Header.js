@@ -125,7 +125,12 @@ const Header = () => {
           </TouchableOpacity>
         </View>
       </View>
-      <View style={styles.boxtwo}>
+      <TouchableOpacity
+        style={styles.boxtwo}
+        onPress={() => {
+          navigation.navigate("Ara");
+        }}
+      >
         <Image
           source={require("../../assets/icons/home/search.png")}
           resizeMode="contain"
@@ -141,7 +146,7 @@ const Header = () => {
           placeholderTextColor={"grey"}
           numberOfLines={1}
         />
-      </View>
+      </TouchableOpacity>
 
       <Modal
         animationType="slide"

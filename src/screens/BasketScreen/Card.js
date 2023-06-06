@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { View, StyleSheet, Text, Image, TouchableOpacity } from "react-native";
 
 const Card = ({ basketproducts }) => {
-  const [count, setCount] = useState(10);
+  const [count, setCount] = useState(1);
   const [productDetail, setPrdouctDetail] = useState([]);
 
   useEffect(() => {
@@ -10,20 +10,18 @@ const Card = ({ basketproducts }) => {
       setPrdouctDetail(Object.values(basketproducts).flat());
     }
   }, [basketproducts]);
-
-  // console.log(Object.values(basketproducts).flat());
- 
+  console.log(basketproducts);
 
   return (
     <View>
-      {productDetail &&
-        productDetail.map((item, index) => (
+      {basketproducts[0] !== undefined ? (
+        basketproducts[0]?.items.map((item, index) => (
           <View key={index} style={styles.cardContainer}>
             <View style={styles.cardHeader}>
               <Text style={styles.headerlefttext}>
                 Satıcı :{" "}
                 <Text style={{ color: "#ff3d4e", fontWeight: "500" }}>
-                  Alanşanslı
+                  {item.company}
                 </Text>
               </Text>
               <Text style={styles.headerrightext}>
@@ -33,7 +31,8 @@ const Card = ({ basketproducts }) => {
             </View>
             <View style={styles.cardbody}>
               <Image
-                source={require("../../assets/image/home/superfiyat1.jpeg")}
+                // source={require("../../assets/image/home/superfiyat1.jpeg")}
+                source={{ uri: item.image }}
                 resizeMode="stretch"
                 style={styles.productimage}
               />
@@ -43,11 +42,23 @@ const Card = ({ basketproducts }) => {
                 </Text>
                 <View style={styles.ozellik}>
                   <View>
-                    <Text style={{ fontSize: 12, marginBottom: 10 }}>
-                      <Text style={{ fontWeight: "bold" }}>Özellik :</Text> 24V
-                      - Yeşil
+                    <Text
+                      style={{
+                        fontSize: 12,
+                        marginBottom: 10,
+                        color: "#333333",
+                      }}
+                    >
+                      <Text style={{ fontWeight: "bold" }}>Özellik :</Text>{" "}
+                      {item.weight}
                     </Text>
-                    <Text style={{ fontSize: 16, fontWeight: "bold" }}>
+                    <Text
+                      style={{
+                        fontSize: 16,
+                        fontWeight: "bold",
+                        color: "#333333",
+                      }}
+                    >
                       <Text
                         style={{
                           color: "grey",
@@ -55,9 +66,9 @@ const Card = ({ basketproducts }) => {
                           textDecorationLine: "line-through",
                         }}
                       >
-                        2400,00
+                        {item.price}
                       </Text>{" "}
-                      1850,00TL
+                      {item.special} TL
                     </Text>
                   </View>
                   <Image
@@ -70,10 +81,14 @@ const Card = ({ basketproducts }) => {
             </View>
             <View style={styles.cardfooter}>
               <Text numberOfLines={2} style={styles.kargoinfo}>
-                <Text style={{ color: "#1e90ff" }}>Kargo bedava </Text> olması
-                için sepetinize{" "}
-                <Text style={{ fontWeight: "bold" }}>50,00TL </Text> daha ürün
-                ekleyin.
+                <Text style={{ color: "#1e90ff", color: "#333333" }}>
+                  Kargo bedava{" "}
+                </Text>{" "}
+                olması için sepetinize{" "}
+                <Text style={{ fontWeight: "bold", color: "#333333" }}>
+                  50,00TL{" "}
+                </Text>{" "}
+                daha ürün ekleyin.
               </Text>
               <View style={styles.indecbutton}>
                 <TouchableOpacity onPress={() => setCount(count - 1)}>
@@ -85,7 +100,7 @@ const Card = ({ basketproducts }) => {
                 </TouchableOpacity>
 
                 <View style={styles.cizgi} />
-                <Text>{count}</Text>
+                <Text style={{ color: "#333333", fontSize: 16 }}>{count}</Text>
                 <View style={styles.cizgi} />
                 <TouchableOpacity onPress={() => setCount(count + 1)}>
                   <Image
@@ -102,7 +117,23 @@ const Card = ({ basketproducts }) => {
               />
             </View>
           </View>
-        ))}
+        ))
+      ) : (
+        <View
+          style={{
+            flex: 1,
+            alignItems: "center",
+            justifyContent: "center",
+            height: 500,
+          }}
+        >
+          <Image
+            style={{ width: 50, height: 50 }}
+            source={require("../../assets/icons/no_data.png")}
+            resizeMode="stretch"
+          />
+        </View>
+      )}
 
       {/* <View style={styles.cardContainer}>
         <View style={styles.cardHeader}>

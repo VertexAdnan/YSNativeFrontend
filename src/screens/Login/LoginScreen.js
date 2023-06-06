@@ -391,6 +391,20 @@ const LoginScreen = ({ navigation }) => {
     // },
   });
 
+//   --Sifremi unuttum kısmı
+// webv1.yapisepeti.com.tr/customer/sendPwToken POST --> buradan kullanıcı hangi telefonla kayıt olduysa o numaraya token yolluyoruz
+// REQUEST:{
+// "customer_id"
+// }
+
+// webv1.yapisepeti.com.tr/customer/passwordVerify POST --> gelen token:"token" alanına yeni şifreyi de "password" alanına yazıp post ediyoruz güncellenmiş oluyor
+// {
+//     "customer_id":3031,
+//     "password":"test123",
+//     "token":"953592"
+
+// }
+
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>

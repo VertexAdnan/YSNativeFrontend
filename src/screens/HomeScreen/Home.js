@@ -17,7 +17,7 @@ import Teknolojik from "../../component/home/Teknolojik";
 import CategoryOffer from "../../component/home/CategoryOffer";
 import Footyer from "../../component/home/Footyer";
 import { AuthContext } from "../../context/AuthContext";
-import { debounce } from 'lodash';
+import { debounce } from "lodash";
 
 const Home = () => {
   const { userInfo } = useContext(AuthContext);
@@ -65,7 +65,7 @@ const Home = () => {
     }
   };
 
-
+ 
   useEffect(() => {
     homecategoryApi();
   }, []);
@@ -99,7 +99,6 @@ const Home = () => {
         style={styles.scroll}
         onScroll={handleScroll}
       >
-
         <Category />
         <Slider />
         <Slider2 />
@@ -176,7 +175,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.27,
     shadowRadius: 2.65,
     elevation: 6,
-
   },
 });
 

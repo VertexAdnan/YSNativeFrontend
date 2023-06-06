@@ -12,11 +12,13 @@ import Footyer from "../../component/home/Footyer";
 import { useNavigation } from "@react-navigation/native";
 
 const YapiSepetiextra = () => {
-  const [extraInfo, setExtrainfo] = useState([]);
+  const [extraInfo, setExtrainfo] = useState();
+  const [isLoading, setIsloading] = useState(false);
   const navigation = useNavigation();
 
   const extraApi = async () => {
     try {
+      setIsloading(true);
       const response = await fetch(
         "https://webv2.yapisepeti.com.tr/template/extraPage",
         {
@@ -34,11 +36,14 @@ const YapiSepetiextra = () => {
       // console.log(result);
       if (result) {
         setExtrainfo(result);
+        setIsloading(false);
       } else {
         setExtrainfo([]);
+        setIsloading(false);
       }
     } catch (error) {
       console.log("extraApi " + error);
+      setIsloading(false);
     }
   };
 
@@ -46,40 +51,76 @@ const YapiSepetiextra = () => {
     extraApi();
   }, []);
 
+  // onPress={() =>
+  //   navigation.navigate("Home", {
+  //     screen: "Kategoriler",
+  //     params: {
+  //       id: item.category_id,
+  //       name: item.name,
+  //     },
+  //   })
+  // }
+  // console.log(extraInfo)
+
   return (
     <SafeAreaView style={styles.container}>
-      {extraInfo ? (
-        <ScrollView style={{ flex: 1 }}>
-          <View style={styles.header}>
-            <Image
-              source={require("../../assets/image/home/extra/top.png")}
-              resizeMode="stretch"
-              style={styles.topImage}
-            />
-            <Image
-              source={{ uri: extraInfo?.page?.banner }}
-              resizeMode="stretch"
-              style={styles.altImage}
-            />
-          </View>
-          <View style={styles.body}>
-            {extraInfo?.banners?.map((item, index) => (
+      {!isLoading ? (
+        extraInfo ? (
+          <ScrollView style={{ flex: 1 }}>
+            <View style={styles.header}>
               <Image
-                key={index}
-                source={{ uri: item.image }}
+                source={require("../../assets/image/home/extra/top.png")}
                 resizeMode="stretch"
-                style={styles.bodyImage}
+                style={styles.topImage}
               />
-            ))}
+              <Image
+                source={{ uri: extraInfo?.page?.banner }}
+                resizeMode="stretch"
+                style={styles.altImage}
+              />
+            </View>
+            <View style={styles.body}>
+              {extraInfo?.banners?.map((item, index) => (
+                <Image
+                  key={index}
+                  source={{ uri: item.image }}
+                  resizeMode="stretch"
+                  style={styles.bodyImage}
+                />
+              ))}
+            </View>
+            <View style={styles.cizgi} />
+            <Footyer />
+          </ScrollView>
+        ) : (
+          <View
+            style={{
+              flex: 1,
+              alignItems: "center",
+              justifyContent: "center",
+              height: 500,
+            }}
+          >
+            <Image
+              style={{ width: 50, height: 50 }}
+              source={require("../../assets/icons/no_data.png")}
+              resizeMode="stretch"
+            />
           </View>
-          <View style={styles.cizgi} />
-          <Footyer />
-        </ScrollView>
+        )
       ) : (
         <View
-          style={{ alignItems: "center", justifyContent: "center", flex: 1 }}
+          style={{
+            alignItems: "center",
+            justifyContent: "center",
+            flex: 1,
+            backgroundColor: "#fff",
+          }}
         >
-          <ActivityIndicator size="large" color="#ff6000" />
+          <Image
+            source={require("../../assets/animated/loading.gif")}
+            style={{ width: 150, height: 150 }}
+          />
         </View>
       )}
     </SafeAreaView>

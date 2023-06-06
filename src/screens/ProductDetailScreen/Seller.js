@@ -18,9 +18,10 @@ import RadioButtonRN from "radio-buttons-react-native";
 import SelectMultiple from "react-native-select-multiple";
 import Modals from "react-native-modal";
 import { AuthContext } from "../../context/AuthContext";
+import Share from "react-native-share";
 
 const Seller = ({ navigation, route }) => {
-  const { id, seller } = route.params || {};
+  const { id, seller, seller_href } = route.params || {};
   const handleLinkPress = () => {
     Linking.openURL("https://www.google.com");
   };
@@ -222,7 +223,6 @@ const Seller = ({ navigation, route }) => {
   console.log(
     "-----------------------------------------------------------------------------------"
   );
-  console.log(filter);
 
   ///////////////////////////////////////////////////////////////////////////////////filtre alanı
   const [modalKampanya, setModalKampanya] = useState(false);
@@ -292,72 +292,6 @@ const Seller = ({ navigation, route }) => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [filteredResults, setFilteredResults] = useState([]);
 
-  // const handleSearch = () => {
-  //   // Arama işlemlerini gerçekleştirin
-  //   const encodedSearchTerm = encodeURIComponent(searchTerm);
-  //   console.log(encodedSearchTerm);
-  //   const apiUrl = `https://search.yapisepeti.com.tr/search/search?search=${encodedSearchTerm}`;
-
-  //   fetch(apiUrl)
-  //     .then(response => response.json())
-  //     .then(data => {
-  //       // API'den gelen verileri kullanın
-  //      setSearchData(data);
-  //      console.log(searchData);
-  //      setDropdownOpen(true);
-  //     })
-  //     .catch(error => {
-  //       // Hata yönetimini gerçekleştirin
-  //       console.error(error);
-  //     });
-  // };
-  // useEffect(() => {
-  //   if (searchData && searchData.length > 0) {
-  //     const filteredProducts = searchData[0].Sellers.filter(seller => seller.company_name);
-  //     setFilteredResults(filteredProducts);
-  //     setDropdownOpen(true);
-  //     console.log("ooooooooooooooooooooooooooooooooooooooooooooooooooooooo")
-  //     console.log(filteredProducts);
-  //   } else {
-  //     setFilteredResults([]);
-  //     setDropdownOpen(false);
-  //   }
-  // }, [searchData]);
-  /////////////////////////////////////////////////////////////////////////////////77
-  // useEffect(() => {
-  //   if (searchData) {
-  //     const filteredProducts = searchData[0].Sellers.filter(seller => seller.company_name
-  //       // seller => seller.customer_id === 225
-  //       );
-  //     console.log("ooooooooooooooooooooooooooooooooooooooooooooooooooooooo")
-  //     console.log(filteredProducts);
-  //   }
-  // }, [searchData]);
-  // const handleSearch = () => {
-  //   const encodedSearchTerm = encodeURIComponent(searchTerm);
-  //   const apiUrl = `https://search.yapisepeti.com.tr/search/search?search=${encodedSearchTerm}`;
-
-  //   fetch(apiUrl)
-  //     .then(response => response.json())
-  //     .then(data => {
-  //       setSearchData(data);
-  //       setFilteredResults(data[0].Sellers.filter(seller => seller.customer_id === 225));
-  //       setDropdownOpen(true);
-  //     })
-  //     .catch(error => {
-  //       console.error(error);
-  //     });
-  // };
-  // console.log(filteredResults)
-
-  // const handleSelectSeller = (seller) => {
-  //   // Seçilen satıcıyla ilgili işlemleri gerçekleştirin
-  //   // Örneğin, satıcının ürünlerini görüntüleyebilirsiniz
-  //   console.log("Seçilen Satıcı:", seller);
-  // };
-
-  // const filteredProducts = sellerinfo?.map(product => product.product[0].name.toLowerCase().includes(searchTerm?.toLowerCase()));
-  // console.log(filteredProducts);
   const [productNames, setProductNames] = useState([]);
   const [filteredProducts, setFilteredProducts] = useState([]);
 
@@ -367,13 +301,39 @@ const Seller = ({ navigation, route }) => {
         product.name.toLowerCase().includes(searchTerm.toLowerCase())
       );
       setFilteredProducts(filteredProducts);
-      setTotalProducts(filteredProducts.length || sellerinfo?.products?.length || 0);
+      setTotalProducts(
+        filteredProducts.length || sellerinfo?.products?.length || 0
+      );
     }
   }, [searchTerm, sellerinfo]);
 
   useEffect(() => {
     console.log(filteredProducts);
   }, [filteredProducts]);
+
+  const onShare = async () => {
+    const shareOptions = {
+      title: "Yapı Sepeti",
+      url: ` https://www.yapisepeti.com.tr/getProduct/${seller_href}`,
+    };
+    try {
+      const shareResponse = await Share.open(shareOptions);
+    } catch (error) {
+      console.log("Error=>", error);
+    }
+  };
+
+  const onShareproduct = async (href) => {
+    const shareOptions = {
+      title: "Yapı Sepeti",
+      url: ` https://www.yapisepeti.com.tr/getProduct/${href}`,
+    };
+    try {
+      const shareResponse = await Share.open(shareOptions);
+    } catch (error) {
+      console.log("Error=>", error);
+    }
+  };
 
   return (
     <SafeAreaView style={{ backgroundColor: "white" }}>
@@ -885,7 +845,7 @@ const Seller = ({ navigation, route }) => {
                 Ürün Listeleniyor
               </Text>
             </View>
-            <TouchableOpacity>
+            <TouchableOpacity onPress={onShare}>
               <Image
                 source={require("../../assets/icons/share-paylas.png")}
                 style={{ width: 30, height: 30, resizeMode: "contain" }}
@@ -1427,7 +1387,10 @@ const Seller = ({ navigation, route }) => {
                       }}
                     />
                   </TouchableOpacity>
-                  <TouchableOpacity style={styles.sharebuton}>
+                  <TouchableOpacity
+                    onPress={() => onShareproduct(item.href)}
+                    style={styles.sharebuton}
+                  >
                     <Image
                       source={require("../../assets/icons/share.png")}
                       resizeMode="contain"

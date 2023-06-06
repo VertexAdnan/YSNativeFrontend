@@ -87,7 +87,7 @@ const Card = ({
   // };
   const handlePress = () => {
     setIsPressed(!isPressed);
-
+    setKargoresim(kargoinfo?.logo);
     if (data.order_status_id === 17) {
       if (selectedCard) {
         setIaddeedilenid(
@@ -298,7 +298,8 @@ const SiparislerimScreen = ({ navigation }) => {
   // detay sayfalarındaki eksik bilgileri bi önceki sayfadan almakiçin
   const [orderdetay, setorderDetay] = useState(null);
   const { userInfo } = useContext(AuthContext);
-  const customer_id = 3356;
+  // const customer_id = 3356;
+  const customer_id = userInfo?.customer_id;
   // hızlı filtreleme yapmak için
   const [postStatus, setPostStatus] = useState(null);
   const handlePostStatus = async (value) => {
@@ -596,13 +597,12 @@ const SiparislerimScreen = ({ navigation }) => {
     }
   };
   const iadeet = async () => {
-   
     if (iadesebebi === "") {
       Alert.alert("Yapı Sepeti", "Lütfen iade sebebinizi seçiniz.!");
     } else {
       try {
         const response = await fetch(
-          `https://webv1.yapisepeti.com.tr/order/createReturn?seller_id=${seller_id}`,
+          `https://webv1.yapisepeti.com.tr/order/createReturn?customer_id=3356`,
           {
             method: "POST",
             headers: {
@@ -612,7 +612,7 @@ const SiparislerimScreen = ({ navigation }) => {
             body: JSON.stringify({
               order_product_ids: iadeedilenid,
               quantity: iadeedilenid.length > 1 ? 0 : kargonereye,
-              // seller_id: sellerid,
+              seller_id: sellerid,
               reason: iadesebebi,
             }),
           }
@@ -624,20 +624,20 @@ const SiparislerimScreen = ({ navigation }) => {
 
         const result = await response.json();
         console.log(result);
+        // {"error": false, "response": "İade talebi başarıyla oluşturuldu"}
         if (result.error === false) {
           setiadeonayla(true);
-          setIadesebebi("")
-          setKargonereye("")
+          setIadesebebi("");
+          setKargonereye("");
         } else {
-         
           Alert.alert("Yapı Sepeti", "Bir hata oluştu!");
-          setIadesebebi("")
-          setKargonereye("")
+          setIadesebebi("");
+          setKargonereye("");
         }
       } catch (error) {
         Alert.alert("Yapı Sepeti", "Bir hata oluştu!");
-        setIadesebebi("")
-        setKargonereye("")
+        setIadesebebi("");
+        setKargonereye("");
       }
     }
   };
@@ -665,8 +665,6 @@ const SiparislerimScreen = ({ navigation }) => {
       console.error("kargo detay " + error);
     }
   };
-
-  // console.log(orderContent[0].orderProducts[0]);
 
   return (
     <SafeAreaView
@@ -728,7 +726,7 @@ const SiparislerimScreen = ({ navigation }) => {
       <ScrollView style={styles.body}>
         <View style={{ marginBottom: 50 }}>
           {/* **************** */}
-          {orderList ? (
+          {orderList[0] !== undefined ? (
             filteredData[0] !== undefined ? (
               filteredData.map((order) => (
                 <View key={order.order_id} style={styles.cardContainer}>
@@ -1262,7 +1260,7 @@ const SiparislerimScreen = ({ navigation }) => {
                             {seller.seller_info.title}
                           </Text>
 
-                          {seller.status_id !== 17 ? (
+                          {seller.status_id === 5 ? (
                             <View
                               style={{
                                 flexDirection: "row",
@@ -1311,10 +1309,10 @@ const SiparislerimScreen = ({ navigation }) => {
                                 end={{ x: 1, y: 0.5 }}
                               >
                                 <Pressable
-                                  onPress={() =>
-                                {    setiadeetmodal(true)
-                                    setSellerid(seller?.seller_info.seller_id)}
-                                  }
+                                  onPress={() => {
+                                    setiadeetmodal(true);
+                                    setSellerid(seller?.seller_info.seller_id);
+                                  }}
                                   //   onPress={() => setModalDetay(!modalDetay)}
                                 >
                                   <Text
@@ -2003,7 +2001,7 @@ const SiparislerimScreen = ({ navigation }) => {
             </View>
           </View>
           <Modal
-            animationType="slide"
+            animationType="fade"
             transparent={true}
             visible={iadeonayla}
             onRequestClose={() => {
@@ -2014,10 +2012,11 @@ const SiparislerimScreen = ({ navigation }) => {
             <View style={styles.iptalmodalview}>
               <View style={styles.iptalmodalicerikvier}>
                 <Image
-                  source={require("../../assets/icons/account/hepsijet.png")}
+                  source={require("../../assets/icons/okey.png")}
+                  //  source={{ uri: kargoResim }}
                   resizeMode="stretch"
                   style={{
-                    width: 120,
+                    width: 40,
                     height: 40,
                     borderRadius: 10,
                     marginRight: 2,
@@ -2033,10 +2032,12 @@ const SiparislerimScreen = ({ navigation }) => {
                       fontWeight: "500",
                       alignSelf: "center",
                       color: "#333333",
+                      marginBottom: 20,
                     },
                   ]}
                 >
-                  Ürünü aşağıdaki
+                  İade Talebiniz Alınmıştır.
+                  {/* Ürünü aşağıdaki
                   <Text
                     style={{
                       marginTop: 20,
@@ -2050,9 +2051,9 @@ const SiparislerimScreen = ({ navigation }) => {
                     Kargo Referans Kodu{" "}
                   </Text>
                   ile kargo şubesine 3 Gün içerisinde ücretsiz teslim
-                  edebilirsiniz.
+                  edebilirsiniz. */}
                 </Text>
-                <View
+                {/* <View
                   style={{
                     borderWidth: 1,
                     borderColor: "lightgrey",
@@ -2074,7 +2075,7 @@ const SiparislerimScreen = ({ navigation }) => {
                   >
                     IADE-2452154
                   </Text>
-                </View>
+                </View> */}
 
                 <View
                   style={{
@@ -2089,7 +2090,11 @@ const SiparislerimScreen = ({ navigation }) => {
                     start={{ x: 0, y: 0.5 }}
                     end={{ x: 1, y: 0.5 }}
                   >
-                    <Pressable onPress={() => setiadeonayla(!iadeonayla)}>
+                    <Pressable
+                      onPress={() =>
+                        setiadeonayla(!iadeonayla) || setiadeetmodal(false)
+                      }
+                    >
                       <Text
                         style={{
                           color: "#fff",

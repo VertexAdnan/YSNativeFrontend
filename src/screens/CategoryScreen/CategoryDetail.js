@@ -18,6 +18,7 @@ import SelectMultiple from "react-native-select-multiple";
 import Modal from "react-native-modal";
 import Stars from "react-native-stars";
 import { AuthContext } from "../../context/AuthContext";
+import Share from "react-native-share";
 
 // const API_BASE_URL = "https://enigma.yapisepeti.com.tr/api/category";
 
@@ -285,6 +286,20 @@ const CategoryDetail = ({ route, navigation }) => {
 
   const animationIn = "slideInLeft";
   const animationOut = "slideOutLeft";
+  // https://www.yapisepeti.com.tr/{product_href}
+  // https://webv2.yapisepeti.com.tr/getProduct/sharky-774-ultrasonic-kalorimetre-ultrasonic-kalorimetre-rf-li-975
+
+  const onShare = async (href) => {
+    const shareOptions = {
+      title: "Yapı Sepeti",
+      url: ` https://www.yapisepeti.com.tr/getProduct/${href}`,
+    };
+    try {
+      const shareResponse = await Share.open(shareOptions);
+    } catch (error) {
+      console.log("Error=>", error);
+    }
+  };
 
   const renderItem = ({ item }) => (
     <TouchableOpacity
@@ -364,7 +379,10 @@ const CategoryDetail = ({ route, navigation }) => {
           }}
         />
       </TouchableOpacity>
-      <TouchableOpacity style={styles.sharebuton}>
+      <TouchableOpacity
+        onPress={() => onShare(item.href)}
+        style={styles.sharebuton}
+      >
         <Image
           source={require("../../assets/icons/share.png")}
           resizeMode="contain"
@@ -379,7 +397,21 @@ const CategoryDetail = ({ route, navigation }) => {
 
   const renderFooter = () => {
     if (loading || filterloading) {
-      return <ActivityIndicator size="large" color="#ff6000" />;
+      return (
+        <View
+        style={{
+          alignItems: "center",
+          justifyContent: "center",
+          flex: 1,
+          backgroundColor: "#fff",
+        }}
+      >
+        <Image
+          source={require("../../assets/animated/loading.gif")}
+          style={{ width: 150, height: 150 }}
+        />
+      </View>
+      );
     }
     return <Footyer visible={true} />;
   };
@@ -411,10 +443,11 @@ const CategoryDetail = ({ route, navigation }) => {
       </LinearGradient>
       <View style={styles.header}>
         <View style={styles.headerbody1}>
-          <TouchableOpacity style={styles.boxtwo}
-          onPress={() => {
-            navigation.navigate("Ara")
-          }}
+          <TouchableOpacity
+            style={styles.boxtwo}
+            onPress={() => {
+              navigation.navigate("Ara");
+            }}
           >
             <Image
               source={require("../../assets/icons/home/search.png")}
@@ -917,13 +950,16 @@ const CategoryDetail = ({ route, navigation }) => {
       ) : (
         <View
           style={{
-            width: "100%",
-            height: "50%",
             alignItems: "center",
             justifyContent: "center",
+            flex: 1,
+            backgroundColor: "#fff",
           }}
         >
-          <ActivityIndicator size="large" color="#ff6000" />
+          <Image
+            source={require("../../assets/animated/loading.gif")}
+            style={{ width: 150, height: 150 }}
+          />
         </View>
       )}
     </SafeAreaView>
@@ -960,7 +996,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
     padding: 5,
     margin: 10,
-    borderRadius: 5,
+    borderRadius: 10,
     flexDirection: "row",
     shadowColor: "#000",
     shadowOffset: {
@@ -972,11 +1008,13 @@ const styles = StyleSheet.create({
     elevation: 3,
     alignItems: "center",
     marginTop: 10,
+    height: 40,
   },
   input: {
     width: "90%",
     fontSize: 16,
     height: "100%",
+    padding: 0,
   },
   headerbody2: {
     flexDirection: "row",

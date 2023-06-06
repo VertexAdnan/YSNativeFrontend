@@ -45,8 +45,8 @@ const IadelerimScreen = ({ navigation }) => {
   const [isLoading, setIsloading] = useState(false);
   const [starrate, setStarrate] = useState(0);
   const { userInfo } = useContext(AuthContext);
-  const customer_id = 3356;
-  // const customer_id = userInfo?.customer_id;
+  // const customer_id = 3356;
+  const customer_id = userInfo?.customer_id;
 
   // const [urunInfo, setUruninfo] = useState([]);
 

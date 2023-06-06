@@ -3,8 +3,9 @@ import { View, StyleSheet, TouchableOpacity, Image, Text } from "react-native";
 import Stars from "react-native-stars";
 import { AuthContext } from "../../context/AuthContext";
 import { useNavigation } from "@react-navigation/native";
+import Share from "react-native-share";
 
-const Favorite = ({ data }) => {
+const Favorite = ({ data, basketApi }) => {
   const { userInfo } = useContext(AuthContext);
   const navigation = useNavigation();
 
@@ -32,6 +33,9 @@ const Favorite = ({ data }) => {
 
       const result = await response.json();
       console.log(result);
+      if (result) {
+        basketApi();
+      }
     } catch (error) {
       console.log("addBasket  " + error);
     }
@@ -70,96 +74,109 @@ const Favorite = ({ data }) => {
       }
     }
   };
-  
+
+  const onShare = async (href) => {
+    const shareOptions = {
+      title: "Yapı Sepeti",
+      url: ` https://www.yapisepeti.com.tr/getProduct/${href}`,
+    };
+    try {
+      const shareResponse = await Share.open(shareOptions);
+    } catch (error) {
+      console.log("Error=>", error);
+    }
+  };
+
   return (
     <View style={styles.favoriteContainer}>
       {data &&
         data?.map((item, index) => (
           <TouchableOpacity
-          onPress={() =>
-            navigation.navigate("Category", {
-              screen: "Urun Detayı",
-              params: {
-                id: item.product_id,
-              },
-            })
-          }
-          key={index}
-          style={styles.productcard}
-        >
-          <Image
-            source={{ uri: item.image }}
-            resizeMode="stretch"
-            style={styles.productImage}
-          />
-          <Text numberOfLines={2} style={styles.productname}>
-            {item.name}
-          </Text>
-          <View style={styles.star}>
-            <Stars
-              default={item.rating}
-              count={5}
-              half={false}
-              starSize={50}
-              disabled={true}
-              fullStar={
-                <Image
-                  source={require("../../assets/icons/star.png")}
-                  resizeMode="stretch"
-                  style={[styles.starIcon, { tintColor: "#FFD700" }]}
-                />
-              }
-              emptyStar={
-                <Image
-                  source={require("../../assets/icons/star.png")}
-                  resizeMode="stretch"
-                  style={styles.starIcon}
-                />
-              }
+            onPress={() =>
+              navigation.navigate("Basket", {
+                screen: "Urun Detayı",
+                params: {
+                  id: item.product_id,
+                },
+              })
+            }
+            key={index}
+            style={styles.productcard}
+          >
+            <Image
+              source={{ uri: item.image }}
+              resizeMode="stretch"
+              style={styles.productImage}
             />
-            <Text>({item.ratingCount})</Text>
-          </View>
-
-          <View style={styles.discount}>
-            <Text style={styles.firstDiscountext}>{item.price} TL</Text>
-            <Text style={styles.secondDiscountext}>
-              %{item.discountRate}
+            <Text numberOfLines={2} style={styles.productname}>
+              {item.name}
             </Text>
-          </View>
-          <Text style={[styles.price, { color: "#252525" }]}>
-            {item.special} TL
-          </Text>
+            <View style={styles.star}>
+              <Stars
+                default={item.rating}
+                count={5}
+                half={false}
+                starSize={50}
+                disabled={true}
+                fullStar={
+                  <Image
+                    source={require("../../assets/icons/star.png")}
+                    resizeMode="stretch"
+                    style={[styles.starIcon, { tintColor: "#FFD700" }]}
+                  />
+                }
+                emptyStar={
+                  <Image
+                    source={require("../../assets/icons/star.png")}
+                    resizeMode="stretch"
+                    style={styles.starIcon}
+                  />
+                }
+              />
+              <Text>({item.ratingCount})</Text>
+            </View>
 
-          <TouchableOpacity
-            onPress={() => addBasket(item.product_id)}
-            style={styles.addBasket}
-          >
-            <Text>SEPETE EKLE</Text>
+            <View style={styles.discount}>
+              <Text style={styles.firstDiscountext}>{item.price} TL</Text>
+              <Text style={styles.secondDiscountext}>%{item.discountRate}</Text>
+            </View>
+            <Text style={[styles.price, { color: "#252525" }]}>
+              {item.special} TL
+            </Text>
+
+            <TouchableOpacity
+              onPress={() => addBasket(item.product_id)}
+              style={styles.addBasket}
+            >
+              <Text>SEPETE EKLE</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => addFavorite(item.product_id)}
+              style={styles.favoritebuton}
+            >
+              <Image
+                source={require("../../assets/icons/favorite.png")}
+                resizeMode="contain"
+                style={{
+                  width: 20,
+                  height: 20,
+                }}
+              />
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => onShare(item.href)}
+              style={styles.sharebuton}
+            >
+              <Image
+                source={require("../../assets/icons/share.png")}
+                resizeMode="contain"
+                style={{
+                  width: 20,
+                  height: 20,
+                }}
+              />
+            </TouchableOpacity>
           </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => addFavorite(item.product_id)}
-            style={styles.favoritebuton}
-          >
-            <Image
-              source={require("../../assets/icons/favorite.png")}
-              resizeMode="contain"
-              style={{
-                width: 20,
-                height: 20,
-              }}
-            />
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.sharebuton}>
-            <Image
-              source={require("../../assets/icons/share.png")}
-              resizeMode="contain"
-              style={{
-                width: 20,
-                height: 20,
-              }}
-            />
-          </TouchableOpacity>
-        </TouchableOpacity>
         ))}
     </View>
   );

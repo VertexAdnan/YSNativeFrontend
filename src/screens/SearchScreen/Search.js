@@ -7,7 +7,7 @@ import {
   TextInput,
   Linking,
   TouchableOpacity,
-  ScrollView
+  ScrollView,
 } from "react-native";
 
 const Search = ({ navigation }) => {
@@ -125,8 +125,9 @@ const Search = ({ navigation }) => {
         <ScrollView showsVerticalScrollIndicator={false}>
           <View>
             {searchData &&
-              searchData[0]?.Products?.map((product) => (
+              searchData[0]?.Products?.map((product, index) => (
                 <View
+                  key={index}
                   style={{
                     flexDirection: "row",
                     justifyContent: "space-between",
@@ -154,8 +155,9 @@ const Search = ({ navigation }) => {
           </View>
           <View>
             {searchData &&
-              searchData[0]?.Categories?.map((category) => (
+              searchData[0]?.Categories?.map((category, index) => (
                 <View
+                  key={index}
                   style={{
                     flexDirection: "row",
                     justifyContent: "space-between",

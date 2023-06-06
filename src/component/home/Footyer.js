@@ -1,8 +1,17 @@
 import React, { useState } from "react";
-import { View, StyleSheet, TouchableOpacity, Text, Image, ScrollView } from "react-native";
+import {
+  View,
+  StyleSheet,
+  TouchableOpacity,
+  Text,
+  Image,
+  ScrollView,
+} from "react-native";
+import { useNavigation } from "@react-navigation/native";
 
 const Footyer = ({ visible }) => {
   const [secret, setSecret] = useState(false);
+  const navigation = useNavigation();
 
   return (
     <View style={styles.container}>
@@ -429,7 +438,10 @@ const Footyer = ({ visible }) => {
         </View>
         <View style={styles.helpContainer}>
           <Text style={styles.infoHedaertext}>Yardım ve Destek</Text>
-          <TouchableOpacity style={styles.canlibutton}>
+          <TouchableOpacity
+            onPress={() => navigation.navigate("Ask")}
+            style={styles.canlibutton}
+          >
             <Text>Bıdı'ya Sor?</Text>
           </TouchableOpacity>
           <View style={styles.veya}>
@@ -706,26 +718,26 @@ const styles = StyleSheet.create({
     height: 40,
     margin: 5,
   },
-  maximum:{
+  maximum: {
     width: 120,
     height: 40,
     margin: 5,
   },
-  yapikredi:{
+  yapikredi: {
     width: 80,
     height: 40,
     margin: 5,
   },
-  finansbank:{
+  finansbank: {
     width: 150,
     height: 40,
     margin: 5,
   },
-  axess:{
+  axess: {
     width: 45,
     height: 40,
     margin: 5,
-  }
+  },
 });
 
 export default Footyer;

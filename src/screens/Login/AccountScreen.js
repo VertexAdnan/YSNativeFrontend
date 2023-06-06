@@ -62,7 +62,12 @@ const AccountScreen = () => {
             </View>
           </TouchableOpacity>
         </View>
-        <View style={styles.boxtwo}>
+        <TouchableOpacity
+          style={styles.boxtwo}
+          onPress={() => {
+            navigation.navigate("Ara");
+          }}
+        >
           <TextInput
             style={styles.input}
             placeholder="Ürün,Kategori,Marka,Satıcı"
@@ -78,7 +83,7 @@ const AccountScreen = () => {
               height: 30,
             }}
           />
-        </View>
+        </TouchableOpacity>
       </View>
       <ScrollView style={styles.body}>
         <View
