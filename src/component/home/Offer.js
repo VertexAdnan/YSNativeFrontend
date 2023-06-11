@@ -6,16 +6,21 @@ import {
   Text,
   ScrollView,
   TouchableOpacity,
+  ActivityIndicator,
 } from "react-native";
 import { AuthContext } from "../../context/AuthContext";
 import Stars from "react-native-stars";
 import { useNavigation } from "@react-navigation/native";
 import Share from "react-native-share";
 
-const Offer = ({ title, secondScroll, type }) => {
+const Offer = ({ title, secondScroll, type, setShowMessage }) => {
   const { userInfo } = useContext(AuthContext);
   const [products, setProducts] = useState([]);
   const navigation = useNavigation();
+  const [isLoading, setIsloading] = useState(false);
+  const [loadingid, setLoadingid] = useState("");
+
+ 
 
   const getSpecialproduct = async () => {
     try {
@@ -46,9 +51,18 @@ const Offer = ({ title, secondScroll, type }) => {
     getSpecialproduct();
   }, []);
 
+  // `https://webv1.yapisepeti.com.tr/cart/addToCart/${productId}`,
+  //     {
+  //       headers: { 'Content-Type': 'application/json' },
+  //       withCredentials: true
+  //     }
+  //   )
+
   const addBasket = async (id) => {
     console.log(id);
+    setLoadingid(id);
     try {
+      setIsloading(true);
       const response = await fetch(
         `https://webv1.yapisepeti.com.tr/cart/addToCart/${id}`,
         {
@@ -56,8 +70,9 @@ const Offer = ({ title, secondScroll, type }) => {
           headers: {
             "Content-Type": "application/json",
           },
+          withCredentials: true,
           body: JSON.stringify({
-            customer_id: userInfo?.customer_id,
+            customer_id: userInfo ? userInfo?.customer_id : "",
             sku_id: "",
             quantity: 1,
           }),
@@ -70,8 +85,19 @@ const Offer = ({ title, secondScroll, type }) => {
 
       const result = await response.json();
       console.log(result);
+      if (result.error === false) {
+        setIsloading(false);
+        setLoadingid("");
+        setShowMessage(true);
+      } else {
+        setIsloading(false);
+        setLoadingid("");
+        setShowMessage(false);
+      }
     } catch (error) {
       console.log("addBasket  " + error);
+      setIsloading(false);
+      setLoadingid("");
     }
   };
 
@@ -147,7 +173,7 @@ const Offer = ({ title, secondScroll, type }) => {
             >
               <Image
                 source={{ uri: item.image }}
-                resizeMode="stretch"
+                resizeMode="contain"
                 style={styles.sliderImage}
               />
               <Text numberOfLines={2} style={styles.productname}>
@@ -175,7 +201,7 @@ const Offer = ({ title, secondScroll, type }) => {
                     />
                   }
                 />
-                <Text>{item.rating}</Text>
+                <Text style={{ color: "#333333" }}>{item.rating}</Text>
               </View>
               <View style={styles.discount}>
                 <Text style={styles.firstDiscountext}>{item.price} TL </Text>
@@ -194,7 +220,13 @@ const Offer = ({ title, secondScroll, type }) => {
                 onPress={() => addBasket(item.product_id)}
                 style={styles.addBasket}
               >
-                <Text>SEPETE EKLE</Text>
+                {isLoading && loadingid === item.product_id ? (
+                  <ActivityIndicator size="small" color="#ff6000" />
+                ) : (
+                  <Text style={{ color: "#333333", fontSize: 14 }}>
+                    SEPETE EKLE
+                  </Text>
+                )}
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={() => addFavorite(item.product_id)}
@@ -442,6 +474,7 @@ const Offer = ({ title, secondScroll, type }) => {
           </View>
         </ScrollView>
       )} */}
+   
     </View>
   );
 };
@@ -472,10 +505,12 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     marginLeft: 15,
     marginBottom: 20,
+    color: "#333333",
   },
   productname: {
     marginBottom: 20,
     marginLeft: 10,
+    color: "#333333",
   },
   star: {
     flexDirection: "row",
@@ -525,7 +560,7 @@ const styles = StyleSheet.create({
     padding: 5,
     width: "100%",
     alignItems: "center",
-    borderColor: "lightgrey",
+    borderColor: "grey",
     borderRadius: 10,
   },
   favoritebuton: {

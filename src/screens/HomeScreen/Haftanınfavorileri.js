@@ -19,7 +19,8 @@ const HaftanNfavorileri = () => {
   const [haftanınfavorileri, setHaftanınfavorileri] = useState(null);
   const navigation = useNavigation();
   const [isLoading, setIsloading] = useState(false);
-
+  const [sepetLoading, setSepetloading] = useState(false);
+  const [loadingid, setLoadingid] = useState("");
   const { userInfo } = useContext(AuthContext);
 
   const haftaninfavorileriApi = async () => {
@@ -61,7 +62,9 @@ const HaftanNfavorileri = () => {
 
   const addBasket = async (id) => {
     console.log(id);
+    setLoadingid(id);
     try {
+      setSepetloading(true);
       const response = await fetch(
         `https://webv1.yapisepeti.com.tr/cart/addToCart/${id}`,
         {
@@ -70,7 +73,7 @@ const HaftanNfavorileri = () => {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            customer_id: userInfo?.customer_id,
+            customer_id: userInfo ? userInfo?.customer_id : "",
             sku_id: "",
             quantity: 1,
           }),
@@ -83,8 +86,12 @@ const HaftanNfavorileri = () => {
 
       const result = await response.json();
       console.log(result);
+      setLoadingid("");
+      setSepetloading(false);
     } catch (error) {
       console.log("addBasket  " + error);
+      setLoadingid("");
+      setSepetloading(false);
     }
   };
   const addFavorite = async (id) => {
@@ -163,7 +170,7 @@ const HaftanNfavorileri = () => {
                   >
                     <Image
                       source={{ uri: item.image }}
-                      resizeMode="stretch"
+                      resizeMode="contain"
                       style={styles.productImage}
                     />
                     <Text numberOfLines={2} style={styles.productname}>
@@ -191,7 +198,7 @@ const HaftanNfavorileri = () => {
                           />
                         }
                       />
-                      <Text>({item.ratingCount})</Text>
+                      <Text style={{ color: "#333333", fontSize: 14 }}>({item.ratingCount})</Text>
                     </View>
 
                     <View style={styles.discount}>
@@ -210,7 +217,13 @@ const HaftanNfavorileri = () => {
                       onPress={() => addBasket(item.product_id)}
                       style={styles.addBasket}
                     >
-                      <Text>SEPETE EKLE</Text>
+                        {sepetLoading && loadingid === item.product_id ? (
+                      <ActivityIndicator size="small" color="#ff6000" />
+                    ) : (
+                      <Text style={{ color: "#333333", fontSize: 14 }}>
+                        SEPETE EKLE
+                      </Text>
+                    )}
                     </TouchableOpacity>
                     <TouchableOpacity
                       onPress={() => addFavorite(item.product_id)}
@@ -354,6 +367,7 @@ const styles = StyleSheet.create({
   productname: {
     marginBottom: 20,
     marginLeft: 10,
+    color:"#333333"
   },
   star: {
     flexDirection: "row",

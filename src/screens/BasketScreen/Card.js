@@ -1,7 +1,165 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { View, StyleSheet, Text, Image, TouchableOpacity } from "react-native";
 
-const Card = ({ basketproducts }) => {
+const ProductCard = ({ first, item, index, setShowMessage, userInfo }) => {
+  const [toplam, setToplam] = useState(item?.quantity);
+  // const [toplamgoster, setToplamgoster] = useState(false);
+
+  const increment = useCallback(
+    (id) => {
+      setToplam(toplam + 1);
+      // console.log(id)
+      addBasket(id);
+    },
+    [toplam]
+  );
+
+  const decrement = useCallback(
+    (id) => {
+      if (toplam >= 2) {
+        setToplam(toplam - 1);
+        addBasket(id);
+      }
+    },
+    [toplam]
+  );
+
+  const addBasket = async (id) => {
+    console.log(id);
+    try {
+      const response = await fetch(
+        `https://webv1.yapisepeti.com.tr/cart/addToCart/${id}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          withCredentials: true,
+          body: JSON.stringify({
+            customer_id: userInfo ? userInfo?.customer_id : "",
+            sku_id: item.sku,
+            quantity: toplam,
+          }),
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+      const result = await response.json();
+      console.log(result);
+      if (result.error === false) {
+        setShowMessage(true);
+      } else {
+        setShowMessage(false);
+      }
+    } catch (error) {
+      console.log("addBasket  " + error);
+    }
+  };
+
+  return (
+    <>
+      <View style={styles.cardbody}>
+        <Image
+          // source={require("../../assets/image/home/superfiyat1.jpeg")}
+          source={{ uri: item.image }}
+          resizeMode="stretch"
+          style={styles.productimage}
+        />
+        <View style={{ width: "100%" }}>
+          <Text numberOfLines={2} style={styles.productname}>
+            {item.name}
+          </Text>
+          <View style={styles.ozellik}>
+            <View>
+              <Text
+                style={{
+                  fontSize: 12,
+                  marginBottom: 10,
+                  color: "#333333",
+                }}
+              >
+                <Text style={{ fontWeight: "bold" }}>Özellik :</Text>{" "}
+                {item.weight}
+              </Text>
+              <Text
+                style={{
+                  fontSize: 16,
+                  fontWeight: "bold",
+                  color: "#333333",
+                }}
+              >
+                <Text
+                  style={{
+                    color: "grey",
+                    fontSize: 12,
+                    textDecorationLine: "line-through",
+                  }}
+                >
+                  {item.price}
+                </Text>{" "}
+                {item.special} TL
+              </Text>
+            </View>
+            {!first?.toFreeShipping && index === 0 ? (
+              <Image
+                source={require("../../assets/icons/sepet/freeCargo2.png")}
+                resizeMode="stretch"
+                style={styles.hizlikargoicon}
+              />
+            ) : (
+              <Text style={styles.kargoinfo}></Text>
+            )}
+          </View>
+        </View>
+      </View>
+      <View style={styles.cardfooter}>
+        {first.toFreeShipping && first?.items?.length === index + 1 ? (
+          <Text numberOfLines={2} style={styles.kargoinfo}>
+            <Text style={{ color: "#1e90ff", color: "#333333" }}>
+              Kargo bedava{" "}
+            </Text>{" "}
+            olması için sepetinize{" "}
+            <Text style={{ fontWeight: "bold", color: "#333333" }}>
+              {first.toFreeShipping} TL{" "}
+            </Text>{" "}
+            daha ürün ekleyin.
+          </Text>
+        ) : (
+          <Text style={styles.kargoinfo}></Text>
+        )}
+        <View style={styles.indecbutton}>
+          <TouchableOpacity onPress={() => decrement(item.product_id)}>
+            <Image
+              source={require("../../assets/icons/leftsmall.png")}
+              resizeMode="stretch"
+              style={styles.decrement}
+            />
+          </TouchableOpacity>
+
+          <View style={styles.cizgi} />
+          <Text style={{ color: "#333333", fontSize: 16 }}>{toplam}</Text>
+          <View style={styles.cizgi} />
+          <TouchableOpacity onPress={() => increment(item.product_id)}>
+            <Image
+              source={require("../../assets/icons/rightsmall.png")}
+              resizeMode="stretch"
+              style={styles.increment}
+            />
+          </TouchableOpacity>
+        </View>
+        <Image
+          source={require("../../assets/icons/delete.png")}
+          resizeMode="stretch"
+          style={styles.deleteicon}
+        />
+      </View>
+    </>
+  );
+};
+
+const Card = ({ basketproducts, setShowMessage, userInfo }) => {
   const [count, setCount] = useState(1);
   const [productDetail, setPrdouctDetail] = useState([]);
 
@@ -10,112 +168,134 @@ const Card = ({ basketproducts }) => {
       setPrdouctDetail(Object.values(basketproducts).flat());
     }
   }, [basketproducts]);
-  console.log(basketproducts);
 
   return (
     <View>
       {basketproducts[0] !== undefined ? (
-        basketproducts[0]?.items.map((item, index) => (
+        basketproducts.map((first, index) => (
           <View key={index} style={styles.cardContainer}>
             <View style={styles.cardHeader}>
               <Text style={styles.headerlefttext}>
                 Satıcı :{" "}
                 <Text style={{ color: "#ff3d4e", fontWeight: "500" }}>
-                  {item.company}
+                  {first.seller_info}
                 </Text>
               </Text>
-              <Text style={styles.headerrightext}>
+              {/* <Text style={styles.headerrightext}>
                 En Geç <Text style={{ fontWeight: "bold" }}>6 Şubat 2023</Text>{" "}
                 Tarihinde Kargoda
-              </Text>
+              </Text> */}
             </View>
-            <View style={styles.cardbody}>
-              <Image
-                // source={require("../../assets/image/home/superfiyat1.jpeg")}
-                source={{ uri: item.image }}
-                resizeMode="stretch"
-                style={styles.productimage}
+            {first.items.map((item, index) => (
+              <ProductCard
+                key={index}
+                first={first}
+                item={item}
+                index={index}
+                setShowMessage={setShowMessage}
+                userInfo={userInfo}
               />
-              <View style={{ width: "100%" }}>
-                <Text numberOfLines={2} style={styles.productname}>
-                  {item.name}
-                </Text>
-                <View style={styles.ozellik}>
-                  <View>
-                    <Text
-                      style={{
-                        fontSize: 12,
-                        marginBottom: 10,
-                        color: "#333333",
-                      }}
-                    >
-                      <Text style={{ fontWeight: "bold" }}>Özellik :</Text>{" "}
-                      {item.weight}
-                    </Text>
-                    <Text
-                      style={{
-                        fontSize: 16,
-                        fontWeight: "bold",
-                        color: "#333333",
-                      }}
-                    >
-                      <Text
-                        style={{
-                          color: "grey",
-                          fontSize: 12,
-                          textDecorationLine: "line-through",
-                        }}
-                      >
-                        {item.price}
-                      </Text>{" "}
-                      {item.special} TL
-                    </Text>
-                  </View>
-                  <Image
-                    source={require("../../assets/icons/sepet/hizlikargo.png")}
-                    resizeMode="stretch"
-                    style={styles.hizlikargoicon}
-                  />
-                </View>
-              </View>
-            </View>
-            <View style={styles.cardfooter}>
-              <Text numberOfLines={2} style={styles.kargoinfo}>
-                <Text style={{ color: "#1e90ff", color: "#333333" }}>
-                  Kargo bedava{" "}
-                </Text>{" "}
-                olması için sepetinize{" "}
-                <Text style={{ fontWeight: "bold", color: "#333333" }}>
-                  50,00TL{" "}
-                </Text>{" "}
-                daha ürün ekleyin.
-              </Text>
-              <View style={styles.indecbutton}>
-                <TouchableOpacity onPress={() => setCount(count - 1)}>
-                  <Image
-                    source={require("../../assets/icons/leftsmall.png")}
-                    resizeMode="stretch"
-                    style={styles.decrement}
-                  />
-                </TouchableOpacity>
+              // <>
+              //   <View style={styles.cardbody}>
+              //     <Image
+              //       // source={require("../../assets/image/home/superfiyat1.jpeg")}
+              //       source={{ uri: item.image }}
+              //       resizeMode="stretch"
+              //       style={styles.productimage}
+              //     />
+              //     <View style={{ width: "100%" }}>
+              //       <Text numberOfLines={2} style={styles.productname}>
+              //         {item.name}
+              //       </Text>
+              //       <View style={styles.ozellik}>
+              //         <View>
+              //           <Text
+              //             style={{
+              //               fontSize: 12,
+              //               marginBottom: 10,
+              //               color: "#333333",
+              //             }}
+              //           >
+              //             <Text style={{ fontWeight: "bold" }}>Özellik :</Text>{" "}
+              //             {item.weight}
+              //           </Text>
+              //           <Text
+              //             style={{
+              //               fontSize: 16,
+              //               fontWeight: "bold",
+              //               color: "#333333",
+              //             }}
+              //           >
+              //             <Text
+              //               style={{
+              //                 color: "grey",
+              //                 fontSize: 12,
+              //                 textDecorationLine: "line-through",
+              //               }}
+              //             >
+              //               {item.price}
+              //             </Text>{" "}
+              //             {item.special} TL
+              //           </Text>
+              //         </View>
+              //         {!first?.toFreeShipping && index === 0 ? (
+              //           <Image
+              //             source={require("../../assets/icons/sepet/freeCargo2.png")}
+              //             resizeMode="stretch"
+              //             style={styles.hizlikargoicon}
+              //           />
+              //         ) : (
+              //           <Text style={styles.kargoinfo}></Text>
+              //         )}
+              //       </View>
+              //     </View>
+              //   </View>
+              //   <View style={styles.cardfooter}>
+              //     {first.toFreeShipping &&
+              //     first?.items?.length === index + 1 ? (
+              //       <Text numberOfLines={2} style={styles.kargoinfo}>
+              //         <Text style={{ color: "#1e90ff", color: "#333333" }}>
+              //           Kargo bedava{" "}
+              //         </Text>{" "}
+              //         olması için sepetinize{" "}
+              //         <Text style={{ fontWeight: "bold", color: "#333333" }}>
+              //           {first.toFreeShipping} TL{" "}
+              //         </Text>{" "}
+              //         daha ürün ekleyin.
+              //       </Text>
+              //     ) : (
+              //       <Text style={styles.kargoinfo}></Text>
+              //     )}
+              //     <View style={styles.indecbutton}>
+              //       <TouchableOpacity onPress={decrement}>
+              //         <Image
+              //           source={require("../../assets/icons/leftsmall.png")}
+              //           resizeMode="stretch"
+              //           style={styles.decrement}
+              //         />
+              //       </TouchableOpacity>
 
-                <View style={styles.cizgi} />
-                <Text style={{ color: "#333333", fontSize: 16 }}>{count}</Text>
-                <View style={styles.cizgi} />
-                <TouchableOpacity onPress={() => setCount(count + 1)}>
-                  <Image
-                    source={require("../../assets/icons/rightsmall.png")}
-                    resizeMode="stretch"
-                    style={styles.increment}
-                  />
-                </TouchableOpacity>
-              </View>
-              <Image
-                source={require("../../assets/icons/delete.png")}
-                resizeMode="stretch"
-                style={styles.deleteicon}
-              />
-            </View>
+              //       <View style={styles.cizgi} />
+              //       <Text style={{ color: "#333333", fontSize: 16 }}>
+              //         {item.quantity}
+              //       </Text>
+              //       <View style={styles.cizgi} />
+              //       <TouchableOpacity onPress={increment}>
+              //         <Image
+              //           source={require("../../assets/icons/rightsmall.png")}
+              //           resizeMode="stretch"
+              //           style={styles.increment}
+              //         />
+              //       </TouchableOpacity>
+              //     </View>
+              //     <Image
+              //       source={require("../../assets/icons/delete.png")}
+              //       resizeMode="stretch"
+              //       style={styles.deleteicon}
+              //     />
+              //   </View>
+              // </>
+            ))}
           </View>
         ))
       ) : (

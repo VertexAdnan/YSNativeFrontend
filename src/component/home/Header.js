@@ -18,6 +18,7 @@ const Header = () => {
   const navigation = useNavigation();
   const [notificate, setNotificate] = useState([]);
   const [modalvisible, setModalvisible] = useState(false);
+  const [text, setText] = useState("");
 
   const { userInfo } = useContext(AuthContext);
 
@@ -52,6 +53,12 @@ const Header = () => {
   useEffect(() => {
     notification();
   }, []);
+  useEffect(() => {
+    if (text !== "") {
+      navigation.navigate("Ara");
+      setText("");
+    }
+  }, [text]);
 
   return (
     <View style={styles.card}>
@@ -110,7 +117,9 @@ const Header = () => {
           <TouchableOpacity
             onPress={() =>
               !userInfo
-                ? navigation.navigate("Login")
+                ? navigation.navigate("Login", {
+                    page: "Home",
+                  })
                 : navigation.navigate("Account")
             }
           >
@@ -145,6 +154,8 @@ const Header = () => {
           autoCapitalize="characters"
           placeholderTextColor={"grey"}
           numberOfLines={1}
+          onChangeText={(text) => setText(text)}
+          value={text}
         />
       </TouchableOpacity>
 

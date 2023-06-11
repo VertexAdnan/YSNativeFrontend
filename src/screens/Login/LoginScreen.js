@@ -61,8 +61,9 @@ const gender = [
   { label: "Kadın", value: "1" },
 ];
 
-const LoginScreen = ({ navigation }) => {
+const LoginScreen = ({ navigation, route }) => {
   const [control, setControl] = useState(false);
+  const { page } = route.params;
   const [visiblePass, setVisiblePass] = useState(true);
   const [visiblePasstwo, setVisiblePasstwo] = useState(true);
   const [modalVisible, setModalVisible] = useState(false);
@@ -81,6 +82,13 @@ const LoginScreen = ({ navigation }) => {
   const [secondcountdown, setSecondCountdown] = useState(120);
   const [loginloading, setLoginloading] = useState(false);
   const [userinfo, setUserinfo] = useState(null);
+
+ 
+  useEffect(() => {
+    if (userInfo) {
+      navigation.navigate(`${page}`);
+    }
+  }, [userInfo]);
 
   useEffect(() => {
     if (timsestart) {
@@ -203,6 +211,17 @@ const LoginScreen = ({ navigation }) => {
   //     setTimestart(true);
   //   }
   // }, [smscontrol]);
+  const navigationControl = () => {
+    if (page === "Basket") {
+      navigation.navigate("Basket", {
+        screen: "PayScreen",
+      });
+    } else {
+      navigation.navigate("Home", {
+        screen: "Account",
+      });
+    }
+  };
 
   const sendsmsonay = async () => {
     console.log(smskod);
@@ -250,9 +269,10 @@ const LoginScreen = ({ navigation }) => {
           setSmsgonderloading(false);
           kullanicikaydet(userinfo);
           setSmsmodal(false);
-          navigation.navigate("Home", {
-            screen: "Account",
-          });
+          // navigation.navigate("Home", {
+          //   screen: "Account",
+          // });
+          navigationControl();
           setTimestart(false);
         } else {
           setSmsgonderloading(false);
@@ -282,8 +302,8 @@ const LoginScreen = ({ navigation }) => {
             Accept: "application/json",
           },
           body: JSON.stringify({
-            customer_id: userinfo.customer_id,
-            token: userinfo.token,
+            customer_id: userinfo?.customer_id,
+            token: userinfo?.token,
           }),
         }
       );
@@ -318,8 +338,8 @@ const LoginScreen = ({ navigation }) => {
             Accept: "application/json",
           },
           body: JSON.stringify({
-            customer_id: userinfo.customer_id,
-            token: userinfo.token,
+            customer_id: userinfo?.customer_id,
+            token: userinfo?.token,
           }),
         }
       );
@@ -391,19 +411,19 @@ const LoginScreen = ({ navigation }) => {
     // },
   });
 
-//   --Sifremi unuttum kısmı
-// webv1.yapisepeti.com.tr/customer/sendPwToken POST --> buradan kullanıcı hangi telefonla kayıt olduysa o numaraya token yolluyoruz
-// REQUEST:{
-// "customer_id"
-// }
+  //   --Sifremi unuttum kısmı
+  // webv1.yapisepeti.com.tr/customer/sendPwToken POST --> buradan kullanıcı hangi telefonla kayıt olduysa o numaraya token yolluyoruz
+  // REQUEST:{
+  // "customer_id"
+  // }
 
-// webv1.yapisepeti.com.tr/customer/passwordVerify POST --> gelen token:"token" alanına yeni şifreyi de "password" alanına yazıp post ediyoruz güncellenmiş oluyor
-// {
-//     "customer_id":3031,
-//     "password":"test123",
-//     "token":"953592"
+  // webv1.yapisepeti.com.tr/customer/passwordVerify POST --> gelen token:"token" alanına yeni şifreyi de "password" alanına yazıp post ediyoruz güncellenmiş oluyor
+  // {
+  //     "customer_id":3031,
+  //     "password":"test123",
+  //     "token":"953592"
 
-// }
+  // }
 
   return (
     <SafeAreaView style={styles.container}>
@@ -486,8 +506,7 @@ const LoginScreen = ({ navigation }) => {
                 }
                 value={formik.values.kullaniciadi}
                 autoCorrect={false}
-                textColor={ '#333333'}
-              
+                textColor={"#333333"}
               />
               <Text style={styles.inputext}>Şifre</Text>
               {formik.errors.password && (
@@ -501,7 +520,7 @@ const LoginScreen = ({ navigation }) => {
                 numberOfLines={1}
                 onChangeText={(text) => formik.setFieldValue("password", text)}
                 value={formik.values.password}
-                textColor={ '#333333'}
+                textColor={"#333333"}
                 autoCorrect={false}
               />
               <TouchableOpacity onPress={logout}>
@@ -694,7 +713,7 @@ const LoginScreen = ({ navigation }) => {
                 onChangeText={(text) => formik.setFieldValue("firstname", text)}
                 value={formik.values.firstname}
                 autoCorrect={false}
-                textColor={ '#333333'}
+                textColor={"#333333"}
               />
               <Text style={styles.inputext}>Soyadınız</Text>
               {formik.errors.lastname && (
@@ -709,7 +728,7 @@ const LoginScreen = ({ navigation }) => {
                 onChangeText={(text) => formik.setFieldValue("lastname", text)}
                 value={formik.values.lastname}
                 autoCorrect={false}
-                textColor={ '#333333'}
+                textColor={"#333333"}
               />
               <Text style={styles.inputext}>Email Adresiniz</Text>
               {formik.errors.email && (
@@ -814,7 +833,7 @@ const LoginScreen = ({ navigation }) => {
                   placeholderTextColor={"grey"}
                   autoCorrect={false}
                   numberOfLines={1}
-                  textColor={ '#333333'}
+                  textColor={"#333333"}
                 />
               </View>
               <Text style={styles.inputext}>Şifre</Text>
@@ -832,7 +851,7 @@ const LoginScreen = ({ navigation }) => {
                   value={formik.values.sifre}
                   autoCorrect={false}
                   secureTextEntry={visiblePass}
-                  textColor={ '#333333'}
+                  textColor={"#333333"}
                 />
                 <TouchableOpacity onPress={() => setVisiblePass(!visiblePass)}>
                   <Image
@@ -865,10 +884,9 @@ const LoginScreen = ({ navigation }) => {
                     formik.setFieldValue("sifretekrari", text)
                   }
                   value={formik.values.sifretekrari}
-                  textColor={ '#333333'}
+                  textColor={"#333333"}
                   autoCorrect={false}
                   secureTextEntry={visiblePasstwo}
-              
                 />
                 <TouchableOpacity
                   onPress={() => setVisiblePasstwo(!visiblePasstwo)}
@@ -1020,7 +1038,7 @@ const LoginScreen = ({ navigation }) => {
               onChangeText={(text) => setSmskod(text)}
               value={smskod}
               autoCorrect={false}
-              textColor={ '#333333'}
+              textColor={"#333333"}
             />
             <View
               style={{
@@ -1326,6 +1344,7 @@ const styles = StyleSheet.create({
     width: 250,
     alignItems: "center",
     textAlign: "center",
+    color: "#333333",
   },
   inputext: {
     fontSize: 16,
@@ -1507,6 +1526,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     width: "100%",
+    backgroundColor: "rgba(0, 0, 0, 0.5)",
   },
   modalView: {
     margin: 20,

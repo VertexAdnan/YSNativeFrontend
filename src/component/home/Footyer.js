@@ -6,6 +6,7 @@ import {
   Text,
   Image,
   ScrollView,
+  Linking,
 } from "react-native";
 import { useNavigation } from "@react-navigation/native";
 
@@ -58,7 +59,7 @@ const Footyer = ({ visible }) => {
           <Text style={styles.infoHedaertext}>
             Yapı Sektörü'nün ilk ve En Büyük Pazaryeri!
           </Text>
-          <Text>
+          <Text style={{ color: "#333333", fontSize: 14 }}>
             Yapı Sepeti; sektöründe bir ilk olan pazaryeri platformudur. Kısa
             sürede yakaladığı başarı sayesinde Türkiye’nin farklı noktalarından
             birçok iş ortağıyla olan çalışmalarını dinamik ve güvende
@@ -68,7 +69,9 @@ const Footyer = ({ visible }) => {
           </Text>
           {!secret && (
             <TouchableOpacity onPress={() => setSecret(true)}>
-              <Text>...Devamını Göster</Text>
+              <Text style={{ color: "#333333", fontSize: 14 }}>
+                ...Devamını Göster
+              </Text>
             </TouchableOpacity>
           )}
           {secret && (
@@ -76,7 +79,7 @@ const Footyer = ({ visible }) => {
               <Text style={styles.infoHedaertext}>
                 Yapı Malzemelerinemi İhtiyacınız Var?
               </Text>
-              <Text>
+              <Text style={{ color: "#333333", fontSize: 14 }}>
                 Yaşam alanlarınızın görünümünü kendi tarzınıza uygun olarak
                 tasarlarken kullandığınız araç ve gereçler yapı malzemeleri adı
                 altında toplanır. Yapı malzemeleri, iç ve dış dizaynın yanı sıra
@@ -93,7 +96,7 @@ const Footyer = ({ visible }) => {
               <Text style={styles.infoHedaertext}>
                 Ev Dekorasyonunuzu Modern Hale Getirin
               </Text>
-              <Text>
+              <Text style={{ color: "#333333", fontSize: 14 }}>
                 Tasarıma önem verenlerin ev dekore ederken kullandığı modern ve
                 çağdaş ürünler arasında züccaciye ve ev tekstil ürünleri de
                 bulunur. Tercih edilen bu ürünler, hem evinizin hem de sizin
@@ -111,7 +114,7 @@ const Footyer = ({ visible }) => {
               <Text style={styles.infoHedaertext}>
                 Bilgisayar ve Mutfak Teknolojisi Bir Arada
               </Text>
-              <Text>
+              <Text style={{ color: "#333333", fontSize: 14 }}>
                 Teknoloji denildiğinde akla ilk gelen bilgisayar ve bilgisayar
                 parçalarıdır. Oyuncu ve ofis bilgisayarlarının yanında çeşitli
                 bilgisayar çevresi ürünlerine elektronik beyaz eşya
@@ -129,7 +132,7 @@ const Footyer = ({ visible }) => {
               <Text style={styles.infoHedaertext}>
                 Kışın Sıcak, Yazın Soğuk Sistemler
               </Text>
-              <Text>
+              <Text style={{ color: "#333333", fontSize: 14 }}>
                 Isıtma soğutma sistemleri ve havalandırma sistemleri, günlük
                 hayatta tüm ev ve iş yerlerinde sıklıkla kullanılan ürünlerdir.
                 Kış aylarını sıcak geçirmenizi sağlayan; kalorifer peteği,
@@ -143,7 +146,7 @@ const Footyer = ({ visible }) => {
               <Text style={styles.infoHedaertext}>
                 Yapı Sepetinde Sessiz ve Karanlıkta Kalma
               </Text>
-              <Text>
+              <Text style={{ color: "#333333", fontSize: 14 }}>
                 Kullanılan aydınlatma sistemi, ister dışarıda ister içeride
                 olsun tarzınızı her alanda ortaya çıkarır. Lambaderler, masa
                 lambası, aplikler gibi aydınlatmalar doğru bir şekilde
@@ -162,7 +165,7 @@ const Footyer = ({ visible }) => {
               <Text style={styles.infoHedaertext}>
                 Evinizin İhtiyacı Olan Tüm Mobilyalar
               </Text>
-              <Text>
+              <Text style={{ color: "#333333", fontSize: 14 }}>
                 Mobilya seçimi yaparken, odalarınızın ve ofislerinizin kullanım
                 ve hareket alanını göz önünde bulundurabilirsiniz. Tüm halı ve
                 koltuk takımı gibi mobilya ürünlerin biçim ve şekillerini,
@@ -182,7 +185,7 @@ const Footyer = ({ visible }) => {
                 inceleyerek, değerlendirebilirsiniz.
               </Text>
               <Text style={styles.infoHedaertext}>Hırdavat ve Nalburiye</Text>
-              <Text>
+              <Text style={{ color: "#333333", fontSize: 14 }}>
                 Evinizin, işyerinizin bakım ve onarımı sırasında kendi stilinizi
                 dekorasyona yansıtmanızda yardımcı olan boya makineleri, matkap
                 gibi elektrikli el aletleri, mobilyalarınız için kulplar,
@@ -203,7 +206,7 @@ const Footyer = ({ visible }) => {
               <Text style={styles.infoHedaertext}>
                 Bahçenizi Konforla Buluşturun
               </Text>
-              <Text>
+              <Text style={{ color: "#333333", fontSize: 14 }}>
                 Bahçenizi, güzelleştirmek ve daha estetik bir hale getirebilmek
                 için bahçe mobilyaları ve bahçe el aletlerini kullanabilirsiniz.
                 Bahçenizde sizi yoğun güneş ışığından koruyan tentelerden de
@@ -219,7 +222,7 @@ const Footyer = ({ visible }) => {
               <Text style={styles.infoHedaertext}>
                 Spor ve Kamp Ürünleri Bir Arada
               </Text>
-              <Text>
+              <Text style={{ color: "#333333", fontSize: 14 }}>
                 Kamp alanlarında karşılaşabileceğiniz olumsuz durumlara karşı;
                 çadır bakımı ve onarımı, aydınlatma ürünleri, av malzemeleri
                 gibi ürünlerin yanı sıra aynı zamanda bisiklet ve bisiklet
@@ -236,7 +239,7 @@ const Footyer = ({ visible }) => {
                 fırsatları kaçırmayın!
               </Text>
               <Text style={styles.infoHedaertext}>Hemen Gir! Al Şimdi!</Text>
-              <Text>
+              <Text style={{ color: "#333333", fontSize: 14 }}>
                 Yapı Sepeti, farklı pazaryeri platformlarına alternatif olarak
                 karşınıza çıkmaktadır. Bu nedenle ev ve iş yerlerinizin bakım ve
                 onarımı açısından ihtiyacı olan tüm ürünleri sizlere sunarken,
@@ -253,7 +256,9 @@ const Footyer = ({ visible }) => {
                 hizmetinizdedir.
               </Text>
               <TouchableOpacity onPress={() => setSecret(false)}>
-                <Text>Devamını Gizle</Text>
+                <Text style={{ color: "#333333", fontSize: 14 }}>
+                  Devamını Gizle
+                </Text>
               </TouchableOpacity>
             </View>
           )}
@@ -442,16 +447,22 @@ const Footyer = ({ visible }) => {
             onPress={() => navigation.navigate("Ask")}
             style={styles.canlibutton}
           >
-            <Text>Bıdı'ya Sor?</Text>
+            <Text style={{ color: "#333333", fontSize: 14 }}>Bıdı'ya Sor?</Text>
           </TouchableOpacity>
           <View style={styles.veya}>
             <View style={styles.cizgi2} />
             <Text style={{ fontSize: 20, color: "darkgrey" }}>veya</Text>
             <View style={styles.cizgi2} />
           </View>
-          <Text style={{ marginTop: 15, fontSize: 22, fontWeight: "bold" }}>
-            0850 259 59 95
-          </Text>
+          <TouchableOpacity
+            onPress={() => {
+              Linking.openURL(`tel: 08502595995`);
+            }}
+          >
+            <Text style={{ marginTop: 15, fontSize: 22, fontWeight: "bold" }}>
+              0850 259 59 95
+            </Text>
+          </TouchableOpacity>
         </View>
         <View style={styles.helpContainer}>
           <Text style={styles.infoHedaertext}>Mobil Uygulamalar</Text>
@@ -597,6 +608,7 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     marginBottom: 10,
     marginTop: 10,
+    color: "#333333",
   },
   cizgi: {
     borderBottomWidth: 1,
@@ -678,7 +690,7 @@ const styles = StyleSheet.create({
     width: "100%",
     marginBottom: 10,
     fontSize: 14,
-    color: "#252525",
+    color: "#333333",
   },
   sosyalcontainer: {
     width: "95%",

@@ -1,4 +1,4 @@
-import React, { useContext } from "react";
+import React, { useContext, useState } from "react";
 import {
   Image,
   StyleSheet,
@@ -6,19 +6,24 @@ import {
   Text,
   ScrollView,
   TouchableOpacity,
+  ActivityIndicator,
 } from "react-native";
 import Stars from "react-native-stars";
 import { AuthContext } from "../../context/AuthContext";
 import { useNavigation } from "@react-navigation/native";
 import Share from "react-native-share";
 
-const CategoryOffer = ({ image, products }) => {
+const CategoryOffer = ({ image, products, setShowMessage }) => {
   const { userInfo } = useContext(AuthContext);
   const navigation = useNavigation();
+  const [isLoading, setIsloading] = useState(false);
+  const [loadingid, setLoadingid] = useState("");
 
   const addBasket = async (id) => {
     console.log(id);
+    setLoadingid(id);
     try {
+      setIsloading(true);
       const response = await fetch(
         `https://webv1.yapisepeti.com.tr/cart/addToCart/${id}`,
         {
@@ -26,8 +31,9 @@ const CategoryOffer = ({ image, products }) => {
           headers: {
             "Content-Type": "application/json",
           },
+          withCredentials: true,
           body: JSON.stringify({
-            customer_id: userInfo?.customer_id,
+            customer_id: userInfo ? userInfo?.customer_id : "",
             sku_id: "",
             quantity: 1,
           }),
@@ -40,8 +46,17 @@ const CategoryOffer = ({ image, products }) => {
 
       const result = await response.json();
       console.log(result);
+
+      if (result.error === false) {
+        setIsloading(false);
+        setShowMessage(true);
+      } else {
+        setIsloading(false);
+        setShowMessage(false);
+      }
     } catch (error) {
       console.log("addBasket  " + error);
+      setIsloading(false);
     }
   };
 
@@ -117,7 +132,7 @@ const CategoryOffer = ({ image, products }) => {
             >
               <Image
                 source={{ uri: item.image }}
-                resizeMode="stretch"
+                resizeMode="contain"
                 style={styles.sliderImage}
               />
               <Text numberOfLines={2} style={styles.productname}>
@@ -164,7 +179,13 @@ const CategoryOffer = ({ image, products }) => {
                 onPress={() => addBasket(item.product_id)}
                 style={styles.addBasket}
               >
-                <Text>SEPETE EKLE</Text>
+                {isLoading && loadingid === item.product_id ? (
+                  <ActivityIndicator size="small" color="#ff6000" />
+                ) : (
+                  <Text style={{ color: "#333333", fontSize: 14 }}>
+                    SEPETE EKLE
+                  </Text>
+                )}
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={() => addFavorite(item.product_id)}
@@ -228,6 +249,8 @@ const styles = StyleSheet.create({
   productname: {
     marginBottom: 20,
     marginLeft: 10,
+    color: "#333333",
+    fontSize: 14,
   },
   star: {
     flexDirection: "row",
@@ -275,7 +298,7 @@ const styles = StyleSheet.create({
     padding: 5,
     width: "100%",
     alignItems: "center",
-    borderColor: "lightgrey",
+    borderColor: "grey",
     borderRadius: 10,
   },
   categoryImage: {

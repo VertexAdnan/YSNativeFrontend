@@ -14,6 +14,7 @@ const Recommended = ({ data, userInfo, dataO}) => {
           headers: {
             "Content-Type": "application/json",
           },
+          withCredentials: true,
           body: JSON.stringify({
             customer_id: userInfo ? userInfo.customer_id : "",
             option: "",

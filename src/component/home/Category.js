@@ -20,7 +20,6 @@ const kategoriRenkleri = [
 ];
 
 const Category = () => {
-  
   const navigation = useNavigation();
   const [allcategorys, setAllcategorys] = useState([]);
 
@@ -41,7 +40,7 @@ const Category = () => {
       }
 
       const result = await response.json();
-    
+
       if (result) {
         setAllcategorys(result);
       }
@@ -71,6 +70,7 @@ const Category = () => {
                   params: {
                     id: item.category_id,
                     name: item.name,
+                    href:item.href
                   },
                 })
               }
@@ -208,6 +208,8 @@ const styles = StyleSheet.create({
   },
   categoryname: {
     textAlign: "center",
+    color: "#333333",
+    fontSize: 14,
   },
 });
 

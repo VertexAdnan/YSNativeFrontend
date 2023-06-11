@@ -6,6 +6,7 @@ import {
   ScrollView,
   Image,
   TextInput,
+  Text,
 } from "react-native";
 import Header from "../../component/home/Header";
 import Category from "../../component/home/Category";
@@ -24,6 +25,18 @@ const Home = () => {
   const [stickyTop, setStickyTop] = useState(0);
 
   // font-family: "Poppins", sans-serif;
+
+  const [showMessage, setShowMessage] = useState(false);
+
+  useEffect(() => {
+    if (showMessage) {
+      const timer = setTimeout(() => {
+        setShowMessage(false);
+      }, 3000);
+
+      return () => clearTimeout(timer);
+    }
+  }, [showMessage]);
 
   const handleScroll = (event) => {
     const offsetY = event.nativeEvent.contentOffset.y;
@@ -65,7 +78,6 @@ const Home = () => {
     }
   };
 
- 
   useEffect(() => {
     homecategoryApi();
   }, []);
@@ -102,32 +114,85 @@ const Home = () => {
         <Category />
         <Slider />
         <Slider2 />
-        <Offer title="Süper Fiyat" type="topsold" secondScroll={false} />
+        <Offer
+          title="Süper Fiyat"
+          type="topsold"
+          secondScroll={false}
+          setShowMessage={setShowMessage}
+        />
         <Reklam />
         <Offer
+          setShowMessage={setShowMessage}
           title="İndirimli Ürünler"
           type="discounted"
           secondScroll={false}
         />
         <Offer
+          setShowMessage={setShowMessage}
           title="İlgini Çekebilecek Ürünler"
           type="mostviewed"
           secondScroll={false}
         />
         <Teknolojik />
-        <Offer title="Keşfetmeye Başla" type="" secondScroll={false} />
+        <Offer
+          setShowMessage={setShowMessage}
+          title="Keşfetmeye Başla"
+          type=""
+          secondScroll={false}
+        />
         {homecategory &&
           homecategory.map((item, index) => (
             <CategoryOffer
               key={index}
               image={{ uri: item.banner }}
               products={item.products}
+              setShowMessage={setShowMessage}
             />
           ))}
 
         <View style={styles.cizgi} />
         <Footyer visible={true} />
       </ScrollView>
+      {showMessage && (
+        <View
+          style={{
+            flex: 1,
+            position: "absolute",
+            bottom: 15,
+            backgroundColor: "#fff",
+            shadowColor: "#000",
+            shadowOffset: {
+              width: 0,
+              height: 3,
+            },
+            shadowOpacity: 0.27,
+            shadowRadius: 4.65,
+
+            elevation: 6,
+            alignSelf: "center",
+            // width: "100%",
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: 10,
+            borderRadius: 10,
+            zIndex: 1,
+          }}
+        >
+          <Image
+            source={require("../../assets/icons/okey.png")}
+            resizeMode="contain"
+            style={{
+              width: 20,
+              height: 20,
+              marginRight: 5,
+            }}
+          />
+          <Text style={{ color: "#333333", fontSize: 14 }}>
+            Sepetiniz başarıyla güncellendi
+          </Text>
+        </View>
+      )}
     </SafeAreaView>
   );
 };

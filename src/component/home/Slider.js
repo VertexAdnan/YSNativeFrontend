@@ -29,7 +29,7 @@ const Slider = () => {
         throw new Error(`Error! status: ${response.status}`);
       }
       const result = await response.json();
-      
+
       if (result) {
         setSlider(result);
       } else {
@@ -97,7 +97,9 @@ const Slider = () => {
                 {item.data.titlesecond}
               </Text>
               <TouchableOpacity style={styles.button}>
-                <Text>{item.data.button_name}</Text>
+                <Text style={{ color: "#333333", fontSize: 14 }}>
+                  {item.data.button_name}
+                </Text>
                 <Image
                   source={require("../../assets/icons/right.png")}
                   resizeMode="stretch"

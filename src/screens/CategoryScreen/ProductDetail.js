@@ -201,6 +201,7 @@ const ProductDetail = ({ navigation, route }) => {
           headers: {
             "Content-Type": "application/json",
           },
+          withCredentials: true,
           body: JSON.stringify({
             customer_id: userInfo?.customer_id,
             option: option,

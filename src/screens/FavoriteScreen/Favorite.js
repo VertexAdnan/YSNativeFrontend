@@ -8,6 +8,7 @@ import {
   TextInput,
   ScrollView,
   TouchableOpacity,
+  ActivityIndicator,
 } from "react-native";
 import LinearGradient from "react-native-linear-gradient";
 import RadioButtonRN from "radio-buttons-react-native";
@@ -28,12 +29,16 @@ const Favorite = ({ navigation }) => {
   const { userInfo } = useContext(AuthContext);
   const [favoriteproduct, setFavoriteproduct] = useState(null);
   const [isLoading, setIsloading] = useState(false);
+  const [sepetLoading, setSepetloading] = useState(false);
+  const [loadingid, setLoadingid] = useState("");
 
   const faovriteApi = async () => {
     try {
       setIsloading(true);
       const response = await fetch(
-        `https://webv1.yapisepeti.com.tr/customer/wishlist/${userInfo.customer_id}`,
+        `https://webv1.yapisepeti.com.tr/customer/wishlist/${
+          userInfo ? userInfo?.customer_id : ""
+        }`,
         {
           method: "GET",
           headers: {
@@ -213,7 +218,9 @@ const Favorite = ({ navigation }) => {
   const animationOut = "slideOutLeft";
 
   const addBasket = async (id) => {
+    setLoadingid(id);
     try {
+      setSepetloading(true);
       const response = await fetch(
         `https://webv1.yapisepeti.com.tr/cart/addToCart/${id}`,
         {
@@ -221,6 +228,7 @@ const Favorite = ({ navigation }) => {
           headers: {
             "Content-Type": "application/json",
           },
+          withCredentials: true,
           body: JSON.stringify({
             customer_id: userInfo?.customer_id,
             sku_id: "",
@@ -235,8 +243,12 @@ const Favorite = ({ navigation }) => {
 
       const result = await response.json();
       console.log(result);
+      setLoadingid("");
+      setSepetloading(false);
     } catch (error) {
       console.log("addBasket  " + error);
+      setLoadingid("");
+      setSepetloading(false);
     }
   };
   const addFavorite = async (id) => {
@@ -760,7 +772,7 @@ const Favorite = ({ navigation }) => {
                         >
                           <Image
                             source={{ uri: item.image }}
-                            resizeMode="stretch"
+                            resizeMode="contain"
                             style={styles.productImage}
                           />
                           <Text numberOfLines={2} style={styles.productname}>
@@ -791,7 +803,9 @@ const Favorite = ({ navigation }) => {
                                 />
                               }
                             />
-                            <Text>({item.total_rating})</Text>
+                            <Text style={{ color: "#333333", fontSize: 14 }}>
+                              ({item.total_rating})
+                            </Text>
                           </View>
 
                           <Text style={styles.price}>{item.price} TL</Text>
@@ -799,7 +813,13 @@ const Favorite = ({ navigation }) => {
                             onPress={() => addBasket(item.product_id)}
                             style={styles.addBasket}
                           >
-                            <Text>SEPETE EKLE</Text>
+                            {sepetLoading && loadingid === item.product_id ? (
+                              <ActivityIndicator size="small" color="#ff6000" />
+                            ) : (
+                              <Text style={{ color: "#333333", fontSize: 14 }}>
+                                SEPETE EKLE
+                              </Text>
+                            )}
                           </TouchableOpacity>
                           <TouchableOpacity
                             onPress={() => addFavorite(item.product_id)}
@@ -832,7 +852,7 @@ const Favorite = ({ navigation }) => {
                         >
                           <Image
                             source={{ uri: item.image }}
-                            resizeMode="stretch"
+                            resizeMode="contain"
                             style={styles.productImage}
                           />
                           <Text numberOfLines={2} style={styles.productname}>
@@ -863,7 +883,9 @@ const Favorite = ({ navigation }) => {
                                 />
                               }
                             />
-                            <Text>({item.total_rating})</Text>
+                            <Text style={{ color: "#333333", fontSize: 14 }}>
+                              ({item.total_rating})
+                            </Text>
                           </View>
 
                           <Text style={styles.price}>{item.price} TL</Text>
@@ -871,7 +893,13 @@ const Favorite = ({ navigation }) => {
                             onPress={() => addBasket(item.product_id)}
                             style={styles.addBasket}
                           >
-                            <Text>SEPETE EKLE</Text>
+                            {sepetLoading && loadingid === item.product_id ? (
+                              <ActivityIndicator size="small" color="#ff6000" />
+                            ) : (
+                              <Text style={{ color: "#333333", fontSize: 14 }}>
+                                SEPETE EKLE
+                              </Text>
+                            )}
                           </TouchableOpacity>
                           <TouchableOpacity
                             onPress={() => addFavorite(item.product_id)}
@@ -1053,6 +1081,7 @@ const styles = StyleSheet.create({
   productname: {
     marginBottom: 20,
     marginLeft: 10,
+    color: "#333333",
   },
   star: {
     flexDirection: "row",
@@ -1132,10 +1161,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     borderRadius: 5,
   },
-  productname: {
-    marginBottom: 20,
-    marginLeft: 10,
-  },
+
   star: {
     flexDirection: "row",
     marginLeft: 10,

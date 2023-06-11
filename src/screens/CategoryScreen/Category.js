@@ -9,6 +9,7 @@ import {
   TouchableOpacity,
   ActivityIndicator,
 } from "react-native";
+import { useIsFocused } from "@react-navigation/native";
 
 const Category = ({ navigation, route }) => {
   const [number, setNumber] = useState();
@@ -16,7 +17,7 @@ const Category = ({ navigation, route }) => {
   const [category, setCategory] = useState();
   const [anacategory, setAnacategoryname] = useState("");
   const { id, name } = route.params || {};
-
+  const isFocused = useIsFocused();
   const [allcategorys, setAllcategorys] = useState([]);
 
   const getAllcategories = async () => {
@@ -71,29 +72,26 @@ const Category = ({ navigation, route }) => {
     }
   };
 
-  console.log(id)
+  useEffect(() => {
+    if (isFocused) {
+      getAllcategories();
+      getCategoryList();
+    }
+  }, [isFocused]);
 
   useEffect(() => {
-    getAllcategories();
-    getCategoryList();
-  }, []);
-
-  useEffect(() => {
-
-  }, [id, name])
-
-
-  useEffect(() => {
-    if (id, name) {
-      filterCategory(id, name)
-    } else {
-      const firstcategory = allcategorys.find((item) => item.category_id);
-      // console.log(allcategorys[0].category_id)
-      if (firstcategory !== undefined) {
-        filterCategory(firstcategory.category_id);
+    if (isFocused) {
+      if ((id, name)) {
+        filterCategory(id, name);
+      } else {
+        const firstcategory = allcategorys.find((item) => item.category_id);
+        // console.log(allcategorys[0].category_id)
+        if (firstcategory !== undefined) {
+          filterCategory(firstcategory.category_id);
+        }
       }
     }
-  }, [allcategorys, id, name]);
+  }, [allcategorys, id, name, isFocused]);
 
   const filterCategory = async (number, anacategoryname) => {
     const categorys = categoryList.find((item) => {
@@ -108,7 +106,7 @@ const Category = ({ navigation, route }) => {
     <SafeAreaView style={styles.container}>
       <ScrollView style={styles.boxLeft}>
         {allcategorys &&
-          allcategorys.map((item, index) => (
+          allcategorys?.map((item, index) => (
             <TouchableOpacity
               key={index}
               onPress={() => filterCategory(item.category_id, item.name)}
@@ -154,7 +152,7 @@ const Category = ({ navigation, route }) => {
                 marginBottom: 20,
               }}
             >
-              {category.parents.map((item, index) => (
+              {category?.parents?.map((item, index) => (
                 <TouchableOpacity
                   key={index}
                   onPress={() =>
@@ -163,6 +161,7 @@ const Category = ({ navigation, route }) => {
                       params: {
                         id: item.category_id,
                         name: item.name,
+                        href:item.href
                       },
                     })
                   }
@@ -187,6 +186,7 @@ const Category = ({ navigation, route }) => {
                   params: {
                     id: number,
                     name: anacategory,
+                
                   },
                 })
               }
@@ -212,8 +212,10 @@ const Category = ({ navigation, route }) => {
               justifyContent: "center",
             }}
           >
-            <Image source={require("../../assets/animated/loading.gif")}
-              style={{ width: 120, height: 120 }} />
+            <Image
+              source={require("../../assets/animated/loading.gif")}
+              style={{ width: 120, height: 120 }}
+            />
           </View>
         )}
       </View>

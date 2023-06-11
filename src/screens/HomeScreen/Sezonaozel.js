@@ -19,6 +19,8 @@ const Sezonaozel = () => {
   const [yenigelen, setYenigelen] = useState(null);
   const [isLoading, setIsloading] = useState(false);
   const navigation = useNavigation();
+  const [sepetLoading, setSepetloading] = useState(false);
+  const [loadingid, setLoadingid] = useState("");
 
   const { userInfo } = useContext(AuthContext);
 
@@ -58,7 +60,9 @@ const Sezonaozel = () => {
   }, []);
   const addBasket = async (id) => {
     console.log(id);
+    setLoadingid(id);
     try {
+      setSepetloading(true);
       const response = await fetch(
         `https://webv1.yapisepeti.com.tr/cart/addToCart/${id}`,
         {
@@ -66,8 +70,9 @@ const Sezonaozel = () => {
           headers: {
             "Content-Type": "application/json",
           },
+          withCredentials: true,
           body: JSON.stringify({
-            customer_id: userInfo?.customer_id,
+            customer_id: userInfo ? userInfo?.customer_id : "",
             sku_id: "",
             quantity: 1,
           }),
@@ -80,8 +85,12 @@ const Sezonaozel = () => {
 
       const result = await response.json();
       console.log(result);
+      setLoadingid("");
+      setSepetloading(false);
     } catch (error) {
       console.log("addBasket  " + error);
+      setLoadingid("");
+      setSepetloading(false);
     }
   };
   const addFavorite = async (id) => {
@@ -166,7 +175,7 @@ const Sezonaozel = () => {
                   >
                     <Image
                       source={{ uri: item.image }}
-                      resizeMode="stretch"
+                      resizeMode="contain"
                       style={styles.productImage}
                     />
                     <Text numberOfLines={2} style={styles.productname}>
@@ -194,7 +203,7 @@ const Sezonaozel = () => {
                           />
                         }
                       />
-                      <Text>({item.ratingCount})</Text>
+                      <Text style={{ color: "#333333", fontSize: 14 }}>({item.ratingCount})</Text>
                     </View>
 
                     <View style={styles.discount}>
@@ -213,7 +222,13 @@ const Sezonaozel = () => {
                       onPress={() => addBasket(item.product_id)}
                       style={styles.addBasket}
                     >
-                      <Text>SEPETE EKLE</Text>
+                      {sepetLoading && loadingid === item.product_id ? (
+                        <ActivityIndicator size="small" color="#ff6000" />
+                      ) : (
+                        <Text style={{ color: "#333333", fontSize: 14 }}>
+                          SEPETE EKLE
+                        </Text>
+                      )}
                     </TouchableOpacity>
                     <TouchableOpacity
                       onPress={() => addFavorite(item.product_id)}
@@ -356,11 +371,12 @@ const styles = StyleSheet.create({
     padding: 5,
     width: "100%",
     alignItems: "center",
-    borderRadius: 5,
+    borderRadius: 10,
   },
   productname: {
     marginBottom: 20,
     marginLeft: 10,
+    color:"#333333"
   },
   star: {
     flexDirection: "row",

@@ -41,7 +41,7 @@ const filterProducts = async (path, seller, fc, fm, page) => {
 const CategoryDetail = ({ route, navigation }) => {
   const [selectedIndex, setSelectedIndex] = useState(0);
   const scrollViewRef = useRef(null);
-  const { id, name } = route.params || {};
+  const { id, name, href } = route.params || {};
   const [categories, setCategories] = useState([]);
   const [modalKampanya, setModalKampanya] = useState(false);
   const [modalFiltre, setModalFiltre] = useState(false);
@@ -62,6 +62,20 @@ const CategoryDetail = ({ route, navigation }) => {
   const [yildizfilter, setYildizfilter] = useState([]);
   const [products, setProducts] = useState([]);
   const [page, setPage] = useState(1);
+  const [sepetLoading, setSepetloading] = useState(false);
+  const [loadingid, setLoadingid] = useState("");
+  const [text, setText] = useState("");
+  const [showMessage, setShowMessage] = useState(false);
+
+  useEffect(() => {
+    if (showMessage) {
+      const timer = setTimeout(() => {
+        setShowMessage(false);
+      }, 3000);
+
+      return () => clearTimeout(timer);
+    }
+  }, [showMessage]);
 
   const filterMenu = async (id) => {
     try {
@@ -205,7 +219,9 @@ const CategoryDetail = ({ route, navigation }) => {
 
   const addBasket = async (id) => {
     console.log(id);
+    setLoadingid(id);
     try {
+      setSepetloading(true);
       const response = await fetch(
         `https://webv1.yapisepeti.com.tr/cart/addToCart/${id}`,
         {
@@ -213,8 +229,9 @@ const CategoryDetail = ({ route, navigation }) => {
           headers: {
             "Content-Type": "application/json",
           },
+          withCredentials: true,
           body: JSON.stringify({
-            customer_id: userInfo?.customer_id,
+            customer_id: userInfo ? userInfo?.customer_id : "",
             sku_id: "",
             quantity: 1,
           }),
@@ -224,11 +241,21 @@ const CategoryDetail = ({ route, navigation }) => {
       if (!response.ok) {
         throw new Error(`Error! status: ${response.status}`);
       }
-
       const result = await response.json();
       console.log(result);
+      if (result.error === false) {
+        setLoadingid("");
+        setSepetloading(false);
+        setShowMessage(true);
+      } else {
+        setLoadingid("");
+        setSepetloading(false);
+        setShowMessage(false);
+      }
     } catch (error) {
       console.log("addBasket  " + error);
+      setLoadingid("");
+      setSepetloading(false);
     }
   };
 
@@ -300,7 +327,17 @@ const CategoryDetail = ({ route, navigation }) => {
       console.log("Error=>", error);
     }
   };
-
+  const categoryShare = async () => {
+    const shareOptions = {
+      title: "Yapı Sepeti",
+      url: `${href}`,
+    };
+    try {
+      const shareResponse = await Share.open(shareOptions);
+    } catch (error) {
+      console.log("Error=>", error);
+    }
+  };
   const renderItem = ({ item }) => (
     <TouchableOpacity
       key={item.product_id}
@@ -316,7 +353,7 @@ const CategoryDetail = ({ route, navigation }) => {
     >
       <Image
         source={{ uri: item.image }}
-        resizeMode="stretch"
+        resizeMode="contain"
         style={styles.productImage}
       />
       <Text numberOfLines={2} style={styles.productname}>
@@ -344,7 +381,9 @@ const CategoryDetail = ({ route, navigation }) => {
             />
           }
         />
-        <Text>{item.ratingCount}</Text>
+        <Text style={{ color: "#333333", fontSize: 14 }}>
+          {item.ratingCount}
+        </Text>
       </View>
       {item.discounted === true ? (
         <>
@@ -364,7 +403,11 @@ const CategoryDetail = ({ route, navigation }) => {
         onPress={() => addBasket(item.product_id)}
         style={styles.addBasket}
       >
-        <Text>SEPETE EKLE</Text>
+        {sepetLoading && loadingid === item.product_id ? (
+          <ActivityIndicator size="small" color="#ff6000" />
+        ) : (
+          <Text style={{ color: "#333333", fontSize: 14 }}>SEPETE EKLE</Text>
+        )}
       </TouchableOpacity>
       <TouchableOpacity
         onPress={() => addFavorite(item.product_id)}
@@ -399,22 +442,28 @@ const CategoryDetail = ({ route, navigation }) => {
     if (loading || filterloading) {
       return (
         <View
-        style={{
-          alignItems: "center",
-          justifyContent: "center",
-          flex: 1,
-          backgroundColor: "#fff",
-        }}
-      >
-        <Image
-          source={require("../../assets/animated/loading.gif")}
-          style={{ width: 150, height: 150 }}
-        />
-      </View>
+          style={{
+            alignItems: "center",
+            justifyContent: "center",
+            flex: 1,
+            backgroundColor: "#fff",
+          }}
+        >
+          <Image
+            source={require("../../assets/animated/loading.gif")}
+            style={{ width: 150, height: 150 }}
+          />
+        </View>
       );
     }
     return <Footyer visible={true} />;
   };
+  useEffect(() => {
+    if (text !== "") {
+      navigation.navigate("Ara");
+      setText("");
+    }
+  }, [text]);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -428,7 +477,7 @@ const CategoryDetail = ({ route, navigation }) => {
         <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>
           {name}({id})
         </Text>
-        <TouchableOpacity onPress={handlePrevButton}>
+        <TouchableOpacity onPress={categoryShare}>
           <Image
             source={require("../../assets/icons/paylas2.png")}
             resizeMode="contain"
@@ -463,6 +512,8 @@ const CategoryDetail = ({ route, navigation }) => {
               autoCapitalize="characters"
               placeholderTextColor={"grey"}
               numberOfLines={1}
+              onChangeText={(text) => setText(text)}
+              value={text}
             />
           </TouchableOpacity>
         </View>
@@ -919,7 +970,9 @@ const CategoryDetail = ({ route, navigation }) => {
                   key={index}
                   style={styles.ickategoricard}
                 >
-                  <Text>{category.name}</Text>
+                  <Text style={{ color: "#333333", fontSize: 14 }}>
+                    {category.name}
+                  </Text>
                 </TouchableOpacity>
               ))}
             </ScrollView>
@@ -960,6 +1013,46 @@ const CategoryDetail = ({ route, navigation }) => {
             source={require("../../assets/animated/loading.gif")}
             style={{ width: 150, height: 150 }}
           />
+        </View>
+      )}
+      {showMessage && (
+        <View
+          style={{
+            flex: 1,
+            position: "absolute",
+            bottom: 15,
+            backgroundColor: "#fff",
+            shadowColor: "#000",
+            shadowOffset: {
+              width: 0,
+              height: 3,
+            },
+            shadowOpacity: 0.27,
+            shadowRadius: 4.65,
+
+            elevation: 6,
+            alignSelf: "center",
+            // width: "100%",
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: 10,
+            borderRadius: 10,
+            zIndex: 1,
+          }}
+        >
+          <Image
+            source={require("../../assets/icons/okey.png")}
+            resizeMode="contain"
+            style={{
+              width: 20,
+              height: 20,
+              marginRight: 5,
+            }}
+          />
+          <Text style={{ color: "#333333", fontSize: 14 }}>
+            Sepetiniz başarıyla güncellendi
+          </Text>
         </View>
       )}
     </SafeAreaView>
@@ -1081,7 +1174,7 @@ const styles = StyleSheet.create({
     borderColor: "lightgrey",
     borderRadius: 10,
     marginRight: 10,
-    padding: 10,
+    padding: 5,
   },
   productBody: {
     width: "100%",
@@ -1122,11 +1215,12 @@ const styles = StyleSheet.create({
     padding: 5,
     width: "100%",
     alignItems: "center",
-    borderRadius: 5,
+    borderRadius: 10,
   },
   productname: {
     marginBottom: 20,
     marginLeft: 10,
+    color: "#333333",
   },
   star: {
     flexDirection: "row",

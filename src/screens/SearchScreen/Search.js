@@ -245,12 +245,12 @@ const styles = StyleSheet.create({
 
   header: {
     width: "100%",
-    height: 120,
+    height: 80,
   },
   headerbody1: {
     width: "100%",
     flexDirection: "row",
-    height: "20%",
+    height: 80,
     alignItems: "center",
     justifyContent: "center",
     padding: 5,
@@ -262,7 +262,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
     // padding: 5,
     margin: 10,
-    borderRadius: 5,
+    borderRadius: 10,
     flexDirection: "row",
     shadowColor: "#000",
     shadowOffset: {
@@ -274,11 +274,13 @@ const styles = StyleSheet.create({
     elevation: 3,
     alignItems: "center",
     marginTop: 10,
+    height:40
   },
   input: {
     width: "100%",
-    fontSize: 16,
+    fontSize: 14,
     height: "100%",
+    padding:0
   },
 });
 

@@ -73,6 +73,7 @@ const TeslimatAdreslerimScreen = ({ navigation }) => {
       console.log("getAdreslerim " + error);
     }
   };
+  
 
   const getCity = async () => {
     try {
@@ -423,11 +424,11 @@ const TeslimatAdreslerimScreen = ({ navigation }) => {
         </TouchableOpacity>
         {page === false ? (
           <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>
-            Fatura Bilgilerim
+           Teslimat Adreslerim
           </Text>
         ) : (
           <Text style={{ color: "#fff", fontSize: 18, fontWeight: "700" }}>
-            Fatura Adresi Ekle/Düzenle
+            Teslimat Adresi Ekle/Düzenle
           </Text>
         )}
         <Text></Text>

@@ -21,7 +21,7 @@ const Teknolojik = () => {
         throw new Error(`Error! status: ${response.status}`);
       }
       const result = await response.json();
-
+// console.log(result)
       if (result) {
         setSlider(result);
       } else {
@@ -41,18 +41,21 @@ const Teknolojik = () => {
       <Swiper
         // autoplay
         removeClippedSubviews={false} // slayt bittiğimde titreme sorununu çöcer
-        showsPagination={false} // sayfalandırma
-        loop={false} // slaytın döngüsü devam eder
+        showsPagination={true} // sayfalandırma
+        loop={true} // slaytın döngüsü devam eder
         horizontal={true} // dikey dönmesi
         height={200}
         activeDotColor="#FF6347"
+        // activeDotColor="#ff6000"
+        paginationStyle={{ position: "absolute", bottom: 5 }}
+    
       >
         {slider &&
           slider.map((item, index) => (
             <View key={index} style={styles.slide}>
               <Image
                 source={{ uri: item.banner }}
-                resizeMode="stretch"
+                resizeMode="contain"
                 style={styles.sliderImage}
                 size={200}
               />
@@ -69,26 +72,26 @@ const Teknolojik = () => {
 const styles = StyleSheet.create({
   sliderContainer: {
     height: 250,
-    width: "94%",
+    width: "96%",
     justifyContent: "center",
     alignSelf: "center",
     borderRadius: 8,
-    marginTop: 15,
-
-    marginBottom: 40,
+    marginTop: 10,
+    marginBottom: 10,
   },
   slide: {
-    flex: 1,
+    // flex: 1,
     justifyContent: "center",
     backgroundColor: "transparent",
     borderRadius: 8,
-    marginRight: 10,
+    margin: 10,
+    // width: 300
   },
   sliderImage: {
     height: "100%",
     width: "100%",
     alignSelf: "center",
-    borderRadius: 8,
+    borderRadius: 10,
   },
   aciklamalar: {
     position: "absolute",
@@ -108,10 +111,10 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
   },
   headertext: {
-    marginBottom: 20,
+    marginBottom: 5,
     fontSize: 18,
     fontWeight: "bold",
-    color: "#252525",
+    color: "#333333",
   },
 });
 
