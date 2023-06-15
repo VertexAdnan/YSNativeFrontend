@@ -41,7 +41,7 @@ const FaturaAdreslerimScreen = ({ navigation }) => {
   const getAdreslerim = async () => {
     try {
       const response = await fetch(
-        `https://webv2.yapisepeti.com.tr/customer/getinvaddress/${customer_id}`,
+        `https://webv1.yapisepeti.com.tr/customer/getinvaddress/${customer_id}`,
         {
           method: "GET",
           headers: {

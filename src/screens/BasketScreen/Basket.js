@@ -18,19 +18,20 @@ import { useIsFocused } from "@react-navigation/native";
 const Basket = ({ navigation }) => {
   const [priceModal, setPriceModal] = useState(false);
   const { userInfo } = useContext(AuthContext);
-  const [basketItem, setBasketitem] = useState([]);
+  const [basketItem, setBasketitem] = useState(null);
   const [basketproducts, setBasketProducts] = useState([]);
   const [favoriteproduct, setFavoriteproduct] = useState(null);
   const [onerilenproduct, setOnerilenproduct] = useState(null);
   const [isLoading, setIsloading] = useState(false);
   const [showMessage, setShowMessage] = useState(false);
+  const [allSepet, setAllsepet] = useState(null);
   const isFocused = useIsFocused();
 
   useEffect(() => {
     if (showMessage) {
       const timer = setTimeout(() => {
         setShowMessage(false);
-        // basketApi();
+        basketApi();
       }, 3000);
 
       return () => clearTimeout(timer);
@@ -61,16 +62,10 @@ const Basket = ({ navigation }) => {
       const result = await response.json();
       console.log(result);
       if (result) {
+        setAllsepet(result);
         setIsloading(false);
-        setBasketitem(result.totals);
-        setBasketProducts(result.cart);
-        // const basketProducts = Object.keys(result.products).map((key) => {
-        //   return {
-        //     id: key,
-        //     ...(result.products)[key],
-        //   };
-        // });
-        // setBasketProducts(basketProducts);
+        setBasketitem(result?.totals);
+        setBasketProducts(result?.cart);
       } else {
         setBasketitem([]);
         setBasketProducts([]);
@@ -108,7 +103,7 @@ const Basket = ({ navigation }) => {
         throw new Error(`Error! status: ${response.status}`);
       }
       const result = await response.json();
-
+// console.log(result)
       if (result) {
         setFavoriteproduct(result.products);
       } else {
@@ -136,7 +131,7 @@ const Basket = ({ navigation }) => {
         throw new Error(`Error! status: ${response.status}`);
       }
       const result = await response.json();
-      //  console.log(result);
+        console.log(result);
       if (result) {
         setOnerilenproduct(result.products);
       } else {
@@ -168,7 +163,6 @@ const Basket = ({ navigation }) => {
   // company (optional)
 
   // }
-  console.log(basketItem);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -184,30 +178,34 @@ const Basket = ({ navigation }) => {
               Sepetim {basketproducts && `(${basketproducts.length})`}
             </Text>
           </LinearGradient>
-          <TouchableOpacity
-            style={styles.header}
-            onPress={() =>
-              userInfo
-                ? navigation.navigate("Basket", {
-                    screen: "KuponlarimScreen",
-                  })
-                : navigation.navigate("Login", {
-                    page: "Basket",
-                  })
-            }
-          >
-            <Image
-              source={require("../../assets/icons/sepet/kupon.png")}
-              resizeMode="contain"
-              style={{
-                width: 25,
-                height: 25,
-                marginRight: 10,
-                tintColor: "#ff3d4e",
-              }}
-            />
-            <Text style={styles.kupontext}>Kupon Kullan</Text>
-          </TouchableOpacity>
+
+          {allSepet?.count !== 0 && (
+            <TouchableOpacity
+              style={styles.header}
+              onPress={() =>
+                userInfo
+                  ? navigation.navigate("Basket", {
+                      screen: "KuponlarimScreen",
+                    })
+                  : navigation.navigate("Login", {
+                      page: "Basket",
+                    })
+              }
+            >
+              <Image
+                source={require("../../assets/icons/sepet/kupon.png")}
+                resizeMode="contain"
+                style={{
+                  width: 25,
+                  height: 25,
+                  marginRight: 10,
+                  tintColor: "#ff3d4e",
+                }}
+              />
+              <Text style={styles.kupontext}>Kupon Kullan</Text>
+            </TouchableOpacity>
+          )}
+
           <ScrollView
             style={[
               styles.body,
@@ -222,7 +220,7 @@ const Basket = ({ navigation }) => {
               userInfo={userInfo}
             />
 
-            {favoriteproduct && favoriteproduct?.products[0] !== undefined && (
+            {favoriteproduct && favoriteproduct?.counts !== 0 && (
               <Text style={styles.favoritetext}>Favorilerine Eklediklerin</Text>
             )}
             <Favorite
@@ -230,7 +228,7 @@ const Basket = ({ navigation }) => {
               basketApi={basketApi}
               data={favoriteproduct?.products}
             />
-            {onerilenproduct && onerilenproduct[0] !== undefined && (
+            {onerilenproduct && onerilenproduct?.counts !== 0 && (
               <Text style={styles.favoritetext}>
                 En Son İncelediğin Ürünler
               </Text>
@@ -243,85 +241,93 @@ const Basket = ({ navigation }) => {
             <View style={styles.cizgisecond} />
             <Footyer visible={false} />
           </ScrollView>
-          {priceModal && (
-            <View style={styles.priceDetail}>
-              <View style={styles.cizgi} />
-              <View style={styles.priceDetailInfo}>
-                {basketItem && basketItem?.shipping !== 0 && (
-                  <View style={styles.priceDetailInfoExtra}>
-                    <Text style={styles.priceDetailInfoExtralabel}>Kargo</Text>
-                    <Text style={styles.priceDetailInfoExtraprice}>
-                      +{basketItem?.shipping} TL
-                    </Text>
+          {allSepet?.count !== 0 && (
+            <>
+              {priceModal && (
+                <View style={styles.priceDetail}>
+                  <View style={styles.cizgi} />
+                  <View style={styles.priceDetailInfo}>
+                    {basketItem && basketItem?.shipping !== 0 && (
+                      <View style={styles.priceDetailInfoExtra}>
+                        <Text style={styles.priceDetailInfoExtralabel}>
+                          Kargo
+                        </Text>
+                        <Text style={styles.priceDetailInfoExtraprice}>
+                          +{basketItem?.shipping} TL
+                        </Text>
+                      </View>
+                    )}
+                    {basketItem && basketItem?.price && (
+                      <View style={styles.priceDetailInfoExtra}>
+                        <Text style={styles.priceDetailInfoExtralabel}>
+                          Ürünler
+                        </Text>
+                        <Text style={styles.priceDetailInfoExtraprice}>
+                          {basketItem?.price} TL
+                        </Text>
+                      </View>
+                    )}
                   </View>
-                )}
-                {basketItem && basketItem?.price && (
-                  <View style={styles.priceDetailInfoExtra}>
-                    <Text style={styles.priceDetailInfoExtralabel}>
-                      Ürünler
-                    </Text>
-                    <Text style={styles.priceDetailInfoExtraprice}>
-                      {basketItem?.price} TL
-                    </Text>
-                  </View>
-                )}
-              </View>
-              {/* <View style={styles.kuponcontainer}>
+                  {/* <View style={styles.kuponcontainer}>
                 <Text style={styles.priceDetailInfoExtralabel}>Kupon</Text>
                 <Text style={styles.kupon}>-100</Text>
               </View> */}
-            </View>
-          )}
-          <View style={styles.footer}>
-            <View>
-              {basketproducts[0] !== undefined && (
-                <>
-                  <TouchableOpacity onPress={() => setPriceModal(!priceModal)}>
-                    <Text style={{ color: "#ff3d4e" }}>Sipariş Detayı</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={styles.flex}
-                    onPress={() => setPriceModal(!priceModal)}
-                  >
-                    {basketItem && basketItem?.total && (
-                      <Text style={styles.price}>
-                        {Number(basketItem?.total).toFixed(3)} TL
-                      </Text>
-                    )}
-                    <Image
-                      source={
-                        priceModal
-                          ? require("../../assets/icons/down.png")
-                          : require("../../assets/icons/up.png")
-                      }
-                      resizeMode="contain"
-                      style={{
-                        width: 15,
-                        height: 15,
-                        marginLeft: 10,
-                        tintColor: "#ff3d4e",
-                      }}
-                    />
-                  </TouchableOpacity>
-                </>
+                </View>
               )}
-            </View>
+              <View style={styles.footer}>
+                <View>
+                  {basketproducts[0] !== undefined && (
+                    <>
+                      <TouchableOpacity
+                        onPress={() => setPriceModal(!priceModal)}
+                      >
+                        <Text style={{ color: "#ff3d4e" }}>Sipariş Detayı</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        style={styles.flex}
+                        onPress={() => setPriceModal(!priceModal)}
+                      >
+                        {basketItem && basketItem?.total && (
+                          <Text style={styles.price}>
+                            {Number(basketItem?.total).toFixed(3)} TL
+                          </Text>
+                        )}
+                        <Image
+                          source={
+                            priceModal
+                              ? require("../../assets/icons/down.png")
+                              : require("../../assets/icons/up.png")
+                          }
+                          resizeMode="contain"
+                          style={{
+                            width: 15,
+                            height: 15,
+                            marginLeft: 10,
+                            tintColor: "#ff3d4e",
+                          }}
+                        />
+                      </TouchableOpacity>
+                    </>
+                  )}
+                </View>
 
-            <TouchableOpacity
-              style={styles.button}
-              onPress={() =>
-                userInfo
-                  ? navigation.navigate("Basket", {
-                      screen: "PayScreen",
-                    })
-                  : navigation.navigate("Login", {
-                      page: "Basket",
-                    })
-              }
-            >
-              <Text style={styles.buttontext}>Alışverişi Tamamla</Text>
-            </TouchableOpacity>
-          </View>
+                <TouchableOpacity
+                  style={styles.button}
+                  onPress={() =>
+                    userInfo
+                      ? navigation.navigate("Basket", {
+                          screen: "PayScreen",
+                        })
+                      : navigation.navigate("Login", {
+                          page: "Basket",
+                        })
+                  }
+                >
+                  <Text style={styles.buttontext}>Alışverişi Tamamla</Text>
+                </TouchableOpacity>
+              </View>
+            </>
+          )}
         </>
       ) : (
         <View
@@ -403,7 +409,7 @@ const styles = StyleSheet.create({
     padding: 15,
   },
   favoritetext: {
-    color: "grey",
+    color: "#333333",
     fontWeight: "bold",
     fontSize: 18,
     marginTop: 20,

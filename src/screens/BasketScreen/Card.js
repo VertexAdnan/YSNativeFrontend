@@ -19,6 +19,8 @@ const ProductCard = ({ first, item, index, setShowMessage, userInfo }) => {
       if (toplam >= 2) {
         setToplam(toplam - 1);
         addBasket(id);
+      } else if (toplam === 1) {
+        deleteProduct(id);
       }
     },
     [toplam]
@@ -57,7 +59,36 @@ const ProductCard = ({ first, item, index, setShowMessage, userInfo }) => {
       console.log("addBasket  " + error);
     }
   };
+  const deleteProduct = async (id) => {
+    console.log(id);
+    try {
+      const response = await fetch(
+        `https://webv1.yapisepeti.com.tr/cart/removeCart`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            product_id: id,
+          }),
+        }
+      );
 
+      if (!response.ok) {
+        throw new Error(`Error! status: ${response.status}`);
+      }
+      const result = await response.json();
+      console.log(result);
+      if (result.error === false) {
+        setShowMessage(true);
+      } else {
+        setShowMessage(false);
+      }
+    } catch (error) {
+      console.log("addBasket  " + error);
+    }
+  };
   return (
     <>
       <View style={styles.cardbody}>
@@ -149,11 +180,13 @@ const ProductCard = ({ first, item, index, setShowMessage, userInfo }) => {
             />
           </TouchableOpacity>
         </View>
-        <Image
-          source={require("../../assets/icons/delete.png")}
-          resizeMode="stretch"
-          style={styles.deleteicon}
-        />
+        <TouchableOpacity onPress={() => deleteProduct(item.product_id)}>
+          <Image
+            source={require("../../assets/icons/delete.png")}
+            resizeMode="stretch"
+            style={styles.deleteicon}
+          />
+        </TouchableOpacity>
       </View>
     </>
   );
@@ -312,6 +345,15 @@ const Card = ({ basketproducts, setShowMessage, userInfo }) => {
             source={require("../../assets/icons/no_data.png")}
             resizeMode="stretch"
           />
+          <Text
+            style={{
+              color: "#ff6000",
+              marginTop: 10,
+              fontWeight: "600",
+            }}
+          >
+            Sepetinizde Ürün Bulunmamaktadır.
+          </Text>
         </View>
       )}
 

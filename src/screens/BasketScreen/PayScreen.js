@@ -43,11 +43,11 @@ const PayScreen = ({ navigation }) => {
   });
 
   // ${userInfo?.customer_id}
-
+  // https://webv1.yapisepeti.com.tr/customer/getaddress/2340
   const getTeslimatAdreslerim = async () => {
     try {
       const response = await fetch(
-        `https://webv2.yapisepeti.com.tr/customer/getaddress/3356`,
+        `https://webv1.yapisepeti.com.tr/customer/getaddress/3356`,
         {
           method: "GET",
           headers: {
@@ -62,7 +62,7 @@ const PayScreen = ({ navigation }) => {
       }
 
       const result = await response.json();
-       console.log(result);
+      //  console.log(result);
       if (result) {
         setTeslimatadresi(result);
       } else {
@@ -75,7 +75,7 @@ const PayScreen = ({ navigation }) => {
   const getFaturaAdreslerim = async () => {
     try {
       const response = await fetch(
-        `https://webv2.yapisepeti.com.tr/customer/getinvaddress/3356`,
+        `https://webv1.yapisepeti.com.tr/customer/getinvaddress/3356`,
         {
           method: "GET",
           headers: {
@@ -90,7 +90,7 @@ const PayScreen = ({ navigation }) => {
       }
 
       const result = await response.json();
-      // console.log(result)
+      //  console.log(result)
       if (result) {
         setFaturaAdresi(result);
       } else {
@@ -180,7 +180,7 @@ const PayScreen = ({ navigation }) => {
     }
   }, [userCardInfo.cardnumber]);
 
-  // console.log(userCardInfo);
+  //  console.log(teslimatAdresi);
 
   //   ---------------------------------------
   //   API URL:order/createOrder
@@ -201,6 +201,8 @@ const PayScreen = ({ navigation }) => {
   // year
   // month
   // company (optional)
+  //  payment_addr fatura adresi id
+  // shipping_addr teslimat adresi id
   // }
 
   // https://webv1.yapisepeti.com.tr/cart/getBank?key=435508 apisi banka idsini döndürüyor
